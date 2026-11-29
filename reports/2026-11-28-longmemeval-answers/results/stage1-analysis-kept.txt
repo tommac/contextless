@@ -1,0 +1,29 @@
+questions 100; judge models {'gpt-4o-2024-08-06': 500}; audit drops {}
+
+arm           n accuracy  abst.   tokens
+none        100    0.120  1.000      nan
+livenomap   100    0.990  1.000    41785
+livebig     100    0.980  1.000    45240
+livemap     100    0.990  1.000    46188
+full        100    0.960  1.000      nan
+
+trust: {'none at most 0.15': 'pass', 'judge model gpt-4o-2024-08-06 on every row': 'pass', 'audit drops at most 5 percent': 'pass', 'indexing failed for at most 5 percent': 'pass'}
+
+The two tests (exact McNemar, Holm across the two):
+  livemap against livenomap: n 100, only livemap right 1, only livenomap right 1, difference +0.000 (95% interval -0.030 to +0.030), p 1, Holm 1: inconclusive
+  livemap against livebig: n 100, only livemap right 2, only livebig right 1, difference +0.010 (95% interval -0.020 to +0.050), p 1, Holm 1: inconclusive
+
+Described only:
+  livemap against full: n 100, 4-1, difference +0.030 (95% interval -0.010 to +0.080), p 0.375 (level with full)
+  livenomap against full: n 100, 3-0, difference +0.030 (95% interval +0.000 to +0.070), p 0.25 (level with full)
+  livebig against livenomap: n 100, 0-1, difference -0.010 (95% interval -0.030 to +0.000), p 1
+  full against none: n 100, 84-0, difference +0.840 (95% interval +0.770 to +0.910), p 1.03e-25
+
+by question type (accuracy):
+  type                         n      none livenomap   livebig   livemap      full
+  knowledge-update            16     0.188     1.000     1.000     1.000     0.875
+  multi-session               26     0.077     0.962     0.923     1.000     0.923
+  single-session-assistant    11     0.273     1.000     1.000     1.000     1.000
+  single-session-preference    6     0.000     1.000     1.000     1.000     1.000
+  single-session-user         14     0.214     1.000     1.000     1.000     1.000
+  temporal-reasoning          27     0.037     1.000     1.000     0.963     1.000

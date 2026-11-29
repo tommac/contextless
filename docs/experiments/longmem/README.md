@@ -18,6 +18,10 @@ Both programs check the dataset SHA-256. The first writes only ranks and source 
 
 Each arm ranks 24 atoms. In rank order the scorer takes whole passages that fit in **8,000 UTF-8 bytes**, including headers. This budget is independent of the private study's token budget. A source message counts as represented when any paragraph of that message is present. The model-free score cannot establish that the specific answer sentence survived or that the reader used it.
 
+## Answer test with the engine end to end
+
+The engine's own indexer, its packets with and without the map, one Opus 5.5 reader and the upstream judge, under a rule fixed before any answer. Stage 1 (100 questions) is written up, with its scripts and every answer, in [reports/2026-11-28-longmemeval-answers/](../../../reports/2026-11-28-longmemeval-answers/README.md).
+
 ## Public answer experiment after the frozen study
 
 Use the same reader model snapshot across all arms, and keep the full-history arm subject to the model's actual context limit. Record overflows and failed cells. The primary compression comparison uses three treatments of **the identical ranked ContextlessAI candidates**.

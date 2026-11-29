@@ -20,11 +20,12 @@ Read every claim in this file at the level of evidence given here.
 | The engine's packet with the map answers better than the same engine without it | Confirmatory test, 120 questions: 0.882 against 0.706 | Measured on answers. The packets differ in size; see the limits |
 | A small exact packet beats sending the whole conversation | Both tests: +0.161 and +0.172. Described, not the contrast the rule tested | Observed twice, not a declared test |
 | Paragraph-sized pieces put the answer in the packet about as often as whole turns, in smaller packets | 150 probe runs, no model | Retrieval only |
+| On public LongMemEval-S questions, the engine's packets answer at least as well as the whole history at about a third of the tokens | Stage 1 of a test with a fixed rule: 100 of 500 questions, the engine's own indexer, the benchmark's own judge | Observed on 100 public questions. Every arm is at the benchmark's ceiling, so the declared tests are undecided |
 | Session routing and reply adjacency raise source coverage on LongMemEval-S and LoCoMo | Replay scripts on public data, no model | Retrieval only. The scripts are Python, not the Go engine's port |
 | Quote checking, independent review, worktree isolation, sizing and omission accounting behave as specified | The test suite, with scripted stand-ins for the model tools | Behaviour tested. Effect on answer quality not measured |
 | This is better than a tool that compacts | None yet | Not measured. No head-to-head run exists |
 
-The answer tests used two private conversations. Their questions, packets and transcripts are not in this repository, so an outside reader cannot rerun them yet. The retrieval measurements and the replays use public data or synthetic fixtures and can be rerun.
+The two tests of the map used two private conversations. Their questions, packets and transcripts are not in this repository, so an outside reader cannot rerun them. The LongMemEval-S answer test uses public data: its rule, scripts, answers and judgments are in [reports/2026-11-28-longmemeval-answers/](reports/2026-11-28-longmemeval-answers/README.md) and can be rerun. The retrieval measurements and the replays use public data or synthetic fixtures and can be rerun too.
 
 ## How this repository was written
 
@@ -267,6 +268,22 @@ The rule was written before any packet or answer of this run existed ([docs/CONT
 - **Where the gain came from.** Before any request, both engine packets held 0.327 of the needed passages word for word. After one request the packet with the map held 0.840 and the one without held 0.614.
 - **Limits.** The map packet is twice the size of the map-off packet, and no arm fills those tokens with search results. The notes came from separate writers, not the engine's indexer. The request was offered to the model as a step. Both conversations are one author's. All 150 held-out questions are now spent.
 
+### LongMemEval-S answers, stage 1 of 2 (2026-11-28)
+
+The first answer test on public data, and the first in which the engine's own indexer wrote the notes (Claude Haiku 5.5, 8,665 notes over 100 histories, none failed). The rule was fixed on 2026-11-26, before any answer existed, and decides its two tests on all 500 questions; stage 2 runs after 2026-12-02. Reader Claude Opus 5.5, judged by the benchmark's own prompts on `gpt-4o-2024-08-06` ([report, rule, scripts and every answer](reports/2026-11-28-longmemeval-answers/README.md)).
+
+| Arm | What the reader was given | n | Accuracy | Mean packet tokens |
+|---|---|---:|---:|---:|
+| `none` | The question only | 100 | 0.120 | |
+| `full` | The whole history | 100 | 0.960 | about 122,000 |
+| `livebig` | The engine without the map, paragraph budget raised to the map packet's size, one request | 92 | 0.978 | 44,106 |
+| `livenomap` | The engine without the map, one request | 92 | 0.989 | 40,862 |
+| `livemap` | The engine with the map, one request | 94 | 1.000 | 44,559 |
+
+- **At the ceiling.** Every arm that sees the conversation scores 0.96 to 1.00. The map against no map was 1 to 0 on the questions where the arms differ, and the map against a packet of the same size 2 to 0. Neither test is decided, and at this accuracy 500 questions are unlikely to decide them.
+- **Smaller than the whole history, and no worse.** The engine's packets, about a third of the tokens, missed 0 to 2 questions. The whole history missed 4.
+- **Limits.** The audit dropped 22 answers whose readers ran `grep` or `sed` on their own packet, or whose answer came from a fallback model: 8 percent of two arms, above the 5 percent the rule allows, so stage 1 would not be trusted on its own. Counting those answers changes no conclusion. One reader, and a benchmark that this reader nearly saturates.
+
 ### Retrieval only, on public data
 
 These rows count whether source text reached an 8,000-byte packet. No model ran. They come from the Python replay scripts in `docs/experiments/`, not from the Go engine ([reports/2026-11-20-large-memory/](reports/2026-11-20-large-memory/README.md), [fixed-window-results.md](reports/2026-11-20-large-memory/fixed-window-results.md)).
@@ -317,11 +334,11 @@ From the audit in [docs/ROADMAP.md](docs/ROADMAP.md). The security defects that 
 
 ## Limits of the evidence
 
-- **Two conversations, one author.** Both answer tests draw on the same two long private conversations. Nothing here shows the result on another person's work, another domain or another language.
-- **Not independently reproducible yet.** The answer tests' data is private. A public conversation with public questions is the missing piece.
+- **Two conversations, one author.** Both tests of the map draw on the same two long private conversations. Nothing here shows the map's gain on another person's work, another domain or another language. The public LongMemEval-S test has not repeated it, because every arm there is at the ceiling.
+- **The map's gain is not independently reproducible yet.** The data of the two tests that showed it is private. The LongMemEval-S test can be rerun by anyone, but it is too easy for this reader to separate the arms. A harder public set is the missing piece.
 - **Models judging models.** The answers and the first judge are the same model, and the second judge is a sibling. Agreement was high (kappa 0.889 and 0.840) and the controls behaved (0.000, and above 0.98), which bounds leniency but not shared blind spots. No person graded an answer.
 - **One answering model.** All answers are from Claude Opus 5.5 at medium effort. Other models may use a map differently.
-- **The notes were written apart.** Separate writers read long stretches at once. The engine's own indexer has not yet produced the notes a test ran on, and whether a model asks for paragraphs without being offered the step is untested.
+- **The notes were written apart.** In the two tests of the map, separate writers read long stretches at once. The engine's own indexer wrote the notes only in the LongMemEval-S test, where the arms did not separate. Whether a model asks for paragraphs without being offered the step is untested.
 - **Size and selection are not fully separated.** The map packet is about twice the size of the map-off packet. Search filled to 35,000 tokens scored lower than both, and the whole conversation lower than the map, but no arm holds 58,000 tokens of search results.
 - **The held-out questions are spent.** All 150 have been answered, so they are development data for anything that follows.
 - **No comparison with compaction.** The premise is argued, and the parts are measured against search and against the whole conversation, but no run compares this with a compacting tool on the same work.

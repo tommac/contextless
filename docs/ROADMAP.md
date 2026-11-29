@@ -218,7 +218,13 @@ Left, in order:
 4. **A container recipe for Linux**, tested, so "run it in a container" is one
    command instead of advice.
 5. **A public conversation with public questions**, so the answer tests can be
-   rerun by someone else (see the confirming test's limits).
+   rerun by someone else (see the confirming test's limits). Started
+   2026-11-26 on LongMemEval-S with a fixed rule
+   (`reports/2026-11-28-longmemeval-answers/`). Stage 1 (100 of 500
+   questions) put every arm at 0.96 to 1.00, so it cannot separate the map
+   from no map. Stage 2 (the other 400) runs after the 2026-12-02 quota
+   reset, without the whole-history arm. A public set that is hard for the
+   reader is still missing.
 6. Fix or keep labelled the open defects below.
 
 ## Audit of the 2026-11-24 engine waves (2026-11-25)

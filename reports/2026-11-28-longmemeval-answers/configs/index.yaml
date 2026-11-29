@@ -1,0 +1,9 @@
+root: EXP/root
+sandbox: true
+atlas: on
+index_batch_max: 120
+review: off
+lanes:
+  claude: 4
+routing:
+  indexer: [claude/claude-haiku-5-5/low]
