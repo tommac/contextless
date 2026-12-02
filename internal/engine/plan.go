@@ -83,6 +83,10 @@ type unitSpec = packet.Unit
 // same base and conflict. It says why the plan should be answered in one
 // call instead ("" to run it), and notes what it changed.
 func planUnits(in []packet.Unit, max int) (units []packet.Unit, refuse string, notes []string) {
+	return planUnitsWithGate(in, max, false)
+}
+
+func planUnitsWithGate(in []packet.Unit, max int, topologyGate bool) (units []packet.Unit, refuse string, notes []string) {
 	valid := map[string]bool{}
 	for _, r := range packet.UnitRoles {
 		valid[r] = true
@@ -155,8 +159,10 @@ func planUnits(in []packet.Unit, max int) (units []packet.Unit, refuse string, n
 	if chain {
 		return units, "every unit waits for the one before it, so nothing would run in parallel", notes
 	}
-	if topo := EvaluatePlanTopology(units); !topo.AllowFanOut {
-		return units, topo.RefuseReason, notes
+	if topologyGate {
+		if topo := EvaluatePlanTopology(units); !topo.AllowFanOut {
+			return units, topo.RefuseReason, notes
+		}
 	}
 	return units, "", notes
 }
@@ -218,7 +224,7 @@ func sharedDecisionsItem(ds []string) *packet.Item {
 // assembles their records; a plan the engine refuses is answered in one
 // call.
 func (e *Engine) fanOut(ctx context.Context, focus vault.Turn, plan outcome) (outcome, error) {
-	units, refuse, notes := planUnits(plan.H.Units, e.Cfg.MaxUnits)
+	units, refuse, notes := planUnitsWithGate(plan.H.Units, e.Cfg.MaxUnits, e.Cfg.PlanTopologyGate)
 	for _, n := range notes {
 		e.logf("plan: %s", n)
 	}

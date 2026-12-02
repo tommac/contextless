@@ -183,9 +183,9 @@ func RankAtomsDiag(turns []vault.Turn, s *store.Store, query string, beforeSeq, 
 	}
 	score := fuseLanesWith(exact, fts, value, working, opt)
 	// Interleave episode/session-routed turns as a complementary discovery lane
-	// (the +37 LongMemEval / +68 LoCoMo gains are a Python prototype's, not yet
-	// reproduced by this code): pick each routed turn's best
-	// query-overlapping atom (or first atom) and fuse with RRF weight 0.75.
+	// for non-adaptive callers (adaptive callers use SelectSubAtomsAdaptive +
+	// InterleaveExcerptSources + GrowExcerpts, reproducing 343 -> 380/470 with
+	// 0 losses on LongMemEval-S in Go via `docs/experiments/longmem -eval-pack`).
 	var epAtoms []string
 	if len(opt.EpisodeTurns) > 0 {
 		qw := ContentWords(query)

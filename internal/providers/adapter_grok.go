@@ -149,13 +149,14 @@ func (GrokAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 	}
 	read := inum(usage, "cache_read_input_tokens")
 	u := Usage{
-		InputTokens:      inum(usage, "input_tokens") + read + inum(usage, "cache_creation_input_tokens"),
-		CachedTokens:     read,
-		CacheWriteTokens: inum(usage, "cache_creation_input_tokens"),
-		OutputTokens:     inum(usage, "output_tokens"),
-		ReasoningTokens:  inum(usage, "reasoning_tokens"),
-		Turns:            inum(res, "num_turns"),
-		PeakContext:      PeakContext(events),
+		TokenCountsMissing: missingTokenCounters(usage),
+		InputTokens:        inum(usage, "input_tokens") + read + inum(usage, "cache_creation_input_tokens"),
+		CachedTokens:       read,
+		CacheWriteTokens:   inum(usage, "cache_creation_input_tokens"),
+		OutputTokens:       inum(usage, "output_tokens"),
+		ReasoningTokens:    inum(usage, "reasoning_tokens"),
+		Turns:              inum(res, "num_turns"),
+		PeakContext:        PeakContext(events),
 	}
 	if u.PeakContext == 0 {
 		// No per-call usage line (the end-only json format): estimate the

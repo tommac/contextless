@@ -29,6 +29,13 @@ struct ContextlessApp: App {
                 }
                 .keyboardShortcut("r", modifiers: [.command])
 
+                Button("Sync Session Transcript…") {
+                    if state.selectedWorkspace != nil {
+                        state.showSyncSheet = true
+                    }
+                }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+
                 Button("Run Model-Free Demo") {
                     Task { await state.runDemo() }
                 }

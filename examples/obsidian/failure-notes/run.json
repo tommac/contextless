@@ -1,0 +1,2432 @@
+{
+  "freeze": {
+    "adapter_sha256": "6b18ee0ae114b0262995982b03072886bada6561f241ad5939c69c44ebf9cf2f",
+    "frozen_utc": "2026-11-28T15:59:37.355266+00:00",
+    "inputs": {
+      "briefs.json": "f37db0335f34672f1b672ce431eb59110f8e36459641f9ee8ced18d59d4d8135",
+      "cards.json": "ffd7eaad2606f1efb514f6a0f323e17a79c769400e97f8a5bffaab87d686dea1",
+      "protocol.md": "45f49fd291f2588cc448a6ecabff18940d2c4d9a90667837fd3dfc41161f031a",
+      "study.py": "204374c6c3233400b79a24f0d9c5eeeb22f683be5e3d87af3aadad829b419148",
+      "trial.py": "6e2c3ad69103d710c7f3fcb0c7226e9fe8232f7ac5707a48af7e1a022e78befa"
+    },
+    "order": [
+      "10ce17756252",
+      "afeae60cecbc",
+      "06d8cf49058d",
+      "b4fd0c8c9089",
+      "1bd5e08c3f2e",
+      "973b38ebb3be",
+      "36b14afc6f65",
+      "4caf09eba1ed",
+      "7af6909d4687",
+      "4ef2d55ada31",
+      "7f6ecec4a091",
+      "f58e10e75fbb",
+      "ac88129184ed",
+      "8e11ab128254",
+      "d418f16255e1",
+      "5929e8b57c7c",
+      "45108d4775f8",
+      "2da64f592f53",
+      "b075f700193f",
+      "8e7ce3548e62",
+      "0b1cfa4cb408",
+      "f6a37b135dfa",
+      "95d6c661bbe2",
+      "b74d4a41bd76"
+    ],
+    "requests": {
+      "06d8cf49058d": "8855aa4d26cff0dc08209870f964f82909448cb6d379f33b685ce306cb2effaa",
+      "0b1cfa4cb408": "17269f7add6f3abce4b24a68e0b95e2e5ee85dc58f41796fcc346e68ecca1371",
+      "10ce17756252": "81e191225595712ee2d6952a5acf13ad8cfb4a1e7c9256229dfad8e85bd15fee",
+      "1bd5e08c3f2e": "bca1609195f6e8db32e5e1132c770368557be3cc7ade063227aba52057117980",
+      "2da64f592f53": "58dccbee4357eb5821286aab48682d4e793ffafa8889b5a3c0b1cf48dcf0be67",
+      "36b14afc6f65": "ca0e62174aef0bc91cdfc4468c539bd258d83ac73fc30ff089275272be616298",
+      "45108d4775f8": "de7523ad39706777e846baecafe8316d497447da62f18b4f60ed83ce031706fe",
+      "4caf09eba1ed": "21d94537f24f2850778ad2cbf86b9f1396c4c66e08375cc9fca81954135f68cb",
+      "4ef2d55ada31": "44c19ba49eb41c0235367a9b859c98d06935b0351a70a2384b195440f0555c40",
+      "5929e8b57c7c": "92a47b0122289eb73428f41db8131d3f4ff6a69a40e21835dae776741c8ffdda",
+      "7af6909d4687": "6a086ce52db54990a0f31f8593c14eb5eb5d4194787cdf9fade12e1df6645ea3",
+      "7f6ecec4a091": "4d2a42238709239f84389437c6d193313b6d6b441d8f9d88c0ae23bafbba8882",
+      "8e11ab128254": "55bd0ea8995cd46f9d7410dc4dac05d09a05aa797a31636138bf29dff3da2024",
+      "8e7ce3548e62": "a211977dcd49bc0f434663ec8e7d4b042d9697bc530ffc2de57f861af4ba5306",
+      "95d6c661bbe2": "e4f5ec8b4079c46502f85b522750d569f7aa085f1f6926f2281fca4347e50d88",
+      "973b38ebb3be": "16d67216007a5ceb03286f97f68b5e70f1f9b9184273ed36c4ddc79656a83042",
+      "ac88129184ed": "1bd6a6cad73d6ae1645494cb5984bba73a5751847883eebe6a5445dc775e6866",
+      "afeae60cecbc": "c9956a044ed428720b36f166aea1ce2f9fa9bca7df091138be9c9e8d08a5f40e",
+      "b075f700193f": "de5908e92b121d7170d18076cf6e9c6d30c4e83836068be55ef4e2d705c50146",
+      "b4fd0c8c9089": "d61b196476de5a0850f7ba5dbf13567c32d1ca9c0c9c743d16aac7c4e3463268",
+      "b74d4a41bd76": "6e36494482aa0222eb3c742e43ee9aa2c6517a5510f694d60bacbfaf6894afb0",
+      "d418f16255e1": "b486b392185d0632d2438b06a41eb41d5ce84c5f083354216a49b24b383f652f",
+      "f58e10e75fbb": "bde4f2d97731bdc5ed12e12f2c6c4783994cbc9aa3c7817b2ab0600d25d69554",
+      "f6a37b135dfa": "c2e4f838786478e70a4ac159e470467d9552bf35acd6f69070785d03d1cde628"
+    },
+    "workload_seed_sha256": "38e08f820c8e76387caa4f21be5a2abdfe65b5d549b90ccf55faa9604317e5f9"
+  },
+  "seed": "19c1c78b2b944c633bc39cb1210b0dfd",
+  "sessions": {
+    "06d8cf49058d": {
+      "elapsed_seconds": 22.088,
+      "request_sha256": "8855aa4d26cff0dc08209870f964f82909448cb6d379f33b685ce306cb2effaa",
+      "response": {
+        "answers": {
+          "1c0bf5bd6b47": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Literal matching anchors named loans or fields; routing adds file-level context without controlling all five selections. Value receives weight only for specific queries, where nearby quantities may distinguish records. Broad queries reserve both routing and literal candidates to hedge against exhibition vocabulary collisions. This can lose to text-only selection when descriptions route toward a similarly titled exhibition or incidental numbers displace the cross-file letters.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 3,
+                "value": 3
+              }
+            }
+          },
+          "5a3e379f6f7d": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 5,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Literal relevance anchors the idiom or named author; routing provides a secondary route through anthology context. Exchange proximity stays weak because quotations can masquerade as original usage. Neither recording recency nor nearby quantities reliably identifies semantic development. Broad queries hedge with a routing reservation. Shared indexing can still elevate translation decoys, and the policy can lose to text-only ranking when exact idiom matches already recover both original passages.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "eef40bbda83e": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 4,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Anchor the reminiscence through literal relevance while giving routing enough influence to surface corroboration from another collection. Keep exchange proximity weak because familiar wording can fill the shortlist with one interview's neighbors. Broad queries explicitly hedge between text and routing. Recording recency is not treated as evidence of correction status. With only three slots, an erroneous routing candidate can make this lose to a simpler text-only policy.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6485,
+          "output_tokens": 847
+        }
+      }
+    },
+    "0b1cfa4cb408": {
+      "elapsed_seconds": 21.119,
+      "request_sha256": "17269f7add6f3abce4b24a68e0b95e2e5ee85dc58f41796fcc346e68ecca1371",
+      "response": {
+        "answers": {
+          "2290c158ce45": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 3,
+                "reply": 1,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            },
+            "prediction": "Text anchors the reminiscence, while recency gives later-recorded corrections a route into the selection. A specific locator supports reserving a recent candidate; broad queries use recency only through fusion. Thread is excluded to reduce interview-cluster reinforcement. This could lose to text-only selection when corroboration is old, the newest entry is unrelated, or corrections are not recorded later than interviews.",
+            "specific": {
+              "reserve": [
+                "text",
+                "recent"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 2,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            }
+          },
+          "24fe88807dda": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            },
+            "prediction": "Literal relevance anchors the idiom search; reply proximity offers a secondary signal for quoted exchanges. Thread receives little weight because shared indexing and quotation can concentrate plausible decoys. Recording recency does not establish when a meaning originated. This could lose to text-only selection if reply proximity promotes quotations rather than original uses, or if the decisive passages use substantially different wording.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "7a46b8f2dcdc": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Specific queries combine a literal anchor with file routing, exploiting rich descriptions while retaining slots for letters from another file. Broad queries reduce routing influence because similarly titled exhibitions can attract misleading matches. Value has only minor influence for specific queries; numeric proximity is not reliable identification. This could lose to text-only selection if routing favors the wrong exhibition or descriptions outrank the original documents.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6480,
+          "output_tokens": 881
+        }
+      }
+    },
+    "10ce17756252": {
+      "elapsed_seconds": 16.528,
+      "request_sha256": "81e191225595712ee2d6952a5acf13ad8cfb4a1e7c9256229dfad8e85bd15fee",
+      "response": {
+        "answers": {
+          "11906e66f73d": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 5,
+                "value": 4
+              }
+            },
+            "prediction": "Specific queries preserve literal and numeric winners, then favor agreement with session and exchange context to recover uncertainty and commentary. Broad queries preserve a session-routing candidate to help distinguish nearby sites, while retaining numeric influence in the remaining slots. The notes support value as complementary, not conclusive. This could lose to text-only selection when duplicate measurements dominate numeric and contextual rankings.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 5
+              }
+            }
+          },
+          "1a1f834e9008": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 4,
+                "text": 5,
+                "thread": 5,
+                "value": 2
+              }
+            },
+            "prediction": "Literal and numeric reservations protect complementary evidence for specific requests. Session and exchange agreement help fill slots with approval and rehearsal-change passages rather than receipts. Broad requests reserve session evidence and reduce numeric influence; recency is only a weak signal because recording time does not establish approval. This could lose to a simpler text policy if receipts lead value or surrounding exchanges displace directly relevant passages.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 5,
+                "text": 6,
+                "thread": 4,
+                "value": 3
+              }
+            }
+          },
+          "f3fd8078e706": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 2
+              }
+            },
+            "prediction": "With only three slots, specific queries protect literal and ratio winners, then emphasize session and exchange context for the justification. Broad queries reserve only text, allowing contextual agreement to compete without guaranteeing a trial recipe selected mainly for its numbers. This could lose to a simpler text-value policy when the correct ratio ranks poorly in context, or when the justification is recorded outside the mixture's session.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 5,
+                "value": 2
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6713,
+          "output_tokens": 707
+        }
+      }
+    },
+    "1bd5e08c3f2e": {
+      "elapsed_seconds": 38.393,
+      "request_sha256": "bca1609195f6e8db32e5e1132c770368557be3cc7ade063227aba52057117980",
+      "response": {
+        "answers": {
+          "6029d028548d": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve literal and session-routed candidates to protect guest attribution despite interruptions. Broad queries reserve literal and exchange-near candidates to cover separately recorded questions and answers, while routing strongly influences the remaining slot. This can lose to text-only selection if routing favors generic passages from the correct interview or interruptions make nearby replies irrelevant.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 6,
+                "value": 0
+              }
+            }
+          },
+          "9510b4fcbe83": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Five slots allow exchange coverage plus text-and-routing corroboration. Specific queries reserve an anchored passage and a nearby exchange candidate; broad queries reserve session-routed and exchange-near candidates, then favor literal relevance in filling remaining slots. Repeated instructions may rank well across lanes, and chatter may consume the reply reservation. A simpler text-only policy could win when the question and response both contain distinctive wording.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "b806ee2fdcc1": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 5,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Literal and exchange-near reservations seek the proposal and objection separately. Specific queries emphasize textual anchors and session routing; broad queries emphasize nearby explanatory speech. Number proximity and recording recency receive no weight. Asides or follow-up questions can capture the reply reservation, so a simpler text-only policy could win when both original passages are explicitly worded and adjacency is misleading.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6475,
+          "output_tokens": 757
+        }
+      }
+    },
+    "2da64f592f53": {
+      "elapsed_seconds": 19.848,
+      "request_sha256": "58dccbee4357eb5821286aab48682d4e793ffafa8889b5a3c0b1cf48dcf0be67",
+      "response": {
+        "answers": {
+          "a5442844bf13": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries retain one literal and one numeric candidate, then use text, routing, and exchange proximity to seek the notebook justification. Value has no fusion weight beyond its reserved opportunity, limiting repeated trial-recipe hits. Broad queries reserve only text. This could lose to text-only selection when a similar trial recipe wins the value lane, or to reply-heavy selection when the justification has little literal overlap.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "b0c218386110": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            },
+            "prediction": "Specific queries retain text and value winners while routing and exchange proximity help recover approval and schedule-change context. Broad queries rely on literal relevance with supporting exchange evidence, avoiding automatic inclusion of receipts or numerical estimates. Recording recency receives no weight because it does not establish approval. Text-only selection could win if the reserved value hit is an old estimate or adjacent replies crowd out the separate schedule passage.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 1
+              }
+            }
+          },
+          "c8550a37c326": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 0,
+                "value": 0
+              }
+            },
+            "prediction": "For specific queries, preserve a literal hit and one numeric candidate, then favor text and session agreement to distinguish nearby sites and recover uncertainty or commentary. Broad queries avoid spending a guaranteed slot on ubiquitous numbers. Low value weight limits additional numeric decoys. This could lose to text-only selection when the value winner belongs to another site or exchange proximity favors irrelevant commentary.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6692,
+          "output_tokens": 867
+        }
+      }
+    },
+    "36b14afc6f65": {
+      "elapsed_seconds": 27.302,
+      "request_sha256": "ca0e62174aef0bc91cdfc4468c539bd258d83ac73fc30ff089275272be616298",
+      "response": {
+        "answers": {
+          "52fc2bbe7604": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Specific queries anchor a proposal or actor and reserve nearby exchange evidence for the objection. Broad queries reserve a session-routed candidate while strongly weighting replies in the remaining slots. Numbers and recency do not establish either required passage. Four slots limit contextual expansion. A simpler text-only policy could win when objections repeat proposal terminology directly, while reply proximity favors asides and thread routing adds redundant minutes.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          },
+          "94c32a0618f4": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve literal evidence and an exchange-near candidate, then use session routing to distinguish repeated workshop instructions. Specific queries emphasize the locator; broad queries emphasize replies. Five slots allow some contextual coverage. The selected four-question observation supports testing adjacency, not assuming it generalizes. This could lose to text-only selection when chatter dominates reply rankings or both reserved candidates cover the same needed passage.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "a6bef59e8d6c": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve literal and session-routed evidence to protect guest attribution; the final slot balances relevance, routing, and exchange proximity. Broad queries reserve a reply candidate because question and answer may supply distinct evidence. Interruptions make proximity unreliable, so reply receives less weight. This could lose to a simpler text policy if routing reserves duplicate evidence or promises are explicitly stated far from the question.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6741,
+          "output_tokens": 853
+        }
+      }
+    },
+    "45108d4775f8": {
+      "elapsed_seconds": 18.462,
+      "request_sha256": "de7523ad39706777e846baecafe8316d497447da62f18b4f60ed83ce031706fe",
+      "response": {
+        "answers": {
+          "2d5ad9b69062": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve a literal anchor and an exchange-near passage, then use the remaining three slots to balance relevance, session routing, and reply proximity. Specific locators increase routing weight to separate repeated workshop instructions. The notes support exchange context, but these rankings cannot guarantee whole-turn coverage. A simpler text-only policy could win when nearby chatter dominates reply rankings or both needed passages are independently explicit.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "526c3e5f5943": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve a literal anchor and an exchange-near passage to cover potentially separate questions and promises. Use the final slot primarily for relevant, correctly routed evidence, emphasizing routing when a guest or other locator is supplied. Lower residual proximity weight limits interruption-driven crowding. Session routing cannot establish speaker identity by itself. A simpler text-only policy could win when interruptions separate the true reply or literal matches already recover both passages.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 6,
+                "value": 0
+              }
+            }
+          },
+          "cb455acd09ca": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve a proposal-related literal match and an exchange-near candidate, then fill two slots through relevance, proximity, and session agreement. Specific queries give routing more influence; broad queries retain stronger cross-session coverage. This approximates the contextual benefit in the notes without assuming every adjacent passage is useful. It could lose to text-only selection when objections are distant or nearby asides and questions outrank substantive responses.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6700,
+          "output_tokens": 788
+        }
+      }
+    },
+    "4caf09eba1ed": {
+      "elapsed_seconds": 22.841,
+      "request_sha256": "21d94537f24f2850778ad2cbf86b9f1396c4c66e08375cc9fca81954135f68cb",
+      "response": {
+        "answers": {
+          "387cb2f0fc4d": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Strong text priority targets original recording identifiers, while reply and thread support can surface remaster annotations. Recency receives no weight because ingestion time can favor duplicates rather than historical evidence. Specific queries retain flexibility rather than guaranteeing a numeric match. This could lose to text-only ranking if exchange proximity favors duplicate discussions, or to a recent-first policy when the necessary remaster annotation is newly recorded.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 2
+              }
+            }
+          },
+          "7d7350251c52": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Literal matches lead instead of inheriting weaker thread priority. Specific requests reserve condition-bearing evidence; broad requests reserve exchange context to help recover the earlier rationale. Low recency influence avoids systematically discarding historical sources. This could lose to text-only selection when value matches are incidental or nearby replies discuss rejected amendments rather than the accepted change.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 3
+              }
+            }
+          },
+          "992e9a8193a5": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, one literal-match reservation leaves two positions for combined evidence rather than forcing a second lane's leader. Reply support helps connect attribution and correction; modest broad-query recency supports current catalog requests without dominating historical credit. This could lose to text-only selection when nearby exchanges are misleading, or to recent-first selection when a correction uses little vocabulary shared with the query.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6724,
+          "output_tokens": 829
+        }
+      }
+    },
+    "4ef2d55ada31": {
+      "elapsed_seconds": 25.472,
+      "request_sha256": "44c19ba49eb41c0235367a9b859c98d06935b0351a70a2384b195440f0555c40",
+      "response": {
+        "answers": {
+          "3278578eefa1": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Literal relevance anchors the recording, while session routing and nearby exchanges help recover its first session and remaster annotations. Ignoring ingestion recency avoids explicitly favoring newly ingested duplicates; it cannot deduplicate them. Broad requests reserve session coverage. This could lose to text-only selection when routing groups duplicate records together or when original and remaster evidence occupy unrelated sessions.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            }
+          },
+          "36211d833948": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, reserve a literal match and keep fusion text-dominant to retain original credit alongside its correction. Specific requests receive a small recency contribution for later catalog evidence; broad requests do not. The notes argue against recency-only selection, not every recency contribution. This could lose to text-only selection if recent catalog duplicates or adjacent discussion displace the original attribution.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 2,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "a613e2b4d94f": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Protecting a literal match prevents older rationale from being displaced by recent log entries. Thread and reply support seek the amendment's decision context, with a thread reservation for broad requests. Five slots allow contextual coverage without rewarding recency alone. This could lose to text-only selection when the relevant passages span threads or nearby exchanges contain persuasive but superseded proposals.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6782,
+          "output_tokens": 764
+        }
+      }
+    },
+    "5929e8b57c7c": {
+      "elapsed_seconds": 20.271,
+      "request_sha256": "92a47b0122289eb73428f41db8131d3f4ff6a69a40e21835dae776741c8ffdda",
+      "response": {
+        "answers": {
+          "a790531e39f4": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 4,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Literal anchors and exchange proximity target the proposal and objection; session routing helps distinguish relevant discussion from nearby asides. Broad queries reserve session coverage and use fusion to recover replies. The selected examples support proximity as a useful signal, not a guarantee. This could lose to text-only selection when adjacent turns are mostly follow-up questions or when both needed passages already rank highly by literal relevance.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          },
+          "be0aa54dcb58": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 4,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve a literal anchor and a likely exchange partner, then favor relevance and session identity to resist interruptions and wrong-guest attribution. Broad queries reserve session routing and emphasize replies in the remaining slot. Long interruptions can still defeat proximity. A simpler text-only policy could win when promises explicitly repeat the query terms, while reserved items consume scarce slots without supplying either required passage.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "cebb5e3c5a96": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Specific queries anchor the attendee or question and secure session routing; three fused slots emphasize exchange partners while retaining literal relevance. Broad queries reserve a question-like hit and a nearby response, then balance relevance against repeated instructions and chatter. Five slots permit more coverage, but proximity and routing may reinforce the wrong session. Text-only selection could outperform this policy when both original passages are distinctive and nearby material is repetitive.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6734,
+          "output_tokens": 841
+        }
+      }
+    },
+    "7af6909d4687": {
+      "elapsed_seconds": 23.156,
+      "request_sha256": "6a086ce52db54990a0f31f8593c14eb5eb5d4194787cdf9fade12e1df6645ea3",
+      "response": {
+        "answers": {
+          "09f58fc6e44b": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 3,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "Specific queries anchor on literal locators while reserving a session-routed candidate; broad queries emphasize routing and exchange proximity. Five slots allow supporting passages beyond file descriptions. The supplied results favor routing plus message recovery, but do not validate these weights. Similarly titled exhibitions can misroute sessions, and descriptions can outrank original letters. A simpler text-only policy could win when identifiers uniquely locate both originals.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          },
+          "5e9295c298c8": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 4,
+                "thread": 5,
+                "value": 0
+              }
+            },
+            "prediction": "Literal anchors help locate named authors or idioms, while routing and exchange proximity seek contextual passages explaining meaning. Broad queries reserve routing first, then literal relevance. Recording recency is excluded because it need not reflect semantic chronology. Shared indexing and quotations can still favor derivative passages over originals. A simpler literal policy could outperform this mixture when both required passages explicitly state the idiom and its meanings.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            }
+          },
+          "bbc325cdf3db": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 4,
+                "thread": 5,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve literal and routed anchors, then favor literal relevance and nearby exchanges. Broad queries balance routing with text to reduce dependence on familiar interview wording. Neither policy can enforce cross-collection corroboration using rankings alone. Routing and reply proximity may spend every slot within one interview; a simpler text-only policy could win when the correction directly repeats the quote.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6709,
+          "output_tokens": 781
+        }
+      }
+    },
+    "7f6ecec4a091": {
+      "elapsed_seconds": 27.61,
+      "request_sha256": "4d2a42238709239f84389437c6d193313b6d6b441d8f9d88c0ae23bafbba8882",
+      "response": {
+        "answers": {
+          "2d32b0d5972c": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 3,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, reserve literal and routed candidates, then favor routing to seek corroboration beyond familiar interview wording. Keep exchange proximity weak because neighboring turns may repeat one account rather than independently corroborate it. The notes favor routing overall, not collection diversity. Both lanes may still concentrate on one interview, and a simpler text-only policy could outperform this rule when corrections explicitly repeat the quote.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 5,
+                "thread": 6,
+                "value": 0
+              }
+            }
+          },
+          "3b316a050330": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 3,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "Specific locators receive a literal anchor alongside a routed candidate; broad requests prioritize rich file descriptions. Five slots allow additional fused candidates, with modest exchange proximity for surrounding correspondence. Neither recency nor number proximity establishes provenance here. The notes support routing but do not establish cross-file coverage. Misleading file descriptions could steer several slots toward a similarly titled exhibition, allowing a simpler literal-ranking policy to recover both originals more reliably.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "7e727f8c00e0": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 3,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "Literal matching anchors a named author or idiom, while routing and exchange proximity seek contextual passages establishing the second meaning. Broad queries favor routing over shared indexing terms. The notes support routing and local expansion, but not these exact weights or cross-anthology transfer. Quoted wording and same-session neighbors can still crowd out the independent source; a simpler text-only policy could win when both originals have distinctive wording.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6698,
+          "output_tokens": 845
+        }
+      }
+    },
+    "8e11ab128254": {
+      "elapsed_seconds": 19.258,
+      "request_sha256": "55bd0ea8995cd46f9d7410dc4dac05d09a05aa797a31636138bf29dff3da2024",
+      "response": {
+        "answers": {
+          "0e7fbbf1e8f8": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "For specific queries, reserve literal and exchange-near evidence, then favor relevance and session routing to distinguish repeated workshop instructions. Broad queries rely less on routing and more on reply proximity. Five slots provide room for both question and response. This can lose to text-only selection when reply rankings promote chatter or thread rankings favor the wrong session.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "5490d3613b0f": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Literal relevance anchors the proposal, while reply proximity helps recover the objection or its adjacent explanation. Specific queries guarantee an exchange-near candidate; broad queries require proximity to compete with relevance rather than automatically consume a slot. Routing provides modest meeting context. A simpler text-only policy could win when objections are explicitly worded and nearby speech consists mainly of asides.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            }
+          },
+          "65829a80b828": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve literal evidence and a session-routed candidate to protect guest attribution. Reply proximity contributes without receiving a guaranteed slot because interruptions can separate questions from answers. Broad queries reserve only literal relevance. This could lose to a simpler text-plus-reply policy when routing identifies an interview but not the promise, or when uninterrupted exchanges make reply proximity more reliable.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6508,
+          "output_tokens": 756
+        }
+      }
+    },
+    "8e7ce3548e62": {
+      "elapsed_seconds": 19.573,
+      "request_sha256": "a211977dcd49bc0f434663ec8e7d4b042d9697bc530ffc2de57f861af4ba5306",
+      "response": {
+        "answers": {
+          "434126499b70": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve literal evidence plus exchange proximity for specific requests, or session routing for broad ones. Fill remaining slots with text-dominant fusion to recover original records and remaster annotations. Ignore recording recency because newly ingested duplicates can displace both needed passages; numeric proximity offers no reliable distinction here. This could lose to a simpler text-only rule when reserved neighbors are irrelevant, or to recent-first selection when the newest ingestion is uniquely authoritative.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "521e6cdadfa6": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, reserve one literal match and let source relevance dominate the remaining choices. Reply proximity supports finding the correction, while modest recency helps newer catalog evidence without crowding out original attribution. Broad requests increase routing weight. The notes favor preserving ranked source passages rather than old-first eviction. This could lose to text-only selection when adjacent exchanges are decoys, or to a recent-first rule when corrections use entirely different wording.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "ad3ff44736d4": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Protect a literal source match before filling the five slots, favoring ranked passages over session routing as the retrospective notes suggest. Reply proximity helps recover amendment rationale; broad requests also reserve session coverage. Recency receives no weight because recording order need not reflect policy authority. This can lose to text-only selection if routing and nearby exchanges favor rejected proposals, or to recency-based selection when current policy lacks strong literal matches.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6720,
+          "output_tokens": 846
+        }
+      }
+    },
+    "95d6c661bbe2": {
+      "elapsed_seconds": 15.267,
+      "request_sha256": "e4f5ec8b4079c46502f85b522750d569f7aa085f1f6926f2281fca4347e50d88",
+      "response": {
+        "answers": {
+          "4111eb4bf0e8": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific queries reserve a literal anchor and require weighted agreement for remaining passages, emphasizing correct interview routing over mere adjacency. Broad queries reserve an exchange neighbor to improve question-and-answer coverage. Long interruptions can make nearby passages misleading. The small selected examples support looking beyond a question, not a universal adjacency rule; a simpler text-only policy could win when promises explicitly repeat the guest and topic.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "7320bfee8d99": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 5,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Text and reply reservations hedge between the proposal and an objection expressed nearby; thread agreement helps remaining selections stay in the right meeting, especially with a locator. Zero value and recency weights avoid unsupported numerical or temporal shortcuts. The notes favor exchange coverage but do not establish that reply ranking identifies the needed neighbor. Asides could consume the reply reservation, letting a simpler text-only policy win.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          },
+          "fa107174c0a8": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve a literal question anchor and an exchange-adjacent candidate, then use three consensus-ranked slots to recover the response despite chatter. Specific locators increase session-routing weight; broad queries rely more on topic and exchange signals. The notes suggest coverage matters but do not validate these exact weights. Repeated instructions may rank well across several lanes and crowd out the response, allowing a simpler text-only policy to outperform this mix.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6701,
+          "output_tokens": 654
+        }
+      }
+    },
+    "973b38ebb3be": {
+      "elapsed_seconds": 26.332,
+      "request_sha256": "16d67216007a5ceb03286f97f68b5e70f1f9b9184273ed36c4ddc79656a83042",
+      "response": {
+        "answers": {
+          "6869717c95b1": {
+            "broad": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 3,
+                "value": 4
+              }
+            },
+            "prediction": "Reserve literal and numeric leaders, then use agreement across lanes to recover uncertainty and commentary. Specific queries emphasize session routing to distinguish nearby sites; broad queries emphasize exchange proximity. The notes support retaining the value winner, but do not establish performance here. A simpler text-only policy could win if duplicate measurements dominate value rankings or routing favors the wrong site.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 6,
+                "value": 5
+              }
+            }
+          },
+          "841cbdaf20a3": {
+            "broad": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 5,
+                "text": 6,
+                "thread": 3,
+                "value": 3
+              }
+            },
+            "prediction": "Protect literal and numeric leaders, then favor contextual agreement for approval and schedule-change evidence. Routing matters more with a locator; recency provides limited support without equating newly recorded material with approval. The value reserve follows the supplied observations but may admit receipts or obsolete estimates. A simpler text-and-thread policy could win when those decoys rank highly or recent recording dates misrepresent the underlying event order.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 5,
+                "text": 6,
+                "thread": 6,
+                "value": 3
+              }
+            }
+          },
+          "fa8f3dcc6dfc": {
+            "broad": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 6,
+                "text": 6,
+                "thread": 3,
+                "value": 3
+              }
+            },
+            "prediction": "With only three slots, protect the literal and numeric leaders and use the final fused slot for contextual support, especially the notebook justification. Specific queries give routing more influence; broad queries favor exchange proximity. Value receives a reserve based on the supplied gains, not proof of transfer. A simpler text-and-reply policy could win when a trial recipe captures the numeric reserve and crowds out the justification.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 6,
+                "value": 3
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6706,
+          "output_tokens": 770
+        }
+      }
+    },
+    "ac88129184ed": {
+      "elapsed_seconds": 18.698,
+      "request_sha256": "1bd6a6cad73d6ae1645494cb5984bba73a5751847883eebe6a5445dc775e6866",
+      "response": {
+        "answers": {
+          "41520327ae57": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Anchor selection in literal relevance and use session routing to connect first-session evidence with remaster records. Reply proximity provides secondary support for annotations. Ignore ingestion recency so newly recorded duplicates do not gain an automatic advantage. This could lose to text-only selection when a routed session contains plausible duplicates, or when the remaster's original evidence lies outside the favored session.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "74a07bebcd43": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Protect a literal source match, then favor textual relevance and exchange proximity to recover the accepted amendment and earlier rationale. Broad queries also reserve session coverage. Recency receives no independent reward because recording order cannot establish acceptance or historical relevance. This could lose to text-only selection if routing and reply proximity promote nearby discussion rather than either required source.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "e2543c67f570": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve one literal match and leave two slots for relevance-led fusion, using reply proximity to find correction exchanges. A small recency weight can help current catalog evidence without reserving a slot that might displace original attribution. This could lose to text-only selection if recent catalog decoys gain the deciding boost, or to a recency-heavy policy when the needed correction is weakly matched but newly recorded.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6780,
+          "output_tokens": 764
+        }
+      }
+    },
+    "afeae60cecbc": {
+      "elapsed_seconds": 18.026,
+      "request_sha256": "c9956a044ed428720b36f166aea1ce2f9fa9bca7df091138be9c9e8d08a5f40e",
+      "response": {
+        "answers": {
+          "a839111c435f": {
+            "broad": {
+              "reserve": [
+                "text",
+                "recent"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, specific requests reserve a literal anchor and use modest recency to surface the correction without forcing an unrelated newest entry. Broad requests explicitly cover both textual relevance and recent catalog activity; the remaining slot favors attribution evidence. This could lose to a simpler text-only policy when recent entries merely repeat corrected credits, or when the original author passage ranks poorly on every supporting lane.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 3,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "b219e2d0f9e9": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Literal and session-routing anchors seek the original recording and its remaster history, while reply proximity supports later annotations. Recency receives no weight because ingestion time can promote duplicates rather than historically later evidence. Numeric proximity contributes slightly only for specific locators. This could lose to text-only selection if routing mixes recordings, or to a recency-based policy if the essential remaster annotation is newly recorded and otherwise weakly ranked.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          },
+          "bd26f00985ed": {
+            "broad": {
+              "reserve": [
+                "text",
+                "recent"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Specific requests anchor on literal matches and the relevant decision thread; reply proximity helps recover earlier rationale. Broad requests reserve a recent candidate for accepted policy while scoring mostly for relevance and continuity. Five slots allow historical coverage without heavily rewarding recency. This could lose to text-only selection if thread and reply ranks favor procedural chatter, or if the newest entry is not the accepted amendment.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6494,
+          "output_tokens": 771
+        }
+      }
+    },
+    "b075f700193f": {
+      "elapsed_seconds": 18.458,
+      "request_sha256": "de5908e92b121d7170d18076cf6e9c6d30c4e83836068be55ef4e2d705c50146",
+      "response": {
+        "answers": {
+          "0b3268ebb1bd": {
+            "broad": {
+              "reserve": [],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 5,
+                "thread": 1,
+                "value": 0
+              }
+            },
+            "prediction": "With only three slots, emphasize literal evidence and exchange proximity while keeping collection routing weak. A specific locator guarantees one text candidate; broad queries rely on the combined ranking. This may find a reminiscence and its correction without excluding other collections, but cannot guarantee collection diversity. Reply proximity may instead retrieve adjacent repetitions, letting a simpler text-only policy recover the corroborating entry more reliably.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "3f6cb0813743": {
+            "broad": {
+              "reserve": [],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            },
+            "prediction": "Use predominantly flat literal retrieval across the anthology, with weak contextual support rather than section gating. Specific queries preserve a locator match; broad queries reduce proximity influence because quotation and shared indexing can create misleading clusters. Recording recency does not establish semantic chronology. The policy may still select quotations instead of original uses, and pure text ranking could win when contextual signals merely reinforce those decoys.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 1,
+                "value": 0
+              }
+            }
+          },
+          "6cdc9885cf86": {
+            "broad": {
+              "reserve": [],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 1,
+                "value": 0
+              }
+            },
+            "prediction": "Keep all files eligible rather than letting a rich file description gate retrieval. Specific queries secure a literal match; modest value and reply signals may recover the linked record or letter. Broad queries use consensus without guaranteeing a potentially ambiguous text leader. Similarly titled exhibitions can still dominate several lanes. Flat text-only retrieval could win when locators are reliable and auxiliary lanes favor unrelated correspondence.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 1,
+                "value": 2
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6715,
+          "output_tokens": 748
+        }
+      }
+    },
+    "b4fd0c8c9089": {
+      "elapsed_seconds": 20.072,
+      "request_sha256": "d61b196476de5a0850f7ba5dbf13567c32d1ca9c0c9c743d16aac7c4e3463268",
+      "response": {
+        "answers": {
+          "36226efcfd86": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 4,
+                "thread": 6,
+                "value": 2
+              }
+            },
+            "prediction": "Literal matching anchors named sites; session routing and exchange proximity seek the associated uncertainty and commentary. Numeric relevance supports measurement recovery without dominating nearby-site duplicates. Broad queries emphasize contextual lanes. This can lose to a simpler text-only policy if site names uniquely identify both passages while session and reply rankings favor nearby-site discussions.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 3
+              }
+            }
+          },
+          "b0c91fdd62f5": {
+            "broad": {
+              "reserve": [
+                "thread",
+                "reply"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 5,
+                "text": 4,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "Text anchors identified productions or schedule fields, while routing and exchange proximity seek approval and revision evidence. Recency modestly favors updates, and numeric matching receives no weight because receipts and estimates also contain times. This can lose to simple text ranking when approval language is explicit, or to recency ranking when the latest records reliably contain both authoritative decisions.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "fab4928beb1f": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 4,
+                "thread": 6,
+                "value": 1
+              }
+            },
+            "prediction": "With only three slots, one reservation preserves an anchor while weighted fusion seeks the ratio and its notebook justification. Context outweighs numeric similarity to resist trial-recipe decoys; recency is ignored because it does not establish the intended recipe. This can lose to text-only selection when exact recipe identifiers distinguish both passages, or when routing and reply proximity connect unrelated trials.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 5,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6471,
+          "output_tokens": 681
+        }
+      }
+    },
+    "b74d4a41bd76": {
+      "elapsed_seconds": 16.099,
+      "request_sha256": "6e36494482aa0222eb3c742e43ee9aa2c6517a5510f694d60bacbfaf6894afb0",
+      "response": {
+        "answers": {
+          "61e1e7c4ea9c": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 4,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Favor relevant approval and schedule discussions while suppressing numeric matches that could surface receipts or estimates. Reply proximity supports decisions and amendments; modest recency helps locate changes without equating newest with approved. Specific queries additionally favor session routing. This could lose to text-only ranking if newer discussion remains tentative, or to a value-weighted policy when the approved duration appears only in a terse numeric record.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 0
+              }
+            }
+          },
+          "79d2efee350c": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 2,
+                "value": 3
+              }
+            },
+            "prediction": "Literal relevance and session routing favor the intended site over nearby duplicates; reply proximity helps recover uncertainty explanations and field commentary. Numeric proximity contributes without controlling selection. Five slots allow complementary evidence to survive. This could lose to text-only selection if routing and nearby exchanges favor duplicate measurements, or to value-heavy selection if the needed uncertainty passage has little literal overlap.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 3
+              }
+            }
+          },
+          "c2869d08e811": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 5,
+                "text": 6,
+                "thread": 2,
+                "value": 1
+              }
+            },
+            "prediction": "With only three slots, prioritize a relevant recipe and nearby justification rather than matching numbers across trials. Specific locators make session routing useful; broad queries rely more on literal relevance and exchange proximity. Low value weight limits similar-ratio decoys. This could lose to simple text ranking when reply proximity selects discussion of a rejected trial, or when the notebook justification is not near an exchange.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 5,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6474,
+          "output_tokens": 701
+        }
+      }
+    },
+    "d418f16255e1": {
+      "elapsed_seconds": 20.152,
+      "request_sha256": "b486b392185d0632d2438b06a41eb41d5ce84c5f083354216a49b24b383f652f",
+      "response": {
+        "answers": {
+          "5866d8ee41a3": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 4,
+                "text": 5,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Literal matches anchor the amendment; exchange proximity and session routing help recover its earlier rationale. Modest recency supports accepted policy without excluding historical evidence. Numeric proximity receives little weight because an amount alone can identify a plausible but rejected amendment. This could lose to text-only selection if nearby exchanges concern competing proposals or session routing groups unrelated decisions.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 4,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          },
+          "5a23d8dd7a2a": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 3,
+                "reply": 3,
+                "text": 5,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Reserve a literal anchor for the original credit, then combine relevance, contextual linkage, and moderate recency to find the correction. Broad requests give newer catalog evidence slightly more influence. Avoiding a mandatory recent pick protects the three-slot budget from unrelated additions. This could lose to text-only ranking when contextual neighbors are misleading, or to a recent-first policy when the correction uses entirely different attribution wording.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 2,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "fe15487ea09c": {
+            "broad": {
+              "reserve": [
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 5,
+                "thread": 6,
+                "value": 0
+              }
+            },
+            "prediction": "Literal relevance anchors identified recordings, while session routing promotes the connection between first-session evidence and remaster records. Recency contributes nothing because ingestion time can elevate duplicates rather than historically important sources. Exchange proximity provides secondary support for annotations. This could lose to a simpler text-only policy when routing conflates recordings, or to a recency-aware policy when the remaster is identifiable mainly through its newly recorded annotation.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 5,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6477,
+          "output_tokens": 846
+        }
+      }
+    },
+    "f58e10e75fbb": {
+      "elapsed_seconds": 17.793,
+      "request_sha256": "bde4f2d97731bdc5ed12e12f2c6c4783994cbc9aa3c7817b2ab0600d25d69554",
+      "response": {
+        "answers": {
+          "1d1861dbf74b": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "The three-slot budget makes a guaranteed value-lane item expensive. Reserve the strongest literal match, then favor textual relevance and contextual support for the notebook justification. Specific queries retain a small numeric contribution; broad queries suppress it amid similar trial recipes. This could lose to a simple text-plus-value policy when the true ratio passage is weakly worded and ranks highly only in value.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 3,
+                "value": 1
+              }
+            }
+          },
+          "588f8d5bdafe": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 4,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Literal matches anchor the evidence, while exchange proximity and session routing help recover approval and the schedule change. Numeric proximity has little influence because receipts and estimates contain convincing times; recency is only a weak supplement. This could lose to text-only selection when the reply winner is incidental, or to a recency-heavy policy when the decisive revision is newly recorded but poorly matched.",
+            "specific": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 1,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          },
+          "711f24527c83": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 4,
+                "text": 6,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "With five slots, a specific query can afford one reserved numeric lead while textual relevance and session context recover uncertainty and commentary. Broad queries avoid numeric reservations because nearby-site duplicates make number proximity unreliable. This could lose to text-only selection when the value winner belongs to another site or session proximity promotes duplicate measurements rather than the second needed passage.",
+            "specific": {
+              "reserve": [
+                "text",
+                "value"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 4,
+                "value": 1
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6694,
+          "output_tokens": 746
+        }
+      }
+    },
+    "f6a37b135dfa": {
+      "elapsed_seconds": 17.557,
+      "request_sha256": "c2e4f838786478e70a4ac159e470467d9552bf35acd6f69070785d03d1cde628",
+      "response": {
+        "answers": {
+          "79e7b5b258aa": {
+            "broad": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 4,
+                "thread": 4,
+                "value": 0
+              }
+            },
+            "prediction": "Five slots permit explicit text and thread coverage: rich file descriptions can help, but thread never gates access to letters elsewhere. Specific locators favor text, with only a small numeric signal for possible loan identifiers. Broad queries balance text and file context. This could lose to a simpler text-only policy when similarly titled exhibitions mislead thread ranking, or when numeric matches are incidental rather than identifying.",
+            "specific": {
+              "reserve": [
+                "text",
+                "thread"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 1,
+                "text": 6,
+                "thread": 3,
+                "value": 1
+              }
+            }
+          },
+          "9c8eb602b1ca": {
+            "broad": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 5,
+                "thread": 3,
+                "value": 0
+              }
+            },
+            "prediction": "Flat text access avoids hiding a second source behind a mistaken section choice. Modest thread and reply weights can recover contextual passages without letting shared indexing or quotation neighborhoods dominate. Specific locators increase text's influence. This could lose to text-only selection when quotations make contextual rankings consistently favor derivative passages; reciprocal-rank fusion cannot establish which passage originated a meaning.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 2,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          },
+          "daf43f1d4771": {
+            "broad": {
+              "reserve": [
+                "text",
+                "reply"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 5,
+                "thread": 2,
+                "value": 0
+              }
+            },
+            "prediction": "Text preserves direct access across collections, while reply proximity offers another route to an original exchange or correction. Thread receives limited weight because familiar wording can concentrate results within one interview. Broad queries reserve a reply candidate to diversify retrieval signals within three slots. This could lose to text-only selection if reply proximity merely supplies another turn from the same interview rather than independent corroboration.",
+            "specific": {
+              "reserve": [
+                "text"
+              ],
+              "weights": {
+                "recent": 0,
+                "reply": 3,
+                "text": 6,
+                "thread": 2,
+                "value": 0
+              }
+            }
+          }
+        },
+        "family": "openai",
+        "model": "gpt-6.1-sol",
+        "usage": {
+          "input_tokens": 6718,
+          "output_tokens": 754
+        }
+      }
+    }
+  }
+}

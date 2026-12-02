@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 6.06,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "3647cb940f51": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "question": "Why was the Linen press order split?"
+      },
+      "3a61422b0649": {
+        "choices": {
+          "A": "the roof was leaking",
+          "B": "a school booked the room",
+          "C": "an outlet had failed"
+        },
+        "note": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "question": "Why was the Reed table demonstration moved?"
+      },
+      "44642c9ec90d": {
+        "choices": {
+          "A": "the permit expired",
+          "B": "the stock ran out",
+          "C": "the till battery failed"
+        },
+        "note": "- [t000001#a1] (fact) The Flint stall closed early because the till battery failed.",
+        "question": "Why did the Flint stall close early?"
+      },
+      "5b335a773430": {
+        "choices": {
+          "A": "a locked gate",
+          "B": "a damaged wheel",
+          "C": "heavy rain"
+        },
+        "note": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+        "question": "What caused the Juniper cart to miss the dispatch?"
+      },
+      "5d7b6dd43f89": {
+        "choices": {
+          "A": "the front steps were being repaired",
+          "B": "the courtyard was flooded",
+          "C": "the delivery truck was late"
+        },
+        "note": "- [t000001#a1] (fact) The Linden ramp moved to the side entrance because the front steps were being repaired.",
+        "question": "Why did the Linden ramp move to the side entrance?"
+      },
+      "7cab51609997": {
+        "choices": {
+          "A": "the surface became slippery",
+          "B": "the color had faded",
+          "C": "the tiles were too thin"
+        },
+        "note": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "question": "Why did the committee replace the Hearth foyer tiles?"
+      },
+      "d8ac6ff18c1e": {
+        "choices": {
+          "A": "the projector could not read its format",
+          "B": "the venue closed",
+          "C": "the sponsor withdrew"
+        },
+        "note": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+        "question": "Why was the Dune reel removed from the program?"
+      },
+      "e68c8b31a97b": {
+        "choices": {
+          "A": "P7",
+          "B": "P9",
+          "C": "R7"
+        },
+        "note": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+        "question": "Which shelf holds the signed Wren binder?"
+      }
+    }
+  },
+  "request_sha256": "3ee513b245ec1bd2730e6fc141d7014a6624be872e440bfda4cf53dde15907ba",
+  "response": {
+    "answers": {
+      "3647cb940f51": true,
+      "3a61422b0649": true,
+      "44642c9ec90d": false,
+      "5b335a773430": true,
+      "5d7b6dd43f89": false,
+      "7cab51609997": true,
+      "d8ac6ff18c1e": false,
+      "e68c8b31a97b": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1696,
+      "output_tokens": 289
+    }
+  }
+}

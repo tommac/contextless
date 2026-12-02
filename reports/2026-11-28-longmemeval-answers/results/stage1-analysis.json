@@ -1,0 +1,185 @@
+{
+ "questions": 100,
+ "models": {
+  "gpt-4o-2024-08-06": 478
+ },
+ "drops": {
+  "livebig": 8,
+  "livenomap": 8,
+  "livemap": 6
+ },
+ "arms": {
+  "none": {
+   "n": 100,
+   "accuracy": 0.12,
+   "abstention": 1.0,
+   "tokens": NaN
+  },
+  "livenomap": {
+   "n": 92,
+   "accuracy": 0.9891304347826086,
+   "abstention": 1.0,
+   "tokens": 41342.17391304348
+  },
+  "livebig": {
+   "n": 92,
+   "accuracy": 0.9782608695652174,
+   "abstention": 1.0,
+   "tokens": 44850.19565217391
+  },
+  "livemap": {
+   "n": 94,
+   "accuracy": 1.0,
+   "abstention": 1.0,
+   "tokens": 46087.936170212764
+  },
+  "full": {
+   "n": 100,
+   "accuracy": 0.96,
+   "abstention": 1.0,
+   "tokens": NaN
+  }
+ },
+ "tests": [
+  {
+   "a": "livemap",
+   "b": "livenomap",
+   "n": 87,
+   "only_a": 1,
+   "only_b": 0,
+   "diff": 0.011494252873563218,
+   "ci": [
+    0.0,
+    0.034482758620689655
+   ],
+   "p": 1.0,
+   "holm": 1.0,
+   "verdict": "inconclusive [NOT TRUSTED]"
+  },
+  {
+   "a": "livemap",
+   "b": "livebig",
+   "n": 88,
+   "only_a": 2,
+   "only_b": 0,
+   "diff": 0.022727272727272728,
+   "ci": [
+    0.0,
+    0.056818181818181816
+   ],
+   "p": 0.5,
+   "holm": 1.0,
+   "verdict": "inconclusive [NOT TRUSTED]"
+  }
+ ],
+ "trust": {
+  "none at most 0.15": true,
+  "judge model gpt-4o-2024-08-06 on every row": true,
+  "audit drops at most 5 percent": false,
+  "indexing failed for at most 5 percent": true
+ },
+ "described": [
+  {
+   "a": "livemap",
+   "b": "full",
+   "n": 94,
+   "only_a": 3,
+   "only_b": 0,
+   "diff": 0.031914893617021274,
+   "ci": [
+    0.0,
+    0.07446808510638298
+   ],
+   "p": 0.25
+  },
+  {
+   "a": "livenomap",
+   "b": "full",
+   "n": 92,
+   "only_a": 3,
+   "only_b": 0,
+   "diff": 0.03260869565217391,
+   "ci": [
+    0.0,
+    0.07608695652173914
+   ],
+   "p": 0.25
+  },
+  {
+   "a": "livebig",
+   "b": "livenomap",
+   "n": 85,
+   "only_a": 0,
+   "only_b": 1,
+   "diff": -0.011764705882352941,
+   "ci": [
+    -0.03529411764705882,
+    0.0
+   ],
+   "p": 1.0
+  },
+  {
+   "a": "full",
+   "b": "none",
+   "n": 100,
+   "only_a": 84,
+   "only_b": 0,
+   "diff": 0.84,
+   "ci": [
+    0.77,
+    0.91
+   ],
+   "p": 1.0339757656912846e-25
+  }
+ ],
+ "by_type": {
+  "knowledge-update": {
+   "n": 16,
+   "none": 0.1875,
+   "livenomap": 1.0,
+   "livebig": 1.0,
+   "livemap": 1.0,
+   "full": 0.875
+  },
+  "multi-session": {
+   "n": 26,
+   "none": 0.07692307692307693,
+   "livenomap": 0.9583333333333334,
+   "livebig": 0.9230769230769231,
+   "livemap": 1.0,
+   "full": 0.9230769230769231
+  },
+  "single-session-assistant": {
+   "n": 11,
+   "none": 0.2727272727272727,
+   "livenomap": 1.0,
+   "livebig": 1.0,
+   "livemap": 1.0,
+   "full": 1.0
+  },
+  "single-session-preference": {
+   "n": 6,
+   "none": 0.0,
+   "livenomap": 1.0,
+   "livebig": 1.0,
+   "livemap": 1.0,
+   "full": 1.0
+  },
+  "single-session-user": {
+   "n": 14,
+   "none": 0.21428571428571427,
+   "livenomap": 1.0,
+   "livebig": 1.0,
+   "livemap": 1.0,
+   "full": 1.0
+  },
+  "temporal-reasoning": {
+   "n": 27,
+   "none": 0.037037037037037035,
+   "livenomap": 1.0,
+   "livebig": 1.0,
+   "livemap": 1.0,
+   "full": 1.0
+  }
+ }
+}

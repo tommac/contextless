@@ -244,6 +244,7 @@ func (CodexAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 			continue
 		}
 		usage := sub(m, "usage")
+		u.TokenCountsMissing = u.TokenCountsMissing || missingTokenCounters(usage)
 		if usage == nil {
 			continue
 		}

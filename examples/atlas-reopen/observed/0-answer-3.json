@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 8.98,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "3e2d06da6283": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "page": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "question": "Why was the Linen press order split?"
+      },
+      "51cf6419cae0": {
+        "choices": {
+          "A": "the surface became slippery",
+          "B": "the color had faded",
+          "C": "the tiles were too thin"
+        },
+        "note": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "page": "Audit entry for Hearth tiles. A visitor had disliked the color. The committee recorded its reason for replacing the Hearth foyer tiles: the surface became slippery. The complaint was filed separately.",
+        "question": "Why did the committee replace the Hearth foyer tiles?"
+      },
+      "8ef527056324": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "page": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      },
+      "8ef5e717776c": {
+        "choices": {
+          "A": "12",
+          "B": "18",
+          "C": "21"
+        },
+        "note": "- [t000001#a1] (fact) The approved crate holds 18 Ash plates.",
+        "page": "- [t000001#a1] (fact) The approved crate holds 18 Ash plates.",
+        "question": "How many Ash plates fit in the approved crate?"
+      },
+      "b201bf2872a3": {
+        "choices": {
+          "A": "the projector could not read its format",
+          "B": "the venue closed",
+          "C": "the sponsor withdrew"
+        },
+        "note": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+        "page": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+        "question": "Why was the Dune reel removed from the program?"
+      },
+      "c8cb56286dfd": {
+        "choices": {
+          "A": "Bay 6",
+          "B": "Bay 3",
+          "C": "Bay 8"
+        },
+        "note": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+        "page": "Audit entry for Sable line. The printed Sable line timetable lists Bay 6 for departures. The dispatcher's signed opening-day log records passengers boarding at Bay 6. Numbering follows the station plan.",
+        "question": "Which bay did the Sable line use on opening day?"
+      },
+      "da2b0ad8b3ef": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "page": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      },
+      "e0fca94e2204": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "page": "Audit entry for Gable bell. The rehearsal used three rings as a placeholder. The issued Gable bell drill specifies two rings, and the steward initialed the copy.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      }
+    }
+  },
+  "request_sha256": "eae1ab482f44cf184e869ffdc02bf05ad5b15948c1b3177dda3d79f486382778",
+  "response": {
+    "answers": {
+      "3e2d06da6283": {
+        "choice": "?",
+        "quote": ""
+      },
+      "51cf6419cae0": {
+        "choice": "A",
+        "quote": "the surface became slippery"
+      },
+      "8ef527056324": {
+        "choice": "B",
+        "quote": "sets the lift limit at 42 kilograms"
+      },
+      "8ef5e717776c": {
+        "choice": "B",
+        "quote": "The approved crate holds 18 Ash plates."
+      },
+      "b201bf2872a3": {
+        "choice": "A",
+        "quote": "removed because the projector could not read its format"
+      },
+      "c8cb56286dfd": {
+        "choice": "A",
+        "quote": "signed opening-day log records passengers boarding at Bay 6"
+      },
+      "da2b0ad8b3ef": {
+        "choice": "?",
+        "quote": ""
+      },
+      "e0fca94e2204": {
+        "choice": "A",
+        "quote": "The issued Gable bell drill specifies two rings"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2170,
+      "output_tokens": 544
+    }
+  }
+}

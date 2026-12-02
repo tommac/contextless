@@ -88,6 +88,13 @@ func (v *Vault) Notes() []Note {
 // one.
 func (v *Vault) HasNotes() bool { return len(v.list("notes")) > 0 }
 
+// AtlasRecords reads notes and their ledgers together with respect to indexing.
+func (v *Vault) AtlasRecords() ([]Note, []Fact, []Decision) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.Notes(), v.Facts(), v.Decisions()
+}
+
 // PutNote writes a note.
 func (v *Vault) PutNote(n Note) error {
 	return v.write(filepath.Join("notes", n.ID+".md"), n, "")

@@ -116,9 +116,10 @@ func (s *Server) handle(ctx context.Context, req rpcRequest) rpcResponse {
 	case "resources/list":
 		return ok(map[string]any{
 			"resources": []map[string]any{
-				{"uri": "cx://session", "name": "Workspace Session", "mimeType": "text/markdown"},
+				{"uri": "cx://session", "name": "Workspace Session", "mimeType": "application/json"},
 				{"uri": "cx://decisions", "name": "Decisions in Force", "mimeType": "application/json"},
 				{"uri": "cx://receipts", "name": "Answer receipts", "mimeType": "application/json"},
+				{"uri": "cx://atlas", "name": "Map of checked notes", "mimeType": "text/markdown"},
 			},
 		})
 	case "resources/read":
@@ -159,6 +160,15 @@ func (s *Server) readResource(uri string) (string, string, error) {
 		}
 		b, _ := json.MarshalIndent(rs, "", "  ")
 		return string(b), "application/json", nil
+	case uri == "cx://atlas":
+		lines, err := s.E.AtlasNoteLines("", 200)
+		if err != nil {
+			return "", "", err
+		}
+		if len(lines) == 0 {
+			return "(no checked Atlas notes in this workspace yet)", "text/markdown", nil
+		}
+		return "- " + strings.Join(lines, "\n- "), "text/markdown", nil
 	case strings.HasPrefix(uri, "cx://turn/"):
 		id := strings.TrimPrefix(uri, "cx://turn/")
 		t, err := s.E.V.Turn(id)
@@ -440,6 +450,7 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			Limit   int    `json:"limit"`
 		}
 		_ = json.Unmarshal(raw, &a)
+		_ = s.E.EnsureViewsIndexed()
 		if strings.TrimSpace(a.Key) != "" {
 			rows, err := s.E.S.QueryKeyHistory(a.Key, a.AsOfSeq)
 			if err != nil {
@@ -452,6 +463,115 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			return map[string]string{"error": err.Error()}, true
 		}
 		return map[string]any{"as_of_seq": a.AsOfSeq, "active_keys": rows}, false
+
+	case "cx_atlas_map":
+		var a struct {
+			Query            string `json:"query"`
+			Limit            int    `json:"limit"`
+			IncludeUncovered bool   `json:"include_uncovered"`
+		}
+		_ = json.Unmarshal(raw, &a)
+		if a.Limit <= 0 || a.Limit > 200 {
+			a.Limit = 60
+		}
+		notes, facts, decs := s.E.V.AtlasRecords()
+		turns, _ := s.E.V.Turns()
+		lastSeq, _ := s.E.V.LastSeq()
+		usable, staleCount := packet.UsableNotes(notes, lastSeq+1, func(turn, sha string) bool {
+			t, err := s.E.V.Turn(turn)
+			return err == nil && t.BodySHA == sha
+		})
+		revs := packet.ReviewAtlas(usable, facts, decs, lastSeq+1, s.E.V.Turn)
+		revs.AttachDeltaGuard(usable, turns, lastSeq+1)
+		matched := usable
+		if strings.TrimSpace(a.Query) != "" {
+			matched = packet.MatchNotes(usable, a.Query, a.Limit)
+		} else if len(matched) > a.Limit {
+			matched = matched[:a.Limit]
+		}
+		lines := make([]string, 0, len(matched))
+		for _, n := range matched {
+			lines = append(lines, revs.Line(n))
+		}
+		reopenedItems, _ := revs.Open(matched, 4000)
+		type reopenedEntry struct {
+			ID     string `json:"id"`
+			Header string `json:"header"`
+			Text   string `json:"text"`
+		}
+		var reopened []reopenedEntry
+		for _, it := range reopenedItems {
+			reopened = append(reopened, reopenedEntry{ID: it.ID, Header: it.Header, Text: it.Text})
+		}
+		var uncovered []string
+		if a.IncludeUncovered {
+			uItems, _ := packet.UncoveredTurnMapItems(usable, turns, nil, s.E.V.Cards(), a.Query, lastSeq+1, lastSeq+1, 2000)
+			for _, it := range uItems {
+				uncovered = append(uncovered, it.Text)
+			}
+		}
+		return map[string]any{
+			"total_usable_notes": len(usable),
+			"stale_notes":        staleCount,
+			"lines":              lines,
+			"reopened_updates":   reopened,
+			"uncovered_turns":    uncovered,
+		}, false
+
+	case "cx_failure_notes":
+		var a struct {
+			Query string `json:"query"`
+			Limit int    `json:"limit"`
+		}
+		_ = json.Unmarshal(raw, &a)
+		if a.Limit <= 0 || a.Limit > 100 {
+			a.Limit = 25
+		}
+		qLow := strings.ToLower(strings.TrimSpace(a.Query))
+		failureCues := []string{"fail", "bug", "regress", "reject", "revert", "avoid", "broke", "deadlock", "pitfall", "anti-pattern", "mistake", "wrong"}
+		hasFailureCue := func(kind, text string) bool {
+			kl := strings.ToLower(kind)
+			if kl == "failure" || kl == "pitfall" || kl == "warning" || kl == "caveat" || kl == "bug" {
+				return true
+			}
+			tl := strings.ToLower(text)
+			for _, cue := range failureCues {
+				if strings.Contains(tl, cue) {
+					return true
+				}
+			}
+			return false
+		}
+		matchesQ := func(text string) bool {
+			return qLow == "" || strings.Contains(strings.ToLower(text), qLow)
+		}
+		type failureRecord struct {
+			Kind    string   `json:"kind"`
+			ID      string   `json:"id"`
+			Sources []string `json:"sources,omitempty"`
+			Summary string   `json:"summary"`
+			Status  string   `json:"status,omitempty"`
+		}
+		var out []failureRecord
+		for _, n := range s.E.V.Notes() {
+			if hasFailureCue(n.Kind, n.Title) && matchesQ(n.Title+" "+strings.Join(n.Topics, " ")) {
+				out = append(out, failureRecord{Kind: "atlas_note", ID: n.ID, Sources: n.Atoms(), Summary: n.Title, Status: n.Kind})
+			}
+		}
+		for _, d := range s.E.V.Decisions() {
+			if (d.Status == "superseded" || d.Status == "retracted" || hasFailureCue("", d.Statement)) && matchesQ(d.Statement+" "+d.Quote) {
+				out = append(out, failureRecord{Kind: "decision", ID: d.ID, Sources: []string{d.Source}, Summary: d.Statement, Status: d.Status})
+			}
+		}
+		for _, f := range s.E.V.Facts() {
+			if (f.Status == "superseded" || f.Status == "retracted" || hasFailureCue("", f.Statement)) && matchesQ(f.Statement+" "+f.Quote) {
+				out = append(out, failureRecord{Kind: "fact", ID: f.ID, Sources: []string{f.Source}, Summary: f.Statement, Status: f.Status})
+			}
+		}
+		if len(out) > a.Limit {
+			out = out[:a.Limit]
+		}
+		return map[string]any{"count": len(out), "failures_and_reversals": out}, false
 
 	case "cx_fork_workspace":
 		var a struct {
@@ -616,7 +736,7 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "cx_key_view",
-			"description": "Experimental. Query key=value views over the turn sequence (active keys or the version chain of one key, optionally as of as_of_seq). Known defects are listed in docs/ROADMAP.md: check a value against the turns it cites.",
+			"description": "Query sequence-ordered key=value state views (active keys or full version chain of one key, optionally as of as_of_seq) with negation filtering and automatic workspace backfill.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -629,13 +749,36 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "cx_fork_workspace",
-			"description": "Experimental. Fork this workspace, live or as of as_of_seq, into a new isolated git workspace. Known defect: thread and entity records from after the cutoff are copied.",
+			"description": "Fork this workspace (live or time-traveled as of as_of_seq with trimmed historical threads/entities and preserved retractions) into a new isolated git workspace.",
 			"inputSchema": map[string]any{
 				"type": "object", "required": []string{"target"},
 				"properties": map[string]any{
 					"target":    prop("string", "Name of the new forked workspace"),
 					"as_of_seq": prop("integer", "0 for full copy; >0 to branch at historical turn seq"),
 					"title":     prop("string", "Optional title for forked workspace"),
+				},
+			},
+		},
+		{
+			"name":        "cx_atlas_map",
+			"description": "Query the workspace's quote-verified Atlas pointer map with automatic ledger supersession and Delta-Guard silent-correction detection (returning pointer lines, reopened verbatim updates, and optional uncovered turn pointers).",
+			"inputSchema": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"query":             prop("string", "Optional topic or question to rank Atlas notes"),
+					"limit":             prop("integer", "Max pointer lines to return (default 60)"),
+					"include_uncovered": prop("boolean", "Also return fallback pointer lines for turns without Atlas notes"),
+				},
+			},
+		},
+		{
+			"name":        "cx_failure_notes",
+			"description": "Retrieve recorded failure notes, pitfalls, and superseded/retracted decisions so agents avoid repeating previously falsified designs.",
+			"inputSchema": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"query": prop("string", "Optional subsystem or topic filter"),
+					"limit": prop("integer", "Max entries to return (default 25)"),
 				},
 			},
 		},

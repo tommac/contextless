@@ -124,7 +124,7 @@ func FormatExplain(p ExplainPlan) string {
 			p.SubmodularCert.OptimalityPct, p.SubmodularCert.Utility, p.SubmodularCert.UpperBoundOPT, p.SubmodularCert.WorstCaseBoundPct)
 	}
 	if len(p.DroppedForTest) > 0 {
-		fmt.Fprintf(&b, "  dropped after selection (nothing selected again): %s\n", strings.Join(p.DroppedForTest, ", "))
+		fmt.Fprintf(&b, "  left out, then selected again without them: %s\n", strings.Join(p.DroppedForTest, ", "))
 	}
 	if p.Index.SnapshotSeq > 0 || len(p.Index.LaneErrors) > 0 || !p.Index.Complete {
 		root := p.Index.SnapshotRoot

@@ -1,0 +1,9 @@
+{
+  "adapter_sha256": "6b18ee0ae114b0262995982b03072886bada6561f241ad5939c69c44ebf9cf2f",
+  "freeze": {
+    "cases.json": "8d40d5d4f3fd993d1629945dc83464e94900a34c8c314a823243ed20dd99206e",
+    "protocol.md": "881607c3b556f6b6412bfa5cf4cff53984d3b0ba90d19a2655d13fe3244821bf",
+    "study.py": "3ef6a7b91eab60036b96cc3a7eb9d9e16e924f81cdd5ad74a9eb75a1b1b3b8a5"
+  },
+  "reader": "claude-opus-5-5"
+}

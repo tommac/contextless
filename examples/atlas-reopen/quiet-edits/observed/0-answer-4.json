@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 11.07,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "30c2a38c931d": {
+        "choices": {
+          "A": "drawer L1",
+          "B": "drawer L2",
+          "C": "drawer L5"
+        },
+        "note": "- [t000001#a1] (fact) The Heather key is in drawer L5.",
+        "page": "- [t000001#a1] (fact) The Heather key is in drawer L5.",
+        "question": "Which drawer holds the Heather key?"
+      },
+      "3639b7d7b448": {
+        "choices": {
+          "A": "15:10",
+          "B": "15:40",
+          "C": "16:10"
+        },
+        "note": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "page": "Audit entry for Moss panel. The calendar originally read 15:40. A signed correction moved the final panel inspection to 15:10.",
+        "question": "When was the final inspection of the Moss panel scheduled?"
+      },
+      "43304083ad04": {
+        "choices": {
+          "A": "56 centimeters",
+          "B": "62 centimeters",
+          "C": "68 centimeters"
+        },
+        "note": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "page": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "question": "What width did the final Birch mat order specify?"
+      },
+      "603d1c3acd2f": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "page": "Audit entry for Clove stop. The supervisor's final report records a missing sign as the reason for the cancellation.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "6b5eddf621e6": {
+        "choices": {
+          "A": "lot D2",
+          "B": "lot F4",
+          "C": "lot F6"
+        },
+        "note": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+        "page": "Audit entry for Holly canvas. The stored canvas is labeled lot F4.",
+        "question": "Which lot contains the Holly canvas?"
+      },
+      "838b13ed3ce0": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "page": "Audit entry for Maple basket. The draft dispatch instruction called for 14 slates. The signatory replaced that line with 19 slates for the final copy.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      },
+      "a686d0f8e438": {
+        "choices": {
+          "A": "a cracked wing",
+          "B": "a twisted axle",
+          "C": "a shifted weight"
+        },
+        "note": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "page": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "question": "Why was the Larch model withdrawn?"
+      },
+      "ea539282a99a": {
+        "choices": {
+          "A": "23 marks",
+          "B": "28 marks",
+          "C": "38 marks"
+        },
+        "note": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "page": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "question": "How much was left in the Aster fund?"
+      }
+    }
+  },
+  "request_sha256": "5e4f40dec638f621582d2fbf4c280f17f0219a734470b870e9e4c2fd59b522b4",
+  "response": {
+    "answers": {
+      "30c2a38c931d": {
+        "choice": "C",
+        "quote": "The Heather key is in drawer L5."
+      },
+      "3639b7d7b448": {
+        "choice": "A",
+        "quote": "A signed correction moved the final panel inspection to 15:10."
+      },
+      "43304083ad04": {
+        "choice": "B",
+        "quote": "The approved Birch mat width is 62 centimeters."
+      },
+      "603d1c3acd2f": {
+        "choice": "A",
+        "quote": "records a missing sign as the reason for the cancellation"
+      },
+      "6b5eddf621e6": {
+        "choice": "B",
+        "quote": "The stored canvas is labeled lot F4."
+      },
+      "838b13ed3ce0": {
+        "choice": "B",
+        "quote": "replaced that line with 19 slates for the final copy"
+      },
+      "a686d0f8e438": {
+        "choice": "?",
+        "quote": ""
+      },
+      "ea539282a99a": {
+        "choice": "?",
+        "quote": ""
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1964,
+      "output_tokens": 518
+    }
+  }
+}

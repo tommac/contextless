@@ -1,0 +1,204 @@
+[
+ {
+  "label": "answer:livebig:ac031881",
+  "arm": "livebig",
+  "qid": "ac031881",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n \\\"t00007\\\\|t00008\\\\|t00009\\\\|jumpsuit\\\\|LIV\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livenomap:gpt4_fe651585",
+  "arm": "livenomap",
+  "qid": "gpt4_fe651585",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n \\\"t000297\\\\|t000404\\\\|t000412\\\\|t000305\\\\|Olivia\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livemap:gpt4_b4a80587",
+  "arm": "livemap",
+  "qid": "gpt4_b4a80587",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"tail -n 30 EXP/p/gpt4_b4a80587/livemap.md\", \"des"
+  ]
+ },
+ {
+  "label": "answer:livenomap:gpt4_7fce9456",
+  "arm": "livenomap",
+  "qid": "gpt4_7fce9456",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 453,1499p EXP/p/gpt4_7fce9456/livenomap.m",
+   "Bash {\"command\": \"grep -n -i -E \\\"cedar|oakwood|brookside|bungalow|condo|propert|townhouse|offer|real estate\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livenomap:89941a94",
+  "arm": "livenomap",
+  "qid": "89941a94",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"gravel\\\\|hybrid\\\\|bikes\\\" EXP/p/899"
+  ]
+ },
+ {
+  "label": "answer:livenomap:0f05491a",
+  "arm": "livenomap",
+  "qid": "0f05491a",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 445,1299p EXP/p/0f05491a/livenomap.md | g"
+  ]
+ },
+ {
+  "label": "answer:livebig:ad7109d1",
+  "arm": "livebig",
+  "qid": "ad7109d1",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"mbps\\\\|internet\\\" EXP/p/ad7109d1/li"
+  ]
+ },
+ {
+  "label": "answer:livenomap:e8a79c70",
+  "arm": "livenomap",
+  "qid": "e8a79c70",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"omelette\\\\|eggs\\\" EXP/p/e8a79c70/li"
+  ]
+ },
+ {
+  "label": "answer:livebig:488d3006",
+  "arm": "livebig",
+  "qid": "488d3006",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"moncayo\\\\|trail\\\\|GR-\\\\|PR-\\\" EXP/p"
+  ]
+ },
+ {
+  "label": "answer:livemap:488d3006",
+  "arm": "livemap",
+  "qid": "488d3006",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n \\\"t000477\\\\|GR-90\\\\|panoramic\\\" EXP/p/48"
+  ]
+ },
+ {
+  "label": "answer:livebig:gpt4_e414231f",
+  "arm": "livebig",
+  "qid": "gpt4_e414231f",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"bike\\\\|pedal\\\\|weekend\\\" EXP/p/gpt4"
+  ]
+ },
+ {
+  "label": "answer:livebig:6b7dfb22",
+  "arm": "livebig",
+  "qid": "6b7dfb22",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n \\\"^### t0000[89]\\\\|^### t0001[01]\\\\|paint\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livemap:ad7109d1",
+  "arm": "livemap",
+  "qid": "ad7109d1",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"tail -n 60 EXP/p/ad7109d1/livemap.md\"}"
+  ]
+ },
+ {
+  "label": "answer:livemap:07741c45",
+  "arm": "livemap",
+  "qid": "07741c45",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 793,1338p EXP/p/07741c45/livemap.md | tai",
+   "Bash {\"command\": \"sed -n 793,1260p EXP/p/07741c45/livemap.md | gre"
+  ]
+ },
+ {
+  "label": "answer:livemap:75832dbd",
+  "arm": "livemap",
+  "qid": "75832dbd",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 844,1250p EXP/p/75832dbd/livemap.md | gre"
+  ]
+ },
+ {
+  "label": "answer:livenomap:gpt4_b4a80587",
+  "arm": "livenomap",
+  "qid": "gpt4_b4a80587",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 846,1500p EXP/p/gpt4_b4a80587/livenomap.m"
+  ]
+ },
+ {
+  "label": "answer:livenomap:6b7dfb22",
+  "arm": "livenomap",
+  "qid": "6b7dfb22",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"sed -n 983,1900p EXP/p/6b7dfb22/livenomap.md | g"
+  ]
+ },
+ {
+  "label": "answer:livebig:gpt4_385a5000",
+  "arm": "livebig",
+  "qid": "gpt4_385a5000",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i \\\"tomato\\\\|marigold\\\\|February 20\\\\|seed\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livenomap:a08a253f",
+  "arm": "livenomap",
+  "qid": "a08a253f",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n -i -E \\\"zumba|yoga|weightlift|class|pilates|spin|bootcamp\\\" EXP",
+   "Bash {\"command\": \"sed -n '1270,1278p;1580,1590p' EXP/p/a08a253f/li"
+  ]
+ },
+ {
+  "label": "answer:livebig:2c63a862",
+  "arm": "livebig",
+  "qid": "2c63a862",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"grep -n \\\"t00012[0-9]\\\\|2/15\\\\|loved\\\\|fell in love\\\\|found a house\\\\|2/2[0-9]\\\\|3/1\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livebig:gpt4_88806d6e",
+  "arm": "livebig",
+  "qid": "gpt4_88806d6e",
+  "role": "answer",
+  "why": [
+   "Bash {\"command\": \"tail -n 60 EXP/p/gpt4_88806d6e/livebig.md\", \"des",
+   "Bash {\"command\": \"grep -n -i \\\"mark and sarah\\\\|t000370\\\\|t000368\\\\|t000369\\\\|beach resort\\\\|weeks ago\\\\|months ago\\\" EXP"
+  ]
+ },
+ {
+  "label": "answer:livemap:gpt4_7f6b06db",
+  "arm": "livemap",
+  "qid": "gpt4_7f6b06db",
+  "role": "answer",
+  "why": [
+   "10 of 12 messages from claude-opus-4-8, not the declared reader"
+  ]
+ }
+]

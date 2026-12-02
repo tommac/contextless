@@ -95,9 +95,34 @@ func cleanKVVal(v string) (string, bool) {
 	return v, true
 }
 
+var negationCueRe = regexp.MustCompile(`(?i)\b(do\s+not|don't|dont|never|avoid|without|instead\s+of|not|forbid\w*|reject\w*|disallow\w*)\b`)
+
+// isNegatedAssertion checks the clause immediately preceding matchStart for
+// negation or contrastive rejection ("do not use pool_size=999", "instead of port=80").
+func isNegatedAssertion(line string, matchStart int) bool {
+	if matchStart <= 0 {
+		return false
+	}
+	if matchStart > len(line) {
+		matchStart = len(line)
+	}
+	prefix := line[:matchStart]
+	// Restrict to the local clause after the last sentence/clause separator.
+	for _, sep := range []string{"; ", ". ", " — ", " but ", " however "} {
+		if idx := strings.LastIndex(strings.ToLower(prefix), sep); idx >= 0 {
+			prefix = prefix[idx+len(sep):]
+		}
+	}
+	if len(prefix) > 64 {
+		prefix = prefix[len(prefix)-64:]
+	}
+	return negationCueRe.MatchString(prefix)
+}
+
 // ExtractKeyAssertions deterministically extracts structured key/value
 // assertions (`pool_size=20`, `--port=5432`, YAML/bullet `timeout: 45s`) from
-// one atom's verbatim text without any model call.
+// one atom's verbatim text without any model call, filtering out questions and
+// negated/prohibited values.
 func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 	var out []KeyAssertion
 	seen := map[string]int{} // key -> index in out (last assertion in atom wins)
@@ -116,9 +141,12 @@ func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 		sanitized = strings.ReplaceAll(sanitized, "!=", "  ")
 		sanitized = strings.ReplaceAll(sanitized, "<=", "  ")
 		sanitized = strings.ReplaceAll(sanitized, ">=", "  ")
-		for _, m := range kvEqRe.FindAllStringSubmatch(sanitized, -1) {
-			k, okK := cleanKVKey(m[1])
-			v, okV := cleanKVVal(m[2])
+		for _, idxPair := range kvEqRe.FindAllStringSubmatchIndex(sanitized, -1) {
+			if isNegatedAssertion(sanitized, idxPair[0]) {
+				continue
+			}
+			k, okK := cleanKVKey(sanitized[idxPair[2]:idxPair[3]])
+			v, okV := cleanKVVal(sanitized[idxPair[4]:idxPair[5]])
 			if !okK || !okV {
 				continue
 			}
@@ -131,13 +159,17 @@ func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 			}
 		}
 	}
-	for _, m := range kvColonRe.FindAllStringSubmatch(text, -1) {
-		k, okK := cleanKVKey(m[1])
-		v, okV := cleanKVVal(m[2])
+	for _, idxPair := range kvColonRe.FindAllStringSubmatchIndex(text, -1) {
+		fullMatch := text[idxPair[0]:idxPair[1]]
+		if strings.HasSuffix(strings.TrimSpace(fullMatch), "?") || isNegatedAssertion(text, idxPair[0]) {
+			continue
+		}
+		k, okK := cleanKVKey(text[idxPair[2]:idxPair[3]])
+		v, okV := cleanKVVal(text[idxPair[4]:idxPair[5]])
 		if !okK || !okV {
 			continue
 		}
-		row := KeyAssertion{Key: k, TurnSeq: turnSeq, AtomK: atomK, RawValue: v, Quote: strings.TrimSpace(m[0])}
+		row := KeyAssertion{Key: k, TurnSeq: turnSeq, AtomK: atomK, RawValue: v, Quote: strings.TrimSpace(fullMatch)}
 		if idx, exists := seen[k]; exists {
 			out[idx] = row
 		} else {
@@ -204,43 +236,44 @@ func (s *Store) ApplyTurnViews(assertions []KeyAssertion, rare []RareKeyRow) err
 	return tx.Commit()
 }
 
-// applyTurnViewsTx incrementally updates key_history and rare_keys inside tx.
-// Assumes turns are indexed in non-decreasing turn_seq order (true for both
-// live append and Reindex).
+// applyTurnViewsTx updates key_history and rare_keys inside tx with full
+// order-independence: even if an older turn is re-carded or re-indexed after a
+// newer turn, rebuildKeyTimelineTx recomputes exact Snodgrass coalesced
+// validity intervals in chronological (turn_seq ASC, atom_k ASC) order so an
+// older turn can never reopen a superseded value.
 func applyTurnViewsTx(tx *sql.Tx, assertions []KeyAssertion, rare []RareKeyRow) error {
 	if len(assertions) > 0 {
+		touchedKeys := map[string]bool{}
 		seenTurn := map[int]bool{}
 		for _, a := range assertions {
+			touchedKeys[a.Key] = true
 			if !seenTurn[a.TurnSeq] {
 				seenTurn[a.TurnSeq] = true
+				rows, err := tx.Query(`SELECT DISTINCT key FROM key_history WHERE turn_seq=?`, a.TurnSeq)
+				if err == nil {
+					for rows.Next() {
+						var oldK string
+						if rows.Scan(&oldK) == nil && oldK != "" {
+							touchedKeys[oldK] = true
+						}
+					}
+					rows.Close()
+				}
 				if _, err := tx.Exec(`DELETE FROM key_history WHERE turn_seq=?`, a.TurnSeq); err != nil {
 					return err
 				}
 			}
 		}
 		for _, a := range assertions {
-			// Check currently active assertion for this key before a.TurnSeq.
-			var prevSeq, prevAtom int
-			var prevVal string
-			err := tx.QueryRow(`SELECT turn_seq, atom_k, raw_value FROM key_history
-				WHERE key=? AND valid_until_seq=0 AND turn_seq < ?
-				ORDER BY turn_seq DESC, atom_k DESC LIMIT 1`, a.Key, a.TurnSeq).
-				Scan(&prevSeq, &prevAtom, &prevVal)
-			if err == nil {
-				if strings.EqualFold(prevVal, a.RawValue) {
-					// Snodgrass value-equivalent interval coalescing: re-confirming the
-					// already-active value keeps its original [valid_from_seq..0] open
-					// rather than fragmenting into artificial self-supersessions.
-					continue
-				}
-				_, _ = tx.Exec(`UPDATE key_history SET valid_until_seq=?, superseded_by_seq=?
-					WHERE key=? AND valid_until_seq=0 AND turn_seq < ?`,
-					a.TurnSeq-1, a.TurnSeq, a.Key, a.TurnSeq)
-			}
 			if _, err := tx.Exec(`INSERT OR REPLACE INTO key_history
 				(key, turn_seq, atom_k, raw_value, valid_from_seq, valid_until_seq, superseded_by_seq, quote)
 				VALUES(?,?,?,?,?,0,0,?)`,
 				a.Key, a.TurnSeq, a.AtomK, a.RawValue, a.TurnSeq, a.Quote); err != nil {
+				return err
+			}
+		}
+		for k := range touchedKeys {
+			if err := rebuildKeyTimelineTx(tx, k); err != nil {
 				return err
 			}
 		}
@@ -264,6 +297,59 @@ func applyTurnViewsTx(tx *sql.Tx, assertions []KeyAssertion, rare []RareKeyRow) 
 			if _, err := stmt.Exec(r.Token, r.TurnSeq, r.AtomK); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+func rebuildKeyTimelineTx(tx *sql.Tx, key string) error {
+	rows, err := tx.Query(`SELECT turn_seq, atom_k, raw_value, quote
+		FROM key_history WHERE key=? ORDER BY turn_seq ASC, atom_k ASC`, key)
+	if err != nil {
+		return err
+	}
+	var raw []KeyStateRow
+	for rows.Next() {
+		var r KeyStateRow
+		r.Key = key
+		if err := rows.Scan(&r.TurnSeq, &r.AtomK, &r.RawValue, &r.Quote); err != nil {
+			rows.Close()
+			return err
+		}
+		raw = append(raw, r)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM key_history WHERE key=?`, key); err != nil {
+		return err
+	}
+	if len(raw) == 0 {
+		return nil
+	}
+	// Snodgrass value-equivalent interval coalescing in chronological order.
+	var coalesced []KeyStateRow
+	for _, r := range raw {
+		if len(coalesced) > 0 && strings.EqualFold(coalesced[len(coalesced)-1].RawValue, r.RawValue) {
+			continue
+		}
+		r.ValidFromSeq = r.TurnSeq
+		r.ValidUntilSeq = 0
+		r.SupersededBySeq = 0
+		coalesced = append(coalesced, r)
+	}
+	for i := 0; i+1 < len(coalesced); i++ {
+		nextSeq := coalesced[i+1].TurnSeq
+		coalesced[i].ValidUntilSeq = max(coalesced[i].ValidFromSeq, nextSeq-1)
+		coalesced[i].SupersededBySeq = nextSeq
+	}
+	for _, c := range coalesced {
+		if _, err := tx.Exec(`INSERT INTO key_history
+			(key, turn_seq, atom_k, raw_value, valid_from_seq, valid_until_seq, superseded_by_seq, quote)
+			VALUES(?,?,?,?,?,?,?,?)`,
+			c.Key, c.TurnSeq, c.AtomK, c.RawValue, c.ValidFromSeq, c.ValidUntilSeq, c.SupersededBySeq, c.Quote); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -513,4 +599,15 @@ func (s *Store) BridgeRareKeysPPR(seedTurns []int, beforeSeq, maxBridges int) ([
 		hits = hits[:maxBridges]
 	}
 	return hits, nil
+}
+
+// ResetViews clears key_history and rare_keys prior to a full backfill/rebuild.
+func (s *Store) ResetViews() error {
+	if s == nil || s.ReadOnly {
+		return nil
+	}
+	if _, err := s.DB.Exec(`DELETE FROM key_history; DELETE FROM rare_keys;`); err != nil {
+		return err
+	}
+	return nil
 }

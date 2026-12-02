@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -35,10 +36,22 @@ struct ContentView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 340)
+                .frame(width: 460)
             }
 
             ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    state.showSyncSheet = true
+                } label: {
+                    Label(
+                        state.isAutoSyncWatching ? "Live Sync ON" : "Sync Session",
+                        systemImage: state.isAutoSyncWatching ? "dot.radiowaves.left.and.right" : "arrow.triangle.2.circlepath.doc.on.clipboard"
+                    )
+                }
+                .tint(state.isAutoSyncWatching ? .green : nil)
+                .disabled(state.selectedWorkspace == nil)
+                .help("Sync or live-watch Claude Code / Codex / JSONL / Markdown transcript (`cx sync`, ⌘⇧S)")
+
                 Button {
                     Task { await state.runDemo() }
                 } label: {
@@ -62,15 +75,23 @@ struct ContentView: View {
                 ForkWorkspaceSheet(state: state, source: ws)
             }
         }
+        .sheet(isPresented: $state.showSyncSheet) {
+            if let ws = state.selectedWorkspace {
+                SyncTranscriptSheet(state: state, workspace: ws)
+            }
+        }
         .sheet(isPresented: $state.showDemoSheet) {
             DemoOutputSheet(state: state)
         }
         .onChange(of: state.selectedWorkspaceID) { _, _ in
+            state.stopAutoSyncWatch()
             state.reloadSelectedWorkspace()
         }
         .onChange(of: state.selectedTab) { _, newTab in
             if newTab == .vault {
                 Task { await state.refreshVaultCLIViews() }
+            } else if newTab == .atlas {
+                Task { await state.inspectAtlas() }
             }
         }
         .onAppear {
@@ -157,6 +178,8 @@ private struct WorkspaceDetailView: View {
             switch state.selectedTab {
             case .chat:
                 ChatPaneView(state: state, workspace: workspace)
+            case .atlas:
+                AtlasPaneView(state: state, workspace: workspace)
             case .planner:
                 PlannerPaneView(state: state, workspace: workspace)
             case .vault:
@@ -197,8 +220,15 @@ private struct ChatPaneView: View {
                             withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                         }
                     }
+                    .onChange(of: state.focusTurnID) { _, target in
+                        if let target, state.turns.contains(where: { $0.id == target }) {
+                            withAnimation { proxy.scrollTo(target, anchor: .center) }
+                        }
+                    }
                     .onAppear {
-                        if let last = state.turns.last {
+                        if let target = state.focusTurnID, state.turns.contains(where: { $0.id == target }) {
+                            proxy.scrollTo(target, anchor: .center)
+                        } else if let last = state.turns.last {
                             proxy.scrollTo(last.id, anchor: .bottom)
                         }
                     }
@@ -208,6 +238,28 @@ private struct ChatPaneView: View {
             Divider()
 
             VStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    Text("Responder:")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Picker("Responder", selection: $state.selectedProfileID) {
+                        ForEach(ResponderChoice.all) { choice in
+                            Text(choice.label).tag(choice.id)
+                        }
+                    }
+                    .labelsHidden()
+                    .controlSize(.small)
+                    .frame(maxWidth: 240)
+
+                    if state.isAutoSyncWatching {
+                        Label("Live Sync Active", systemImage: "dot.radiowaves.left.and.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.green)
+                    }
+
+                    Spacer()
+                }
+
                 HStack(alignment: .bottom, spacing: 10) {
                     TextEditor(text: $state.draftMessage)
                         .font(.body)
@@ -339,6 +391,108 @@ private struct TurnBubbleView: View {
     }
 }
 
+private struct AtlasPaneView: View {
+    @Bindable var state: AppState
+    let workspace: WorkspaceSummary
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    TextField("Filter Atlas pointer map & test Delta-Guard reopening…", text: $state.atlasQuery)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit {
+                            Task { await state.inspectAtlas() }
+                        }
+
+                    Toggle("Uncovered Fallback", isOn: $state.atlasUncovered)
+                        .toggleStyle(.checkbox)
+                    Toggle("Adaptive Grow", isOn: $state.atlasAdaptive)
+                        .toggleStyle(.checkbox)
+                    Toggle("Session Route", isOn: $state.atlasSessionRoute)
+                        .toggleStyle(.checkbox)
+
+                    Button {
+                        Task { await state.inspectAtlas() }
+                    } label: {
+                        if state.isInspectingAtlas {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Text("Inspect Atlas")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(state.isInspectingAtlas)
+                }
+
+                if !state.atlasMetaSummary.isEmpty {
+                    Text(state.atlasMetaSummary)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+
+                GroupBox("Auto-Reopened Silent Updates & Revisions (`Delta-Guard`, \(state.atlasReopened.count))") {
+                    if state.atlasReopened.isEmpty {
+                        Text("No unindexed `key=value` silent updates or superseded spans required automatic reopening for this query.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8)
+                    } else {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(state.atlasReopened) { item in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Button {
+                                            state.jumpToTurn(item.id)
+                                        } label: {
+                                            Text(item.id)
+                                                .font(.caption.monospaced().bold())
+                                                .foregroundStyle(Color.accentColor)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .help("Jump to verbatim turn \(item.id)")
+
+                                        Text("· \(item.tokens) tok")
+                                            .font(.caption2.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                        Spacer()
+                                        Text("DELTA-GUARD REOPENED")
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.orange.opacity(0.2), in: Capsule())
+                                    }
+                                    Text(item.header)
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.secondary)
+                                    Text(item.text)
+                                        .font(.system(.caption, design: .monospaced))
+                                        .textSelection(.enabled)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(6)
+                                        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+                                }
+                                Divider()
+                            }
+                        }
+                        .padding(6)
+                    }
+                }
+
+                GroupBox("SHA-Verified Atlas Pointer Lines (`cx notes list`)") {
+                    Text(state.atlasLinesOutput.isEmpty ? "Click Inspect Atlas to view quote-checked pointer lines." : state.atlasLinesOutput)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                }
+            }
+            .padding(16)
+        }
+    }
+}
+
 private struct PlannerPaneView: View {
     @Bindable var state: AppState
     let workspace: WorkspaceSummary
@@ -435,9 +589,15 @@ private struct VaultPaneView: View {
                                             .font(.caption.monospaced())
                                             .foregroundStyle(.secondary)
                                         if !d.source.isEmpty {
-                                            Text("(\(d.source))")
-                                                .font(.caption.monospaced())
-                                                .foregroundStyle(.tertiary)
+                                            Button {
+                                                state.jumpToTurn(d.source)
+                                            } label: {
+                                                Text("(\(d.source))")
+                                                    .font(.caption.monospaced())
+                                                    .foregroundStyle(Color.accentColor)
+                                            }
+                                            .buttonStyle(.plain)
+                                            .help("Jump to verbatim source turn \(d.source)")
                                         }
                                     }
                                     Text(d.statement)
@@ -572,6 +732,93 @@ private struct ForkWorkspaceSheet: View {
         }
         .padding(20)
         .frame(width: 460)
+    }
+}
+
+private struct SyncTranscriptSheet: View {
+    @Bindable var state: AppState
+    let workspace: WorkspaceSummary
+    @Environment(\.dismiss) private var dismiss
+    @State private var sourcePath = ""
+
+    private func pickFileOrFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Select Transcript"
+        if panel.runModal() == .OK, let url = panel.url {
+            sourcePath = url.path
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Sync Session Transcript into “\(workspace.name)”")
+                .font(.title2.bold())
+            Text("Incrementally ingest Claude Code (.jsonl), Codex rollout (.jsonl), JSON, or Markdown transcripts without re-importing turns already synced.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                TextField("Path to transcript file or directory (e.g. ~/.claude/projects/...)", text: $sourcePath)
+                    .textFieldStyle(.roundedBorder)
+                Button("Browse…") {
+                    pickFileOrFolder()
+                }
+            }
+
+            if !state.syncOutput.isEmpty {
+                ScrollView {
+                    Text(state.syncOutput)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                }
+                .frame(height: 110)
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+            }
+
+            HStack {
+                Button {
+                    let target = sourcePath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? state.watchSourcePath : sourcePath
+                    state.toggleAutoSyncWatch(sourcePath: target)
+                } label: {
+                    Label(
+                        state.isAutoSyncWatching ? "Stop Live Watch" : "Watch Live (3s)",
+                        systemImage: state.isAutoSyncWatching ? "stop.circle.fill" : "dot.radiowaves.left.and.right"
+                    )
+                }
+                .disabled(!state.isAutoSyncWatching && sourcePath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                Spacer()
+                Button("Close") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button {
+                    Task {
+                        let ok = await state.syncTranscript(sourcePath: sourcePath)
+                        if ok { dismiss() }
+                    }
+                } label: {
+                    if state.isSyncing {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text("Sync Delta Turns")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+                .disabled(state.isSyncing || sourcePath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 540)
+        .onAppear {
+            if sourcePath.isEmpty && !state.watchSourcePath.isEmpty {
+                sourcePath = state.watchSourcePath
+            }
+        }
     }
 }
 

@@ -257,7 +257,10 @@ func SeedProfiles() []Profile {
 	g31 := seed("gemini", "gemini-3.1-pro-preview", "", m1, k500, 8000, false, LiveNone, DeliverStdinPrepend, 3, true)
 	g31.RateIn, g31.RateOut = 2.00, 12.00
 	add(g31)
-	// Optional Gemini 4 Hydrogen profile (enable in config when desired).
+	// Optional Gemini 4 Carbon & legacy Hydrogen profiles (enable in config when desired).
+	g4c := seed("gemini", "gemini-4-carbon", "", m1, k500, 8000, false, LiveNone, DeliverStdinPrepend, 3, false)
+	g4c.RateIn, g4c.RateOut = 2.00, 12.00
+	add(g4c)
 	g4h := seed("gemini", "gemini-4-hydrogen", "", m1, k500, 8000, false, LiveNone, DeliverStdinPrepend, 3, false)
 	g4h.RateIn, g4h.RateOut = 2.00, 12.00
 	add(g4h)
@@ -312,6 +315,9 @@ func SeedProfiles() []Profile {
 	oa := seed("openai-api", "gpt-6.1-sol", "", k500, k500, 1000, false, LiveStream, DeliverStdin, 4, false)
 	oa.RateIn, oa.RateOut = 2.50, 10.00
 	add(oa)
+	gac := seed("gemini-api", "gemini-4-carbon", "", m1, m1, 1000, false, LiveStream, DeliverStdin, 4, false)
+	gac.RateIn, gac.RateOut = 2.00, 12.00
+	add(gac)
 	ga := seed("gemini-api", "gemini-4-hydrogen", "", m1, m1, 1000, false, LiveStream, DeliverStdin, 4, false)
 	ga.RateIn, ga.RateOut = 2.00, 12.00
 	add(ga)

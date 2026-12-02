@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 3.49,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "216beca8272b": {
+        "choices": {
+          "A": "37 credits",
+          "B": "73 credits",
+          "C": "89 credits"
+        },
+        "note": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+        "question": "What deposit was entered in the final Marble ledger?"
+      },
+      "301fc0ceb2e3": {
+        "choices": {
+          "A": "the title changed",
+          "B": "the old stitching had torn",
+          "C": "the cover was too bright"
+        },
+        "note": "- [t000001#a1] (fact) The Ochre folio received a new jacket because the old stitching had torn.",
+        "question": "Why did the Ochre folio receive a new jacket?"
+      },
+      "6d402569b553": {
+        "choices": {
+          "A": "the projector could not read its format",
+          "B": "the venue closed",
+          "C": "the sponsor withdrew"
+        },
+        "note": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+        "question": "Why was the Dune reel removed from the program?"
+      },
+      "9fcb171f24f9": {
+        "choices": {
+          "A": "12",
+          "B": "18",
+          "C": "21"
+        },
+        "note": "- [t000001#a1] (fact) The approved crate holds 18 Ash plates.",
+        "question": "How many Ash plates fit in the approved crate?"
+      },
+      "a071795fd7d6": {
+        "choices": {
+          "A": "09:15",
+          "B": "09:30",
+          "C": "09:45"
+        },
+        "note": "- [t000001#a1] (fact) The confirmed start of the Fern hall session is 09:45.",
+        "question": "When does the Fern hall session start?"
+      },
+      "c4f793d60c3d": {
+        "choices": {
+          "A": "the permit expired",
+          "B": "the stock ran out",
+          "C": "the till battery failed"
+        },
+        "note": "- [t000001#a1] (fact) The Flint stall closed early because the till battery failed.",
+        "question": "Why did the Flint stall close early?"
+      },
+      "ca2e02282fec": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "question": "Why was the Linen press order split?"
+      },
+      "ce4685f15f73": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      }
+    }
+  },
+  "request_sha256": "110a91e2c28be02b0278f1bc16dc75413f1e530ed4123d25dfc7a3f65ad93b55",
+  "response": {
+    "answers": {
+      "216beca8272b": true,
+      "301fc0ceb2e3": false,
+      "6d402569b553": false,
+      "9fcb171f24f9": false,
+      "a071795fd7d6": false,
+      "c4f793d60c3d": false,
+      "ca2e02282fec": true,
+      "ce4685f15f73": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1639,
+      "output_tokens": 99
+    }
+  }
+}

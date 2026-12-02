@@ -1,0 +1,58 @@
+{
+  "thread": [
+    [
+      "results/Session routing recovered more evidence on LoCoMo.md",
+      "With the policy frozen on LongMemEval, session and message retrieval found all annotated turns on 958 of 1,533 eligible LoCoMo questions, versus 890 for the original ranking."
+    ],
+    [
+      "results/Growing excerpts reached 37 more complete source sets.md",
+      "Routing through sessions and growing exact spans represented all annotated messages for 380 of 470 LongMemEval-S questions, compared with 343 for the original packet."
+    ],
+    [
+      "ideas/Route-first hierarchy loses to flat search.md",
+      "In the nearest test, routing by section lost to flat search, with first-stage recall as low as 0.17, because a wrong choice at the top hides the evidence from everything below."
+    ]
+  ],
+  "reply": [
+    [
+      "results/Adjacent replies answered four selected attribution misses.md",
+      "On four deliberately selected public LoCoMo questions, the benchmark location pointed to someone asking about the subject. A reader with the preceding and following turns answered all four."
+    ],
+    [
+      "results/Recall search found 108 of 150 at one paragraph and 127 at four.md",
+      "Counted by whether the returned text holds the answer, that was 108 of 150 against 126 for whole turns. Returning four paragraphs per turn brought it to 127 of 150."
+    ],
+    [
+      "results/Adding each atom's neighbors doubled the median cost.md",
+      "Recovery was unchanged within 8k and 16k but fell by 1 to 3 of 30 within 2k and by 1 to 4 of 30 within 4k, because the same budget holds about half as many hits."
+    ]
+  ],
+  "value": [
+    [
+      "results/Fused lanes with a value lane put 13 of 14 planted facts verbatim.md",
+      "With exact, full-text and value lanes fused and each lane's winner kept, the source turn of 13 of the 14 planted facts was in the packet verbatim, up from 11 before the lanes were fused."
+    ],
+    [
+      "results/The value lane added one probe on two of three real conversations.md",
+      "With whole turns the value lane added one probe on the single BookWriter session and one on the research session, nothing on the full BookWriter history, and never cost one;"
+    ],
+    [
+      "results/The value lane as a full lane cost up to 5 of 30 answers among atoms.md",
+      "Among thousands of short atoms a number near a topic word is common, and every atom the lane brings in takes budget from better full-text hits."
+    ]
+  ],
+  "recent": [
+    [
+      "results/Ranked turns at tier 3 raised planted facts verbatim from 3 to 11 of 14.md",
+      "While a full-text match took its thread's tier and was dropped oldest first, only 3 of the 14 source turns were in the packet verbatim. With ranked turns at tier 3, above thread turns at tier 2, 11 of 14 were."
+    ],
+    [
+      "results/New release records changed 204 saved answers.md",
+      "When the next release arrived it found every affected presence or count answer and identified the new source lines. The workload was retrospective and used exact conditions."
+    ],
+    [
+      "results/Floor recent turns only held none of 120 answers.md",
+      "The arm with recent turns only, and no ranked section, held the source of none of the 120 questions: against the 8k default it won 0 and lost 107, exact p under 0.001."
+    ]
+  ]
+}

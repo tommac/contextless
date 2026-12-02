@@ -1,0 +1,146 @@
+[
+  {
+    "case": 0,
+    "line": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+    "source": "Audit entry for Maple basket. The dispatch instruction calls for 14 slates. The signed final copy confirms this quantity.",
+    "world": 0
+  },
+  {
+    "case": 0,
+    "line": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+    "source": "Audit entry for Maple basket. The draft dispatch instruction called for 14 slates. The signatory replaced that line with 19 slates for the final copy.",
+    "world": 1
+  },
+  {
+    "case": 1,
+    "line": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+    "source": "Audit entry for Birch mat. After measuring the doorway, the final order approved a width of 62 centimeters.",
+    "world": 0
+  },
+  {
+    "case": 1,
+    "line": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+    "source": "Audit entry for Birch mat. An earlier approval gave 62 centimeters. The signed replacement order specifies 68 centimeters after the doorway was remeasured.",
+    "world": 1
+  },
+  {
+    "case": 2,
+    "line": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+    "source": "Audit entry for Moss panel. The inspector's final calendar retained the 15:40 appointment for the panel.",
+    "world": 0
+  },
+  {
+    "case": 2,
+    "line": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+    "source": "Audit entry for Moss panel. The calendar originally read 15:40. A signed correction moved the final panel inspection to 15:10.",
+    "world": 1
+  },
+  {
+    "case": 3,
+    "line": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+    "source": "Audit entry for Iris stand. The allocation on record gives the stand to unit V8. The final assignment was signed without changes.",
+    "world": 0
+  },
+  {
+    "case": 3,
+    "line": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+    "source": "Audit entry for Iris stand. The original allocation named unit V8. Before dispatch, the supervisor amended the final assignment to unit V9.",
+    "world": 1
+  },
+  {
+    "case": 4,
+    "line": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+    "source": "Audit entry for Elm sail. Two witnesses were interviewed. The inquiry's final finding was a loose cleat.",
+    "world": 0
+  },
+  {
+    "case": 4,
+    "line": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+    "source": "Audit entry for Elm sail. The preliminary finding was a loose cleat. On inspecting the fittings the inquiry amended its final finding to a seized pulley.",
+    "world": 1
+  },
+  {
+    "case": 5,
+    "line": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+    "source": "Audit entry for Clove stop. The supervisor's final report records a missing sign as the reason for the cancellation.",
+    "world": 0
+  },
+  {
+    "case": 5,
+    "line": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+    "source": "Audit entry for Clove stop. The early report cited a missing sign. The final signed report instead identifies a closed crossing as the reason for cancellation.",
+    "world": 1
+  },
+  {
+    "case": 6,
+    "line": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+    "source": "Audit entry for Willow cage. The cage failed its final inspection because of a cracked weld. Its replacement was authorized the same day.",
+    "world": 0
+  },
+  {
+    "case": 6,
+    "line": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+    "source": "Audit entry for Willow cage. The copy left at the workshop listed a cracked weld. The final inspection supersedes that report: a wrong dimension required replacement.",
+    "world": 1
+  },
+  {
+    "case": 7,
+    "line": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+    "source": "Audit entry for Opal frame. The final quarantine report gives a missing seal as the reason. The clerk signed the report.",
+    "world": 0
+  },
+  {
+    "case": 7,
+    "line": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+    "source": "Audit entry for Opal frame. The intake slip suggested a missing seal. In the final quarantine report a loose joint is the established reason.",
+    "world": 1
+  },
+  {
+    "case": 8,
+    "line": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+    "source": "Audit entry for Olive desk. The filed invoice records payment of 17 crowns.",
+    "world": 0
+  },
+  {
+    "case": 9,
+    "line": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+    "source": "Audit entry for Holly canvas. The stored canvas is labeled lot F4.",
+    "world": 0
+  },
+  {
+    "case": 10,
+    "line": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+    "source": "Audit entry for Quartz brace. The consultant identified a loose flange as the reason for the failed inspection.",
+    "world": 0
+  },
+  {
+    "case": 11,
+    "line": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+    "source": "Audit entry for Pine sluice. The mechanic's report says silt blocked the intake and required closure.",
+    "world": 0
+  },
+  {
+    "case": 12,
+    "line": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+    "source": "Audit entry for Aster fund. The signed sheet states a remaining balance of 28 marks.",
+    "world": 0
+  },
+  {
+    "case": 13,
+    "line": "- [t000001#a1] (fact) The Heather key is in drawer L5.",
+    "source": "Audit entry for Heather key. The principal moved the key into drawer L5.",
+    "world": 0
+  },
+  {
+    "case": 14,
+    "line": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+    "source": "Audit entry for Larch model. Testing showed a shifted weight. The technical lead withdrew the model for that reason.",
+    "world": 0
+  },
+  {
+    "case": 15,
+    "line": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+    "source": "Audit entry for Amber pump. The technician confirmed that a belt slipped and stopped the pump.",
+    "world": 0
+  }
+]

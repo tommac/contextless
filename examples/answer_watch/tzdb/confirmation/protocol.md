@@ -1,0 +1,11 @@
+# Time-forward replication, frozen 2026-11-27
+
+The first study (protocol SHA-256 6cdf677f6466eafc9d95d606ff7410e24e7cbef9bbda039288c60205ca3469ce) covered four transitions ending at 2025c. Its old-name selector missed Baja California and BM25 retrieved the corresponding old location. After observing that outcome, freeze this separate replication on every eligible later release available by 2026-11-27. Only release names and archive availability have been inspected for the replication.
+
+Oldest release 2025c. New bulletins in order 2026a, 2026b, 2026c, 2026d, 2026e and 2026f. Each compares against its predecessor. Pin the archive hashes and compile with the same IANA 2025c zic. If a later release requires an incompatible source format, report the compilation failure and its affected transitions. Never patch the input or silently remove a transition.
+
+Retain the preceding protocol's complete old canonical zone.tab cohort, common-location scoring, old name and link construction, BM25 parameters, term exclusions, monthly future and quarterly historical noon grids, 4,096-byte cap, packet serialization, identical rule verifier, and ceiling-free scan. Report future and historical corrections separately, with the number of independent release announcements underlying each. The target is the old/new UTC result, conditional on stable scoreable zone identity and a valid wall time in both versions.
+
+**Additional fixed selector:** Order all old geographic-name matches by the preceding protocol exactly as before. Append every BM25 match in previous deterministic rank order, skipping locations already present. Apply the same 4,096-byte prefix limit to this combined list. No tuning, score weighting, exceptions or fallback after receiving verifier answers. Save the complete ordered candidate lists and the admitted lists and hash before accessing gold results.
+
+Report all three selectors plus bounded and full scans. The primary descriptive comparison is hybrid vs BM25 in changed locations recovered after the cap, followed by unchanged locations checked at the same cap. Report any regressions and region/date misses, with no claim of population-wide significance from six announcements. Keep this cohort separate from the first study.

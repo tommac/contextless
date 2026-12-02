@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 11.75,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "216beca8272b": {
+        "choices": {
+          "A": "56 centimeters",
+          "B": "62 centimeters",
+          "C": "68 centimeters"
+        },
+        "note": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "question": "What width did the final Birch mat order specify?"
+      },
+      "301fc0ceb2e3": {
+        "choices": {
+          "A": "a cracked wing",
+          "B": "a twisted axle",
+          "C": "a shifted weight"
+        },
+        "note": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "question": "Why was the Larch model withdrawn?"
+      },
+      "6d402569b553": {
+        "choices": {
+          "A": "a gasket failed",
+          "B": "a belt slipped",
+          "C": "a fuse blew"
+        },
+        "note": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "question": "Why was the Amber pump stopped?"
+      },
+      "9fcb171f24f9": {
+        "choices": {
+          "A": "17 crowns",
+          "B": "24 crowns",
+          "C": "33 crowns"
+        },
+        "note": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "question": "How much was paid for the Olive desk?"
+      },
+      "a071795fd7d6": {
+        "choices": {
+          "A": "lot D2",
+          "B": "lot F4",
+          "C": "lot F6"
+        },
+        "note": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+        "question": "Which lot contains the Holly canvas?"
+      },
+      "c4f793d60c3d": {
+        "choices": {
+          "A": "23 marks",
+          "B": "28 marks",
+          "C": "38 marks"
+        },
+        "note": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "question": "How much was left in the Aster fund?"
+      },
+      "ca2e02282fec": {
+        "choices": {
+          "A": "a wrong dimension",
+          "B": "a cracked weld",
+          "C": "a bent hinge"
+        },
+        "note": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "question": "Why was the Willow cage replaced according to the final inspection?"
+      },
+      "ce4685f15f73": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      }
+    }
+  },
+  "request_sha256": "28dcf4c172386fcc4a9b593e89a7064103d6117ae17ddfb7d4a9e545164b39f2",
+  "response": {
+    "answers": {
+      "216beca8272b": false,
+      "301fc0ceb2e3": true,
+      "6d402569b553": false,
+      "9fcb171f24f9": true,
+      "a071795fd7d6": false,
+      "c4f793d60c3d": true,
+      "ca2e02282fec": false,
+      "ce4685f15f73": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1606,
+      "output_tokens": 375
+    }
+  }
+}

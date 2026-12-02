@@ -1,0 +1,4973 @@
+{
+  "available": {
+    "both": 28,
+    "long_only": 14,
+    "neither": 37,
+    "short_only": 1
+  },
+  "cases": {
+    "conv-26:128": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 44,
+              "id": "D14:22",
+              "start": 0
+            },
+            {
+              "end": 47,
+              "id": "D7:19",
+              "start": 0
+            },
+            {
+              "end": 244,
+              "id": "D14:23",
+              "start": 0
+            },
+            {
+              "end": 212,
+              "id": "D10:20",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 724,
+          "reader_evidence_sha256": "b7032923bac11519d88bfe5640a75d4421270fb5cf11399506dcdb19a87108c5"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 44,
+              "id": "D14:22",
+              "start": 0
+            },
+            {
+              "end": 118,
+              "id": "D18:17",
+              "start": 0
+            },
+            {
+              "end": 244,
+              "id": "D14:23",
+              "start": 0
+            },
+            {
+              "end": 212,
+              "id": "D10:20",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 798,
+          "reader_evidence_sha256": "7d481381580350413d9846b3709001b43225294a7694fb47658b0e61c5213c56"
+        }
+      }
+    },
+    "conv-26:131": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 102,
+              "id": "D15:28",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D15:18",
+              "start": 0
+            },
+            {
+              "end": 108,
+              "id": "D5:6",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D15:22",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 490,
+          "reader_evidence_sha256": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 102,
+              "id": "D15:28",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D15:18",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D15:22",
+              "start": 0
+            },
+            {
+              "end": 109,
+              "id": "D15:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 496,
+          "reader_evidence_sha256": "df337aead252aef1fad523abec7c6e5371ec01155f3df21d1151ae9f54cf4bb2"
+        }
+      }
+    },
+    "conv-26:31": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 56,
+              "id": "D14:3",
+              "start": 0
+            },
+            {
+              "end": 86,
+              "id": "D4:1",
+              "start": 0
+            },
+            {
+              "end": 191,
+              "id": "D2:7",
+              "start": 0
+            },
+            {
+              "end": 58,
+              "id": "D10:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 563,
+          "reader_evidence_sha256": "ae9ab992b0ee9b5cf50348ef3c0ba83893328f21f865ab9fa5da541997c5a6f8"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 56,
+              "id": "D14:3",
+              "start": 0
+            },
+            {
+              "end": 58,
+              "id": "D10:13",
+              "start": 0
+            },
+            {
+              "end": 71,
+              "id": "D18:20",
+              "start": 0
+            },
+            {
+              "end": 28,
+              "id": "D10:15",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 393,
+          "reader_evidence_sha256": "d97b19090885cfe114468baf55faa515bfe9a7acf02ea65d4b5dc1370abc47af"
+        }
+      }
+    },
+    "conv-26:53": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 305,
+              "id": "D13:1",
+              "start": 0
+            },
+            {
+              "end": 152,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 112,
+              "id": "D2:8",
+              "start": 0
+            },
+            {
+              "end": 52,
+              "id": "D2:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 794,
+          "reader_evidence_sha256": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 305,
+              "id": "D13:1",
+              "start": 0
+            },
+            {
+              "end": 152,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 287,
+              "id": "D17:7",
+              "start": 0
+            },
+            {
+              "end": 130,
+              "id": "D13:16",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 1057,
+          "reader_evidence_sha256": "6fdc18ba67d85d52fb1e3209d6d2c62814fe15578b8eb348e75b9ce812298559"
+        }
+      }
+    },
+    "conv-26:58": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 56,
+              "id": "D14:3",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D12:3",
+              "start": 0
+            },
+            {
+              "end": 113,
+              "id": "D14:4",
+              "start": 0
+            },
+            {
+              "end": 209,
+              "id": "D5:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 687,
+          "reader_evidence_sha256": "f867bcb220bf8dccf16aaaa6060c8bea604d7de7d56f9b8e4b0f0fc1ad0b51b8"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 56,
+              "id": "D14:3",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D12:3",
+              "start": 0
+            },
+            {
+              "end": 113,
+              "id": "D14:4",
+              "start": 0
+            },
+            {
+              "end": 41,
+              "id": "D14:28",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 524,
+          "reader_evidence_sha256": "aa646d9374c2e7252923922ae208aaca1a5cf7cc0e83bdfe42e7f90eb03b47a2"
+        }
+      }
+    },
+    "conv-26:85": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 191,
+              "id": "D2:7",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D12:18",
+              "start": 0
+            },
+            {
+              "end": 192,
+              "id": "D12:17",
+              "start": 0
+            },
+            {
+              "end": 118,
+              "id": "D7:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 726,
+          "reader_evidence_sha256": "7504ad20e280c548082811ffb0a11050b42795d6c8dbc2fc2449f1502c632007"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 53,
+              "id": "D12:18",
+              "start": 0
+            },
+            {
+              "end": 192,
+              "id": "D12:17",
+              "start": 0
+            },
+            {
+              "end": 88,
+              "id": "D12:16",
+              "start": 0
+            },
+            {
+              "end": 118,
+              "id": "D10:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 631,
+          "reader_evidence_sha256": "b5c46d5615dd3857dc27f596f205b154857d2b75d0020f6f00425bdf9e123d86"
+        }
+      }
+    },
+    "conv-26:86": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 152,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 112,
+              "id": "D2:8",
+              "start": 0
+            },
+            {
+              "end": 112,
+              "id": "D2:13",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D17:22",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 615,
+          "reader_evidence_sha256": "b0f8c79ba91b12378ac252ce10e91d8e9b69fc691ef95f819b66d0d0e7a8ae53"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 152,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 305,
+              "id": "D13:1",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D17:22",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D15:18",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 741,
+          "reader_evidence_sha256": "e2170ec8fbaae985730d264bbfc21210ae68512d6270ecb00f37c46bf5cdbb6d"
+        }
+      }
+    },
+    "conv-26:92": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 419,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 270,
+              "id": "D4:3",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D12:18",
+              "start": 0
+            },
+            {
+              "end": 272,
+              "id": "D3:13",
+              "start": 0
+            },
+            {
+              "end": 52,
+              "id": "D14:18",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 822,
+          "reader_evidence_sha256": "0ad277f8495aedd89876ee5d19880c92bc3b1a5eb574006871348dbcb4e7a009"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 228,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 53,
+              "id": "D12:18",
+              "start": 0
+            },
+            {
+              "end": 52,
+              "id": "D14:18",
+              "start": 0
+            },
+            {
+              "end": 66,
+              "id": "D12:12",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D12:20",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 408,
+          "reader_evidence_sha256": "61ac21b37df74f15ae85a7c78c51a687bd07c75ab29f981aad00bfebc3fbf792"
+        }
+      }
+    },
+    "conv-30:34": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 196,
+              "id": "D17:2",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D14:9",
+              "start": 0
+            },
+            {
+              "end": 293,
+              "id": "D5:2",
+              "start": 0
+            },
+            {
+              "end": 210,
+              "id": "D17:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 950,
+          "reader_evidence_sha256": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 196,
+              "id": "D17:2",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D14:9",
+              "start": 0
+            },
+            {
+              "end": 210,
+              "id": "D17:1",
+              "start": 0
+            },
+            {
+              "end": 140,
+              "id": "D12:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 795,
+          "reader_evidence_sha256": "4a42fe3359dea7b8670518ad0d0b090925aadfd0e014ae626d18d28412c2ed42"
+        }
+      }
+    },
+    "conv-30:36": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 184,
+              "id": "D2:5",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D18:15",
+              "start": 0
+            },
+            {
+              "end": 235,
+              "id": "D7:6",
+              "start": 0
+            },
+            {
+              "end": 333,
+              "id": "D18:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 981,
+          "reader_evidence_sha256": "7f7b7c514c7a03336abb2ad122c478567e320132124d6a29157e3b2515c678a0"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 114,
+              "id": "D18:20",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D18:15",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D14:9",
+              "start": 0
+            },
+            {
+              "end": 333,
+              "id": "D18:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 771,
+          "reader_evidence_sha256": "ef46d93ae08b55bdaa7fced61f1a43bb34c7df9ed8e3443d236e88c31a29b8a9"
+        }
+      }
+    },
+    "conv-30:47": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 133,
+              "id": "D7:2",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D1:19",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D6:6",
+              "start": 0
+            },
+            {
+              "end": 112,
+              "id": "D2:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 624,
+          "reader_evidence_sha256": "5c39ca8bd6919a29bd12c1fee936a10c01ce677224a95dbaaab3f92932de80e2"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 229,
+              "id": "D18:2",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D14:9",
+              "start": 0
+            },
+            {
+              "end": 97,
+              "id": "D16:2",
+              "start": 0
+            },
+            {
+              "end": 162,
+              "id": "D14:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 739,
+          "reader_evidence_sha256": "700793f1a31667949e010ea6a34995d0255fc7934a1cc1f7c84ff9a1ca3da4a3"
+        }
+      }
+    },
+    "conv-30:51": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 97,
+              "id": "D16:2",
+              "start": 0
+            },
+            {
+              "end": 105,
+              "id": "D3:5",
+              "start": 0
+            },
+            {
+              "end": 90,
+              "id": "D4:1",
+              "start": 0
+            },
+            {
+              "end": 32,
+              "id": "D8:21",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 482,
+          "reader_evidence_sha256": "2ff68f1ed9312136299509b6e6ba2c01030c568bf925ac9ee7e13a718fb3399e"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 97,
+              "id": "D16:2",
+              "start": 0
+            },
+            {
+              "end": 77,
+              "id": "D10:3",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D16:3",
+              "start": 0
+            },
+            {
+              "end": 229,
+              "id": "D18:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 727,
+          "reader_evidence_sha256": "8ec625e782831b432cd4abe7ec34db799049713f14dceee28288812058e8d839"
+        }
+      }
+    },
+    "conv-30:55": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 131,
+              "id": "D5:13",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D5:14",
+              "start": 0
+            },
+            {
+              "end": 160,
+              "id": "D5:15",
+              "start": 0
+            },
+            {
+              "end": 25,
+              "id": "D7:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 516,
+          "reader_evidence_sha256": "a0bc270c91e874b2f5873b6c0c92c69e3204d7512c33cabbd2bd466e0dbb1d29"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 49,
+              "id": "D13:21",
+              "start": 0
+            },
+            {
+              "end": 77,
+              "id": "D10:3",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:3",
+              "start": 0
+            },
+            {
+              "end": 72,
+              "id": "D15:21",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 410,
+          "reader_evidence_sha256": "3498a35e0e0a0f7fc4b0b390de3de0c5e894cada0e8ba8055a7bc262debda56d"
+        }
+      }
+    },
+    "conv-30:6": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 135,
+              "id": "D1:26",
+              "start": 0
+            },
+            {
+              "end": 243,
+              "id": "D1:24",
+              "start": 0
+            },
+            {
+              "end": 75,
+              "id": "D1:25",
+              "start": 0
+            },
+            {
+              "end": 293,
+              "id": "D5:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 910,
+          "reader_evidence_sha256": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 25,
+              "id": "D19:12",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D14:15",
+              "start": 0
+            },
+            {
+              "end": 40,
+              "id": "D13:10",
+              "start": 0
+            },
+            {
+              "end": 254,
+              "id": "D19:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 613,
+          "reader_evidence_sha256": "b31c13c87099584840697355c1476a9bae5f3ef75fa3ba98e9007f934152a0a8"
+        }
+      }
+    },
+    "conv-30:67": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 37,
+              "id": "D2:13",
+              "start": 0
+            },
+            {
+              "end": 16,
+              "id": "D17:5",
+              "start": 0
+            },
+            {
+              "end": 25,
+              "id": "D19:12",
+              "start": 0
+            },
+            {
+              "end": 34,
+              "id": "D8:20",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 271,
+          "reader_evidence_sha256": "d5fb0dec5c34c1a2d7985c3f22a00fb2fcb1786b1bc392306d904ace3721a6fd"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 25,
+              "id": "D19:12",
+              "start": 0
+            },
+            {
+              "end": 16,
+              "id": "D17:5",
+              "start": 0
+            },
+            {
+              "end": 40,
+              "id": "D13:10",
+              "start": 0
+            },
+            {
+              "end": 38,
+              "id": "D14:18",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 277,
+          "reader_evidence_sha256": "0d35956acee6e4a499dd505c1a17623c82ca089792119134c6154d1af0a9f0df"
+        }
+      }
+    },
+    "conv-30:71": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 369,
+          "archive_sessions": 19,
+          "passages": [
+            {
+              "end": 179,
+              "id": "D8:17",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:3",
+              "start": 0
+            },
+            {
+              "end": 137,
+              "id": "D15:6",
+              "start": 0
+            },
+            {
+              "end": 32,
+              "id": "D15:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 559,
+          "reader_evidence_sha256": "3e9a44d1c0f1bcc728ba5a5cdf8576ec12a828d5867a9d85867e265e30343ac5"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 193,
+          "archive_sessions": 10,
+          "passages": [
+            {
+              "end": 137,
+              "id": "D15:6",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:3",
+              "start": 0
+            },
+            {
+              "end": 268,
+              "id": "D13:5",
+              "start": 0
+            },
+            {
+              "end": 32,
+              "id": "D15:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 648,
+          "reader_evidence_sha256": "45e87439286ff210866766a085ba14413fd3f55d7573163046a5f28310468c1b"
+        }
+      }
+    },
+    "conv-41:10": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 95,
+              "id": "D7:6",
+              "start": 0
+            },
+            {
+              "end": 131,
+              "id": "D6:2",
+              "start": 0
+            },
+            {
+              "end": 106,
+              "id": "D4:16",
+              "start": 0
+            },
+            {
+              "end": 100,
+              "id": "D23:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 595,
+          "reader_evidence_sha256": "eecc5306d339bfc7a2ea70c04b44b37ce4f291f9eefd85071617e9184fb61f42"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 34,
+              "id": "D31:23",
+              "start": 0
+            },
+            {
+              "end": 100,
+              "id": "D23:4",
+              "start": 0
+            },
+            {
+              "end": 62,
+              "id": "D21:28",
+              "start": 0
+            },
+            {
+              "end": 39,
+              "id": "D24:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 394,
+          "reader_evidence_sha256": "29a8653d1bf71737e870d61c8c51c6c9cb037928dd39028ab68a9647afaf2265"
+        }
+      }
+    },
+    "conv-41:113": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 91,
+              "id": "D29:9",
+              "start": 0
+            },
+            {
+              "end": 174,
+              "id": "D19:8",
+              "start": 0
+            },
+            {
+              "end": 89,
+              "id": "D10:6",
+              "start": 0
+            },
+            {
+              "end": 297,
+              "id": "D9:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 811,
+          "reader_evidence_sha256": "b3806d9410192f8c499a306cf0e8ab6d2ae53de519fdeaa128579dff7d922274"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 91,
+              "id": "D29:9",
+              "start": 0
+            },
+            {
+              "end": 174,
+              "id": "D19:8",
+              "start": 0
+            },
+            {
+              "end": 108,
+              "id": "D19:10",
+              "start": 0
+            },
+            {
+              "end": 74,
+              "id": "D19:19",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 608,
+          "reader_evidence_sha256": "11831a7e65d5e4828ab0303d7a46eb79dd8615ce6b9a181741c750e16b266db4"
+        }
+      }
+    },
+    "conv-41:116": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 90,
+              "id": "D7:14",
+              "start": 0
+            },
+            {
+              "end": 177,
+              "id": "D21:5",
+              "start": 0
+            },
+            {
+              "end": 75,
+              "id": "D21:11",
+              "start": 0
+            },
+            {
+              "end": 148,
+              "id": "D21:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 651,
+          "reader_evidence_sha256": "21f6b72e15d1ef67484fa655405484331ad35a5c402186de1265a1a347a768e7"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 75,
+              "id": "D21:11",
+              "start": 0
+            },
+            {
+              "end": 177,
+              "id": "D21:5",
+              "start": 0
+            },
+            {
+              "end": 75,
+              "id": "D31:3",
+              "start": 0
+            },
+            {
+              "end": 148,
+              "id": "D21:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 634,
+          "reader_evidence_sha256": "f72d3f8f5142d1e07959dee3a6674e13cf7d9d3b71df96cf834d9fa79ea69e09"
+        }
+      }
+    },
+    "conv-41:140": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 178,
+              "id": "D29:4",
+              "start": 0
+            },
+            {
+              "end": 330,
+              "id": "D10:10",
+              "start": 0
+            },
+            {
+              "end": 208,
+              "id": "D29:5",
+              "start": 0
+            },
+            {
+              "end": 220,
+              "id": "D6:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 1100,
+          "reader_evidence_sha256": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 178,
+              "id": "D29:4",
+              "start": 0
+            },
+            {
+              "end": 93,
+              "id": "D26:17",
+              "start": 0
+            },
+            {
+              "end": 208,
+              "id": "D29:5",
+              "start": 0
+            },
+            {
+              "end": 165,
+              "id": "D29:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 808,
+          "reader_evidence_sha256": "bf6f8985c3f7ba090c07ee44b9892a0004676ff15c99b1d17e0061fc5ddec38e"
+        }
+      }
+    },
+    "conv-41:150": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 47,
+              "id": "D31:22",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D31:18",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D3:16",
+              "start": 0
+            },
+            {
+              "end": 103,
+              "id": "D8:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 454,
+          "reader_evidence_sha256": "696a74a352e0cbf5098c77658f84a6aa9b9df9457eb076a46a454c7999b3c98f"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 47,
+              "id": "D31:22",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D31:18",
+              "start": 0
+            },
+            {
+              "end": 67,
+              "id": "D18:23",
+              "start": 0
+            },
+            {
+              "end": 96,
+              "id": "D19:26",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 450,
+          "reader_evidence_sha256": "ce988fc5602db0037c308a38ee50f5d4f0c8b92054eedd841655f48d2d59ff5b"
+        }
+      }
+    },
+    "conv-41:43": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 149,
+              "id": "D14:21",
+              "start": 0
+            },
+            {
+              "end": 211,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D1:7",
+              "start": 0
+            },
+            {
+              "end": 82,
+              "id": "D8:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 668,
+          "reader_evidence_sha256": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 40,
+              "id": "D21:23",
+              "start": 0
+            },
+            {
+              "end": 211,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 47,
+              "id": "D31:22",
+              "start": 0
+            },
+            {
+              "end": 143,
+              "id": "D23:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 601,
+          "reader_evidence_sha256": "c559a3a7eadfa34ee82bd572bb43ca30ed7092fbda0472ec4c0ebfde04f9b31c"
+        }
+      }
+    },
+    "conv-41:5": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 97,
+              "id": "D16:11",
+              "start": 0
+            },
+            {
+              "end": 51,
+              "id": "D11:4",
+              "start": 0
+            },
+            {
+              "end": 95,
+              "id": "D7:6",
+              "start": 0
+            },
+            {
+              "end": 362,
+              "id": "D19:22",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 767,
+          "reader_evidence_sha256": "0148bab9278aeb304da78edec3788042703c77784debbc7a8a8b3e8df26cf7a8"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 90,
+              "id": "D20:18",
+              "start": 0
+            },
+            {
+              "end": 362,
+              "id": "D19:22",
+              "start": 0
+            },
+            {
+              "end": 85,
+              "id": "D26:16",
+              "start": 0
+            },
+            {
+              "end": 39,
+              "id": "D24:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 736,
+          "reader_evidence_sha256": "84c3f399272eed7944b8ce207e6a1ca002d5114aed08373a90653527064b5a9c"
+        }
+      }
+    },
+    "conv-41:71": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 663,
+          "archive_sessions": 32,
+          "passages": [
+            {
+              "end": 40,
+              "id": "D21:23",
+              "start": 0
+            },
+            {
+              "end": 282,
+              "id": "D3:1",
+              "start": 0
+            },
+            {
+              "end": 142,
+              "id": "D14:22",
+              "start": 0
+            },
+            {
+              "end": 202,
+              "id": "D32:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 827,
+          "reader_evidence_sha256": "859837e36949f769a1e3a2e2e30a9f7b4d56f575b029aaacb191ebd3a0326071"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 317,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 40,
+              "id": "D21:23",
+              "start": 0
+            },
+            {
+              "end": 202,
+              "id": "D32:5",
+              "start": 0
+            },
+            {
+              "end": 71,
+              "id": "D26:3",
+              "start": 0
+            },
+            {
+              "end": 290,
+              "id": "D27:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 765,
+          "reader_evidence_sha256": "c7482665d1c45cf54a8c129897f547522e518d6b465704221c8566d8ccfef253"
+        }
+      }
+    },
+    "conv-42:106": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 83,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 182,
+              "id": "D15:1",
+              "start": 0
+            },
+            {
+              "end": 129,
+              "id": "D11:14",
+              "start": 0
+            },
+            {
+              "end": 176,
+              "id": "D10:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 731,
+          "reader_evidence_sha256": "2a0a8735fbed493094989b1964d1e51409d5ada6e7c47066cd724a31d07e0dac"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 83,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 182,
+              "id": "D15:1",
+              "start": 0
+            },
+            {
+              "end": 85,
+              "id": "D28:17",
+              "start": 0
+            },
+            {
+              "end": 150,
+              "id": "D16:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 667,
+          "reader_evidence_sha256": "3535faf7b698e7c39e0ec3c2e5fa4fea66f1173e45aaa0831439dfafc875ab8d"
+        }
+      }
+    },
+    "conv-42:107": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 136,
+              "id": "D20:2",
+              "start": 0
+            },
+            {
+              "end": 61,
+              "id": "D22:21",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D24:9",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D13:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 604,
+          "reader_evidence_sha256": "377006bf05eaa0ad95c2da1004ab0e7204fb357a43e86b080187f2f3b3a53c29"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 61,
+              "id": "D22:21",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D20:2",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D24:9",
+              "start": 0
+            },
+            {
+              "end": 205,
+              "id": "D28:25",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 713,
+          "reader_evidence_sha256": "90c54b47cce7b12ad397f84963f271d33dc9cedd898bc5fa7d325f6eff83b4af"
+        }
+      }
+    },
+    "conv-42:119": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 69,
+              "id": "D1:8",
+              "start": 0
+            },
+            {
+              "end": 109,
+              "id": "D11:7",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D17:5",
+              "start": 0
+            },
+            {
+              "end": 91,
+              "id": "D11:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 496,
+          "reader_evidence_sha256": "66fa757a83ce05a5000aebff65aa63c3c1e08657f32a6274df106ade27a04f7f"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 64,
+              "id": "D17:5",
+              "start": 0
+            },
+            {
+              "end": 143,
+              "id": "D19:8",
+              "start": 0
+            },
+            {
+              "end": 61,
+              "id": "D22:21",
+              "start": 0
+            },
+            {
+              "end": 164,
+              "id": "D23:20",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 605,
+          "reader_evidence_sha256": "e57a872e93b473716e62acdbc644d2796911ef8407162f64dbc693e33794a69e"
+        }
+      }
+    },
+    "conv-42:122": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 53,
+              "id": "D21:14",
+              "start": 0
+            },
+            {
+              "end": 66,
+              "id": "D26:2",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D17:3",
+              "start": 0
+            },
+            {
+              "end": 60,
+              "id": "D4:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 484,
+          "reader_evidence_sha256": "4d0eced77d64dab89e5d801b98ff1b0f9f4d1bfb3e549cfb3e33bf77f3c2c4c8"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 53,
+              "id": "D21:14",
+              "start": 0
+            },
+            {
+              "end": 66,
+              "id": "D26:2",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D17:3",
+              "start": 0
+            },
+            {
+              "end": 118,
+              "id": "D22:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 542,
+          "reader_evidence_sha256": "558bcbc1619af3f3c97ed4e982ce799bc9031d340e22833d7d074e2537d5db24"
+        }
+      }
+    },
+    "conv-42:176": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 176,
+              "id": "D3:2",
+              "start": 0
+            },
+            {
+              "end": 289,
+              "id": "D25:2",
+              "start": 0
+            },
+            {
+              "end": 182,
+              "id": "D15:1",
+              "start": 0
+            },
+            {
+              "end": 113,
+              "id": "D25:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 927,
+          "reader_evidence_sha256": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 182,
+              "id": "D15:1",
+              "start": 0
+            },
+            {
+              "end": 289,
+              "id": "D25:2",
+              "start": 0
+            },
+            {
+              "end": 113,
+              "id": "D25:3",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D21:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 808,
+          "reader_evidence_sha256": "beff39b72e1137a2d9e41557a13078f0497ea7b7c65f05a9cc80f1ccc3858ed6"
+        }
+      }
+    },
+    "conv-42:177": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 83,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 154,
+              "id": "D2:27",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 223,
+              "id": "D24:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 678,
+          "reader_evidence_sha256": "e50d6eb78bb6c5a6a0d3167b9f599a50a0c445795a047282ddaa7f5c83679d6f"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 83,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 223,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 153,
+              "id": "D25:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 676,
+          "reader_evidence_sha256": "7b47c955eb10b2fc732f463df3109e316a671f5ffa7ff39b1d8e628c4725aef3"
+        }
+      }
+    },
+    "conv-42:29": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 82,
+              "id": "D29:13",
+              "start": 0
+            },
+            {
+              "end": 191,
+              "id": "D28:1",
+              "start": 0
+            },
+            {
+              "end": 91,
+              "id": "D4:1",
+              "start": 0
+            },
+            {
+              "end": 70,
+              "id": "D16:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 608,
+          "reader_evidence_sha256": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 82,
+              "id": "D29:13",
+              "start": 0
+            },
+            {
+              "end": 191,
+              "id": "D28:1",
+              "start": 0
+            },
+            {
+              "end": 70,
+              "id": "D16:11",
+              "start": 0
+            },
+            {
+              "end": 227,
+              "id": "D21:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 746,
+          "reader_evidence_sha256": "ccce7385728f3fd86fcfa34eb8338eccaa2ad9080523ddb4587314cf5affa70c"
+        }
+      }
+    },
+    "conv-42:36": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 629,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 146,
+              "id": "D9:2",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 84,
+              "id": "D18:12",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D17:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 626,
+          "reader_evidence_sha256": "85be4de5c10e08d3d78bef2a4910eaada2f0e360ed7762483f1df49e5c4c029e"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 342,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 84,
+              "id": "D18:12",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 130,
+              "id": "D16:8",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D17:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 611,
+          "reader_evidence_sha256": "e36cfdefa39d48c480fffac7bfb11d10f9344b5342d6b358b83b7778cc9d6bd4"
+        }
+      }
+    },
+    "conv-43:119": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 62,
+              "id": "D14:15",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D28:2",
+              "start": 0
+            },
+            {
+              "end": 38,
+              "id": "D20:35",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D13:16",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 383,
+          "reader_evidence_sha256": "3d1617c943ca701df5f26d79a6bb062755bc214febc9b0d784f19617ab94ae87"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 68,
+              "id": "D28:2",
+              "start": 0
+            },
+            {
+              "end": 38,
+              "id": "D20:35",
+              "start": 0
+            },
+            {
+              "end": 156,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 214,
+              "id": "D20:40",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 644,
+          "reader_evidence_sha256": "f245da62ce979947ff72234dd020657075426b63de811c46d69daeee18fc419b"
+        }
+      }
+    },
+    "conv-43:12": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 65,
+              "id": "D26:4",
+              "start": 0
+            },
+            {
+              "end": 86,
+              "id": "D3:27",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D26:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 443,
+          "reader_evidence_sha256": "fd9de7b9f129c4b60ce769713a7d90ff252228af226135b1df675c8984efbd97"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 65,
+              "id": "D26:4",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D26:2",
+              "start": 0
+            },
+            {
+              "end": 110,
+              "id": "D23:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 470,
+          "reader_evidence_sha256": "248529862ff2b172613b5f848df01a96404f5b005dc7a398f740256c5ecb29ee"
+        }
+      }
+    },
+    "conv-43:122": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 78,
+              "id": "D24:1",
+              "start": 0
+            },
+            {
+              "end": 228,
+              "id": "D14:7",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D4:1",
+              "start": 0
+            },
+            {
+              "end": 195,
+              "id": "D19:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 801,
+          "reader_evidence_sha256": "f191485aeaf70024ba8b077e42a1e44dfd06a359c8fc42a699101efa10b21cac"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 78,
+              "id": "D24:1",
+              "start": 0
+            },
+            {
+              "end": 195,
+              "id": "D19:7",
+              "start": 0
+            },
+            {
+              "end": 274,
+              "id": "D20:1",
+              "start": 0
+            },
+            {
+              "end": 121,
+              "id": "D25:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 839,
+          "reader_evidence_sha256": "ba2418f49aa8c1ce138cbff265ef74cf4d023b5151e7edd7137595720c44d083"
+        }
+      }
+    },
+    "conv-43:131": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 95,
+              "id": "D13:8",
+              "start": 0
+            },
+            {
+              "end": 332,
+              "id": "D16:7",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D13:9",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D20:31",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 807,
+          "reader_evidence_sha256": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 317,
+              "id": "D15:3",
+              "start": 0
+            },
+            {
+              "end": 332,
+              "id": "D16:7",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D25:11",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D20:31",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 969,
+          "reader_evidence_sha256": "56ebc051539c9bb9ee0d9de7632d016ad9443366785709754d687f275c154ea9"
+        }
+      }
+    },
+    "conv-43:158": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 104,
+              "id": "D19:13",
+              "start": 0
+            },
+            {
+              "end": 65,
+              "id": "D25:13",
+              "start": 0
+            },
+            {
+              "end": 76,
+              "id": "D11:14",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D25:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 591,
+          "reader_evidence_sha256": "278c23bd87bde96ec44f47d63ec545efd3000c71744679a8d184333caf35a51a"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 104,
+              "id": "D19:13",
+              "start": 0
+            },
+            {
+              "end": 65,
+              "id": "D25:13",
+              "start": 0
+            },
+            {
+              "end": 173,
+              "id": "D18:1",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D25:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 686,
+          "reader_evidence_sha256": "71b9d2b15a991188f1e3399f4aae03a6eb1d27e4b7daafa546566cfee0fffa1a"
+        }
+      }
+    },
+    "conv-43:160": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 51,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D26:8",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D3:4",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D5:17",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 490,
+          "reader_evidence_sha256": "722f094b48e71e1d590f00de20fbc46f647c2576cb8d660d7208f155232d4a82"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 51,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 77,
+              "id": "D26:9",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D26:8",
+              "start": 0
+            },
+            {
+              "end": 90,
+              "id": "D26:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 493,
+          "reader_evidence_sha256": "e3b91dbdaae7a191bc753ec934c890fc12d87c86726c0d27171f164348f91a3a"
+        }
+      }
+    },
+    "conv-43:54": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 134,
+              "id": "D14:16",
+              "start": 0
+            },
+            {
+              "end": 214,
+              "id": "D20:40",
+              "start": 0
+            },
+            {
+              "end": 183,
+              "id": "D10:1",
+              "start": 0
+            },
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 752,
+          "reader_evidence_sha256": "0c0ba3d10b8bea36434e860ac833c019e540878cb4f8fb94e23678a56871bca2"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            },
+            {
+              "end": 214,
+              "id": "D20:40",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D26:2",
+              "start": 0
+            },
+            {
+              "end": 110,
+              "id": "D23:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 620,
+          "reader_evidence_sha256": "0ba03d10ff2dbac6149041f63f21b39d58e560dc03e7a763842c450bffadfa59"
+        }
+      }
+    },
+    "conv-43:89": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 680,
+          "archive_sessions": 29,
+          "passages": [
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            },
+            {
+              "end": 218,
+              "id": "D6:15",
+              "start": 0
+            },
+            {
+              "end": 29,
+              "id": "D1:8",
+              "start": 0
+            },
+            {
+              "end": 76,
+              "id": "D11:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 540,
+          "reader_evidence_sha256": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 359,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 54,
+              "id": "D15:13",
+              "start": 0
+            },
+            {
+              "end": 249,
+              "id": "D23:7",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D26:2",
+              "start": 0
+            },
+            {
+              "end": 216,
+              "id": "D27:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 759,
+          "reader_evidence_sha256": "ac5dae2b566db11f20316307f6b62234634c9f2778969085b2684fb21f8b85f7"
+        }
+      }
+    },
+    "conv-44:111": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 123,
+              "id": "D24:7",
+              "start": 0
+            },
+            {
+              "end": 111,
+              "id": "D24:8",
+              "start": 0
+            },
+            {
+              "end": 196,
+              "id": "D14:24",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D24:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 685,
+          "reader_evidence_sha256": "0434e733699ca0eeac62e54991347f2d58b10e5d4254dcfd6fd87f1848742ca3"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 123,
+              "id": "D24:7",
+              "start": 0
+            },
+            {
+              "end": 111,
+              "id": "D24:8",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D17:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 603,
+          "reader_evidence_sha256": "cfdf09887bbaa10cd4d792e8cb7c936346157de70ad8b73ec7583478d0e28d90"
+        }
+      }
+    },
+    "conv-44:121": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 127,
+              "id": "D28:10",
+              "start": 0
+            },
+            {
+              "end": 107,
+              "id": "D14:26",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 299,
+              "id": "D28:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 792,
+          "reader_evidence_sha256": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 127,
+              "id": "D28:10",
+              "start": 0
+            },
+            {
+              "end": 123,
+              "id": "D24:7",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 299,
+              "id": "D28:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 808,
+          "reader_evidence_sha256": "5202cc2992f1f305ba099b2f48188533039a9cb81dcf6c0cc9eb10730b1b0e28"
+        }
+      }
+    },
+    "conv-44:4": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 91,
+              "id": "D3:17",
+              "start": 0
+            },
+            {
+              "end": 165,
+              "id": "D24:2",
+              "start": 0
+            },
+            {
+              "end": 59,
+              "id": "D12:7",
+              "start": 0
+            },
+            {
+              "end": 94,
+              "id": "D12:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 580,
+          "reader_evidence_sha256": "513d9dc2de2112cf26c28cdda50bb531249e9a7e09781ac5af3e626fe744eadf"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 116,
+              "id": "D27:9",
+              "start": 0
+            },
+            {
+              "end": 165,
+              "id": "D24:2",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D21:3",
+              "start": 0
+            },
+            {
+              "end": 152,
+              "id": "D16:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 723,
+          "reader_evidence_sha256": "ea5be181c158d41d9e37b69f7ec6b163d86d38ac01e027709ae60c36a2335980"
+        }
+      }
+    },
+    "conv-44:61": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 176,
+              "id": "D25:6",
+              "start": 0
+            },
+            {
+              "end": 80,
+              "id": "D1:18",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D1:1",
+              "start": 0
+            },
+            {
+              "end": 135,
+              "id": "D1:15",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 625,
+          "reader_evidence_sha256": "01c6c7373e141cae4a990b7f40e07b7fa024714fab2de790fa6d09726e406c2f"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 176,
+              "id": "D25:6",
+              "start": 0
+            },
+            {
+              "end": 126,
+              "id": "D20:10",
+              "start": 0
+            },
+            {
+              "end": 145,
+              "id": "D20:8",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D20:19",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 676,
+          "reader_evidence_sha256": "12160a7e5bb6ed799864be06b403c7ab968fa55991cd421df1ffa6759615ee75"
+        }
+      }
+    },
+    "conv-44:70": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 49,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 245,
+              "id": "D6:4",
+              "start": 0
+            },
+            {
+              "end": 176,
+              "id": "D25:6",
+              "start": 0
+            },
+            {
+              "end": 369,
+              "id": "D6:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 1008,
+          "reader_evidence_sha256": "66fe4c6ae5e29f51faec3cf0f2857e596b626a40377a86399a330d273aedb055"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 176,
+              "id": "D25:6",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 49,
+              "id": "D19:1",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D27:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 625,
+          "reader_evidence_sha256": "e1e6ac3c4e3485184b94e3839f1b53bf599f2d054d1cd4a8c2bbd61bc475aaed"
+        }
+      }
+    },
+    "conv-44:80": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 129,
+              "id": "D10:22",
+              "start": 0
+            },
+            {
+              "end": 154,
+              "id": "D10:13",
+              "start": 0
+            },
+            {
+              "end": 113,
+              "id": "D10:21",
+              "start": 0
+            },
+            {
+              "end": 225,
+              "id": "D10:25",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 785,
+          "reader_evidence_sha256": "032cfdb817035afcd58353b8c9a3754d9ac8a30e7b926d3522a99b7fa1167961"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 149,
+              "id": "D15:4",
+              "start": 0
+            },
+            {
+              "end": 105,
+              "id": "D20:31",
+              "start": 0
+            },
+            {
+              "end": 93,
+              "id": "D15:7",
+              "start": 0
+            },
+            {
+              "end": 234,
+              "id": "D15:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 754,
+          "reader_evidence_sha256": "2e8f5c42cfd9c6e72efa2254a9ea771da16daeac13946f3da857689d34d0c6d5"
+        }
+      }
+    },
+    "conv-44:81": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 160,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 265,
+              "id": "D13:1",
+              "start": 0
+            },
+            {
+              "end": 33,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 254,
+              "id": "D24:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 884,
+          "reader_evidence_sha256": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 160,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 33,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 254,
+              "id": "D24:1",
+              "start": 0
+            },
+            {
+              "end": 90,
+              "id": "D20:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 711,
+          "reader_evidence_sha256": "1c3846206311b7e43a666e90cdb856674935671659f76488f616fd9e9c19b906"
+        }
+      }
+    },
+    "conv-44:82": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 675,
+          "archive_sessions": 28,
+          "passages": [
+            {
+              "end": 33,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 161,
+              "id": "D13:8",
+              "start": 0
+            },
+            {
+              "end": 40,
+              "id": "D28:7",
+              "start": 0
+            },
+            {
+              "end": 200,
+              "id": "D13:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 605,
+          "reader_evidence_sha256": "0de6ff3f1a3584c23e16d2b9e2d69fa2cb0cd1c501035241e77077ec1523f380"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 331,
+          "archive_sessions": 14,
+          "passages": [
+            {
+              "end": 33,
+              "id": "D24:5",
+              "start": 0
+            },
+            {
+              "end": 40,
+              "id": "D28:7",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D27:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 445,
+          "reader_evidence_sha256": "f8969ef37235882d2be363249c980ea4a1c1ef4203e4515358c72db992f314eb"
+        }
+      }
+    },
+    "conv-47:111": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 122,
+              "id": "D17:2",
+              "start": 0
+            },
+            {
+              "end": 125,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 60,
+              "id": "D14:24",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 638,
+          "reader_evidence_sha256": "3fcf9eca5cd9e426db4e88857de1bfcc6066d13a3b3ea6a0d7e068d2b05acfa1"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 122,
+              "id": "D17:2",
+              "start": 0
+            },
+            {
+              "end": 125,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:3",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D19:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 695,
+          "reader_evidence_sha256": "7c988b9bcf475b205dc0b7e438442e92cf7ebbeb1fd4394e8dfa73eb7c034f57"
+        }
+      }
+    },
+    "conv-47:132": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 166,
+              "id": "D25:8",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 170,
+              "id": "D2:9",
+              "start": 0
+            },
+            {
+              "end": 88,
+              "id": "D12:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 690,
+          "reader_evidence_sha256": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 166,
+              "id": "D25:8",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D25:7",
+              "start": 0
+            },
+            {
+              "end": 105,
+              "id": "D25:6",
+              "start": 0
+            },
+            {
+              "end": 143,
+              "id": "D27:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 689,
+          "reader_evidence_sha256": "be3defdf18c7d5f573590bc481bdc35d727002fe3773d6a60463366b281e4e46"
+        }
+      }
+    },
+    "conv-47:23": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 229,
+              "id": "D15:1",
+              "start": 0
+            },
+            {
+              "end": 91,
+              "id": "D13:4",
+              "start": 0
+            },
+            {
+              "end": 203,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 108,
+              "id": "D17:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 794,
+          "reader_evidence_sha256": "d4482206f12801c0029cb33b2c910701efce358dfff7d847a876d09709ea5d32"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 203,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 248,
+              "id": "D18:1",
+              "start": 0
+            },
+            {
+              "end": 45,
+              "id": "D25:2",
+              "start": 0
+            },
+            {
+              "end": 108,
+              "id": "D17:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 772,
+          "reader_evidence_sha256": "fe845a91d2ad36bcc1f8300e97310dff73211977df55fd005e56c0e182b83f31"
+        }
+      }
+    },
+    "conv-47:43": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 157,
+              "id": "D21:3",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D20:17",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D21:14",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D20:15",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 598,
+          "reader_evidence_sha256": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 157,
+              "id": "D21:3",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D20:17",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D21:14",
+              "start": 0
+            },
+            {
+              "end": 116,
+              "id": "D20:15",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 598,
+          "reader_evidence_sha256": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4"
+        }
+      }
+    },
+    "conv-47:46": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 189,
+              "id": "D23:3",
+              "start": 0
+            },
+            {
+              "end": 100,
+              "id": "D29:10",
+              "start": 0
+            },
+            {
+              "end": 167,
+              "id": "D2:2",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D21:18",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 679,
+          "reader_evidence_sha256": "deca42c73e18a62e63c623f324808c3699f7b066a181f19ba14c6115cb54da7d"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 189,
+              "id": "D23:3",
+              "start": 0
+            },
+            {
+              "end": 100,
+              "id": "D29:10",
+              "start": 0
+            },
+            {
+              "end": 79,
+              "id": "D21:14",
+              "start": 0
+            },
+            {
+              "end": 53,
+              "id": "D21:18",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 594,
+          "reader_evidence_sha256": "f038dddc9a518488ed3b9316031c521806ffed86da5c8ebef9c6b8fe837ed87d"
+        }
+      }
+    },
+    "conv-47:57": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 144,
+              "id": "D31:1",
+              "start": 0
+            },
+            {
+              "end": 48,
+              "id": "D28:20",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D31:12",
+              "start": 0
+            },
+            {
+              "end": 162,
+              "id": "D28:19",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 631,
+          "reader_evidence_sha256": "30ef6d122499f71d8be5ce760fd282643df6e4eedd20a5f01350077f56515416"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 144,
+              "id": "D31:1",
+              "start": 0
+            },
+            {
+              "end": 48,
+              "id": "D28:20",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D31:12",
+              "start": 0
+            },
+            {
+              "end": 162,
+              "id": "D28:19",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 631,
+          "reader_evidence_sha256": "30ef6d122499f71d8be5ce760fd282643df6e4eedd20a5f01350077f56515416"
+        }
+      }
+    },
+    "conv-47:86": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 125,
+              "id": "D9:19",
+              "start": 0
+            },
+            {
+              "end": 62,
+              "id": "D9:17",
+              "start": 0
+            },
+            {
+              "end": 40,
+              "id": "D9:20",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D9:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 440,
+          "reader_evidence_sha256": "771ae2f51df4cbc97309fdd7abee69190f0a58b376b89ce4bef2ef18fd356a07"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 125,
+              "id": "D19:6",
+              "start": 0
+            },
+            {
+              "end": 30,
+              "id": "D17:27",
+              "start": 0
+            },
+            {
+              "end": 34,
+              "id": "D19:11",
+              "start": 0
+            },
+            {
+              "end": 39,
+              "id": "D27:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 395,
+          "reader_evidence_sha256": "f1476efb7e328b618462efa6ede5cbebebf5fd663c203f39e633cbcf8a31c8aa"
+        }
+      }
+    },
+    "conv-47:97": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 689,
+          "archive_sessions": 31,
+          "passages": [
+            {
+              "end": 39,
+              "id": "D27:13",
+              "start": 0
+            },
+            {
+              "end": 58,
+              "id": "D9:7",
+              "start": 0
+            },
+            {
+              "end": 59,
+              "id": "D13:9",
+              "start": 0
+            },
+            {
+              "end": 141,
+              "id": "D4:12",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 455,
+          "reader_evidence_sha256": "2bfd0e96c086f93118e281bf1e3314a6ceb431b3e799095791750eaef3d05ce2"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 341,
+          "archive_sessions": 16,
+          "passages": [
+            {
+              "end": 39,
+              "id": "D27:13",
+              "start": 0
+            },
+            {
+              "end": 30,
+              "id": "D17:27",
+              "start": 0
+            },
+            {
+              "end": 158,
+              "id": "D30:14",
+              "start": 0
+            },
+            {
+              "end": 196,
+              "id": "D20:7",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 590,
+          "reader_evidence_sha256": "297793c8cc17950c296954837b4c75ed0f6a3c45029fb611884ab4a3ef477c7c"
+        }
+      }
+    },
+    "conv-48:151": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 92,
+              "id": "D4:40",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:11",
+              "start": 0
+            },
+            {
+              "end": 156,
+              "id": "D12:2",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D2:27",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 630,
+          "reader_evidence_sha256": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 44,
+              "id": "D30:5",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D19:11",
+              "start": 0
+            },
+            {
+              "end": 129,
+              "id": "D19:20",
+              "start": 0
+            },
+            {
+              "end": 224,
+              "id": "D28:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 751,
+          "reader_evidence_sha256": "1114186221c2e6a68a222266abb5ab15c60e41098433fc1574a252a5a0fd0efb"
+        }
+      }
+    },
+    "conv-48:172": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 71,
+              "id": "D19:12",
+              "start": 0
+            },
+            {
+              "end": 117,
+              "id": "D24:9",
+              "start": 0
+            },
+            {
+              "end": 159,
+              "id": "D19:7",
+              "start": 0
+            },
+            {
+              "end": 119,
+              "id": "D15:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 643,
+          "reader_evidence_sha256": "bb39e7fc1b58961fee52310a52938b1fbc83b48b53e5533323877bf1987b0268"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 71,
+              "id": "D19:12",
+              "start": 0
+            },
+            {
+              "end": 117,
+              "id": "D24:9",
+              "start": 0
+            },
+            {
+              "end": 159,
+              "id": "D19:7",
+              "start": 0
+            },
+            {
+              "end": 102,
+              "id": "D19:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 630,
+          "reader_evidence_sha256": "06780431d74fc17b9a4857c38410adc644ce8e058b3b24553d6afc89a3ca94ae"
+        }
+      }
+    },
+    "conv-48:175": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 266,
+              "id": "D27:1",
+              "start": 0
+            },
+            {
+              "end": 34,
+              "id": "D2:19",
+              "start": 0
+            },
+            {
+              "end": 59,
+              "id": "D6:9",
+              "start": 0
+            },
+            {
+              "end": 143,
+              "id": "D6:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 683,
+          "reader_evidence_sha256": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 266,
+              "id": "D27:1",
+              "start": 0
+            },
+            {
+              "end": 223,
+              "id": "D20:2",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D26:1",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D26:11",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 809,
+          "reader_evidence_sha256": "a03d165eec84dc72d71a34711703e3b6c68a3c0d382cba64f06774ffaf6cf383"
+        }
+      }
+    },
+    "conv-48:178": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 140,
+              "id": "D10:23",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D16:5",
+              "start": 0
+            },
+            {
+              "end": 268,
+              "id": "D21:1",
+              "start": 0
+            },
+            {
+              "end": 224,
+              "id": "D5:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 910,
+          "reader_evidence_sha256": "89538d66c7c1e3b43080f7090a784ac04bab672eb1e6c300d392047f9ee48b71"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 64,
+              "id": "D26:11",
+              "start": 0
+            },
+            {
+              "end": 104,
+              "id": "D16:5",
+              "start": 0
+            },
+            {
+              "end": 268,
+              "id": "D21:1",
+              "start": 0
+            },
+            {
+              "end": 107,
+              "id": "D23:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 722,
+          "reader_evidence_sha256": "7b863a434c1f036dbe354cd2d12087ca97a100c35e3549b68503e85b0d38cdd8"
+        }
+      }
+    },
+    "conv-48:179": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 65,
+              "id": "D20:7",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D2:27",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D26:11",
+              "start": 0
+            },
+            {
+              "end": 75,
+              "id": "D8:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 416,
+          "reader_evidence_sha256": "bb5d4aa796f06d6e4797b88d712051164da12683993285e51c1e23dc81c996e7"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 65,
+              "id": "D20:7",
+              "start": 0
+            },
+            {
+              "end": 64,
+              "id": "D26:11",
+              "start": 0
+            },
+            {
+              "end": 180,
+              "id": "D18:3",
+              "start": 0
+            },
+            {
+              "end": 44,
+              "id": "D25:12",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 533,
+          "reader_evidence_sha256": "ef1466cf153795997ccae67abf1326d042b94be0443f7dac57afb4132681d15c"
+        }
+      }
+    },
+    "conv-48:184": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 48,
+              "id": "D4:13",
+              "start": 0
+            },
+            {
+              "end": 183,
+              "id": "D3:4",
+              "start": 0
+            },
+            {
+              "end": 148,
+              "id": "D19:3",
+              "start": 0
+            },
+            {
+              "end": 93,
+              "id": "D16:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 647,
+          "reader_evidence_sha256": "ba5323309cf2a65d2e3a929306a7a9b10a4573585a57d3cd9d0b241f3b27f171"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 197,
+              "id": "D29:1",
+              "start": 0
+            },
+            {
+              "end": 148,
+              "id": "D19:3",
+              "start": 0
+            },
+            {
+              "end": 112,
+              "id": "D23:27",
+              "start": 0
+            },
+            {
+              "end": 93,
+              "id": "D16:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 729,
+          "reader_evidence_sha256": "2c7b0a0294ee2a4f26a757a431a22cb58477eddfefd8ae5fa7fc0a6addc1c9a7"
+        }
+      }
+    },
+    "conv-48:2": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 156,
+              "id": "D12:2",
+              "start": 0
+            },
+            {
+              "end": 62,
+              "id": "D22:23",
+              "start": 0
+            },
+            {
+              "end": 92,
+              "id": "D4:40",
+              "start": 0
+            },
+            {
+              "end": 177,
+              "id": "D1:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 661,
+          "reader_evidence_sha256": "c84e5331b4b80ede5017770f7c1289042b4c99f090e262985cf5aa3257ebc7ae"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 112,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 62,
+              "id": "D22:23",
+              "start": 0
+            },
+            {
+              "end": 129,
+              "id": "D19:20",
+              "start": 0
+            },
+            {
+              "end": 21,
+              "id": "D22:22",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 504,
+          "reader_evidence_sha256": "030d7ec940799fc9159357a406906c92afd3d8075d27999d2e3e58bc87cf0de4"
+        }
+      }
+    },
+    "conv-48:68": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 681,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 156,
+              "id": "D12:2",
+              "start": 0
+            },
+            {
+              "end": 85,
+              "id": "D6:2",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D23:17",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D29:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 600,
+          "reader_evidence_sha256": "47ba8f89eca57be112c8a949b8064b55d3ac34567492007c4a0883696092d8f4"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 330,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 112,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 68,
+              "id": "D23:17",
+              "start": 0
+            },
+            {
+              "end": 129,
+              "id": "D19:20",
+              "start": 0
+            },
+            {
+              "end": 21,
+              "id": "D22:22",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 510,
+          "reader_evidence_sha256": "d6c11d0ae063f92b406d14d07b14ac6b0cfa696319c559afb670fbed000feb5e"
+        }
+      }
+    },
+    "conv-49:120": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 323,
+              "id": "D12:4",
+              "start": 0
+            },
+            {
+              "end": 177,
+              "id": "D24:11",
+              "start": 0
+            },
+            {
+              "end": 86,
+              "id": "D12:3",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D24:12",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 890,
+          "reader_evidence_sha256": "19219068e53103fd9fc1d9fafa472585e31a93a0409ed6cb1f88c7a092aac3c6"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 177,
+              "id": "D24:11",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D24:12",
+              "start": 0
+            },
+            {
+              "end": 65,
+              "id": "D23:27",
+              "start": 0
+            },
+            {
+              "end": 72,
+              "id": "D20:12",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 622,
+          "reader_evidence_sha256": "0dd5d392c32b37e7974c64dadbecf8a00dbfdee52a323cb8a7ba483c3023207d"
+        }
+      }
+    },
+    "conv-49:123": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 223,
+              "id": "D6:14",
+              "start": 0
+            },
+            {
+              "end": 328,
+              "id": "D14:2",
+              "start": 0
+            },
+            {
+              "end": 141,
+              "id": "D20:7",
+              "start": 0
+            },
+            {
+              "end": 42,
+              "id": "D13:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 902,
+          "reader_evidence_sha256": "5e4979a670dbed662f5c6ca4c576ec45813616335452be533799b334179e6f21"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 78,
+              "id": "D17:8",
+              "start": 0
+            },
+            {
+              "end": 42,
+              "id": "D13:13",
+              "start": 0
+            },
+            {
+              "end": 141,
+              "id": "D20:7",
+              "start": 0
+            },
+            {
+              "end": 328,
+              "id": "D14:2",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 760,
+          "reader_evidence_sha256": "db20da337c601444db2c30405dc24b98855bb71be90bf4871d487a9fa7f6e222"
+        }
+      }
+    },
+    "conv-49:135": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 208,
+              "id": "D19:7",
+              "start": 0
+            },
+            {
+              "end": 109,
+              "id": "D23:4",
+              "start": 0
+            },
+            {
+              "end": 97,
+              "id": "D19:8",
+              "start": 0
+            },
+            {
+              "end": 102,
+              "id": "D23:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 680,
+          "reader_evidence_sha256": "6a357ab81add92f000d8059281d353fe3b8f9baec0fefb15d9d20c95c62322de"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 208,
+              "id": "D19:7",
+              "start": 0
+            },
+            {
+              "end": 109,
+              "id": "D23:4",
+              "start": 0
+            },
+            {
+              "end": 97,
+              "id": "D19:8",
+              "start": 0
+            },
+            {
+              "end": 102,
+              "id": "D23:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 680,
+          "reader_evidence_sha256": "6a357ab81add92f000d8059281d353fe3b8f9baec0fefb15d9d20c95c62322de"
+        }
+      }
+    },
+    "conv-49:139": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 45,
+              "id": "D21:21",
+              "start": 0
+            },
+            {
+              "end": 180,
+              "id": "D6:16",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            },
+            {
+              "end": 120,
+              "id": "D24:16",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 569,
+          "reader_evidence_sha256": "f19f9e03865e4b70d7371ab49628ec190015222ea195da651634b5f484461c65"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 45,
+              "id": "D21:21",
+              "start": 0
+            },
+            {
+              "end": 120,
+              "id": "D24:16",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            },
+            {
+              "end": 47,
+              "id": "D18:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 438,
+          "reader_evidence_sha256": "e76ebba65b10b89f51b17e714bc447f33296dd87dfc045740c047a852a0b483d"
+        }
+      }
+    },
+    "conv-49:143": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 186,
+              "id": "D16:8",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D22:4",
+              "start": 0
+            },
+            {
+              "end": 201,
+              "id": "D8:6",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 780,
+          "reader_evidence_sha256": "1a39457ff3808b29d456178977365c7a83ccd503b282e86b43db0f2c0176075b"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 186,
+              "id": "D16:8",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D22:4",
+              "start": 0
+            },
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D24:6",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 650,
+          "reader_evidence_sha256": "692b43e4b9955b52f1432950bfae701abbf2abd4a0c150f3f855939692045452"
+        }
+      }
+    },
+    "conv-49:24": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 284,
+              "id": "D21:10",
+              "start": 0
+            },
+            {
+              "end": 192,
+              "id": "D6:6",
+              "start": 0
+            },
+            {
+              "end": 141,
+              "id": "D19:11",
+              "start": 0
+            },
+            {
+              "end": 231,
+              "id": "D25:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 1016,
+          "reader_evidence_sha256": "386045a2fb122bb0407fd982ce095b1f2552d3fa1a3053827a47145fccff7fba"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 284,
+              "id": "D21:10",
+              "start": 0
+            },
+            {
+              "end": 61,
+              "id": "D20:1",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D24:1",
+              "start": 0
+            },
+            {
+              "end": 231,
+              "id": "D25:8",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 817,
+          "reader_evidence_sha256": "beee3f3f1f6d40df6d244bb3870d6f72d598cae3796863c47f7e7a71b2289edd"
+        }
+      }
+    },
+    "conv-49:75": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            },
+            {
+              "end": 173,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D23:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 578,
+          "reader_evidence_sha256": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 57,
+              "id": "D15:9",
+              "start": 0
+            },
+            {
+              "end": 173,
+              "id": "D23:1",
+              "start": 0
+            },
+            {
+              "end": 69,
+              "id": "D24:6",
+              "start": 0
+            },
+            {
+              "end": 114,
+              "id": "D23:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 578,
+          "reader_evidence_sha256": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3"
+        }
+      }
+    },
+    "conv-49:85": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 509,
+          "archive_sessions": 25,
+          "passages": [
+            {
+              "end": 144,
+              "id": "D8:28",
+              "start": 0
+            },
+            {
+              "end": 71,
+              "id": "D1:14",
+              "start": 0
+            },
+            {
+              "end": 168,
+              "id": "D16:1",
+              "start": 0
+            },
+            {
+              "end": 121,
+              "id": "D8:13",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 664,
+          "reader_evidence_sha256": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 269,
+          "archive_sessions": 13,
+          "passages": [
+            {
+              "end": 168,
+              "id": "D16:1",
+              "start": 0
+            },
+            {
+              "end": 182,
+              "id": "D15:2",
+              "start": 0
+            },
+            {
+              "end": 84,
+              "id": "D20:2",
+              "start": 0
+            },
+            {
+              "end": 136,
+              "id": "D13:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 736,
+          "reader_evidence_sha256": "1cce9714937cd345a63aaf0031089fbe516504497026442ec9dc8e9a34109c19"
+        }
+      }
+    },
+    "conv-50:106": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 276,
+              "id": "D17:1",
+              "start": 0
+            },
+            {
+              "end": 128,
+              "id": "D15:8",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D6:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 656,
+          "reader_evidence_sha256": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69"
+        },
+        "short": {
+          "annotated_in_packet": true,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 276,
+              "id": "D17:1",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 210,
+              "id": "D27:11",
+              "start": 0
+            },
+            {
+              "end": 84,
+              "id": "D24:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 782,
+          "reader_evidence_sha256": "548743628db8f3a27b160f68bd4fb90d20e4412f87674ae69a9e0ffe163c6719"
+        }
+      }
+    },
+    "conv-50:132": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 85,
+              "id": "D4:27",
+              "start": 0
+            },
+            {
+              "end": 172,
+              "id": "D25:10",
+              "start": 0
+            },
+            {
+              "end": 99,
+              "id": "D28:26",
+              "start": 0
+            },
+            {
+              "end": 190,
+              "id": "D12:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 713,
+          "reader_evidence_sha256": "49fcf8b1b5a4a35d6ca9f8a0042408fc4c481b05f764d6f22e3b3d384a85bcb0"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 99,
+              "id": "D28:26",
+              "start": 0
+            },
+            {
+              "end": 172,
+              "id": "D25:10",
+              "start": 0
+            },
+            {
+              "end": 209,
+              "id": "D25:27",
+              "start": 0
+            },
+            {
+              "end": 234,
+              "id": "D18:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 891,
+          "reader_evidence_sha256": "4ac13e51a3fb8cc2e6aabaaf743577696ccb8a87c8232a4ef28090d9b7393d1f"
+        }
+      }
+    },
+    "conv-50:156": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 77,
+              "id": "D30:14",
+              "start": 0
+            },
+            {
+              "end": 98,
+              "id": "D9:13",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D6:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 428,
+          "reader_evidence_sha256": "61b4731dc16d10d4f3b6ca95a108b6b4935412af5f89b3fc7c1b57757130c526"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 77,
+              "id": "D30:14",
+              "start": 0
+            },
+            {
+              "end": 88,
+              "id": "D28:28",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D26:12",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 456,
+          "reader_evidence_sha256": "a2580084dab30e33e5d035f708c449b46dfe16bd4e924ac82cb6bbaf0768d92c"
+        }
+      }
+    },
+    "conv-50:2": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 125,
+              "id": "D2:13",
+              "start": 0
+            },
+            {
+              "end": 206,
+              "id": "D29:1",
+              "start": 0
+            },
+            {
+              "end": 23,
+              "id": "D2:11",
+              "start": 0
+            },
+            {
+              "end": 141,
+              "id": "D2:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 664,
+          "reader_evidence_sha256": "ff10741c4e3fd4e66e763d4f27a27b482306652a6c41776b8a14f66161273f78"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 206,
+              "id": "D29:1",
+              "start": 0
+            },
+            {
+              "end": 84,
+              "id": "D24:4",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D30:18",
+              "start": 0
+            },
+            {
+              "end": 246,
+              "id": "D23:10",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 762,
+          "reader_evidence_sha256": "90b6ddb5bcf602cb2fc9a8c466a14a59003b73c543d5846676292b659a35afff"
+        }
+      }
+    },
+    "conv-50:50": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 54,
+              "id": "D3:4",
+              "start": 0
+            },
+            {
+              "end": 90,
+              "id": "D9:7",
+              "start": 0
+            },
+            {
+              "end": 73,
+              "id": "D15:3",
+              "start": 0
+            },
+            {
+              "end": 193,
+              "id": "D14:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 573,
+          "reader_evidence_sha256": "e38b9acde4e8b6cd91f9bd78a00125488307f83e80890170f84094ad54b0d2f7"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 171,
+              "id": "D26:8",
+              "start": 0
+            },
+            {
+              "end": 134,
+              "id": "D29:5",
+              "start": 0
+            },
+            {
+              "end": 228,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 84,
+              "id": "D24:4",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 788,
+          "reader_evidence_sha256": "f8c4f3f2c34737406753d915d49b55e4c4c84942f86b60c857fedeff424ff746"
+        }
+      }
+    },
+    "conv-50:73": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": false,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 188,
+              "id": "D23:6",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 227,
+              "id": "D2:8",
+              "start": 0
+            },
+            {
+              "end": 46,
+              "id": "D6:14",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 663,
+          "reader_evidence_sha256": "f79f1c64690208cb697ceb5d6cffad01d53ea1fad145c76b693662ab6abd93cd"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 188,
+              "id": "D23:6",
+              "start": 0
+            },
+            {
+              "end": 35,
+              "id": "D28:19",
+              "start": 0
+            },
+            {
+              "end": 302,
+              "id": "D23:5",
+              "start": 0
+            },
+            {
+              "end": 37,
+              "id": "D23:9",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 735,
+          "reader_evidence_sha256": "452d26f0edd616a8ecb98f65b9091cb81cf046d2ea7bd9fbc63fe1cae1119e4d"
+        }
+      }
+    },
+    "conv-50:86": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 246,
+              "id": "D23:10",
+              "start": 0
+            },
+            {
+              "end": 169,
+              "id": "D9:15",
+              "start": 0
+            },
+            {
+              "end": 298,
+              "id": "D15:2",
+              "start": 0
+            },
+            {
+              "end": 145,
+              "id": "D24:3",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 1033,
+          "reader_evidence_sha256": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 246,
+              "id": "D23:10",
+              "start": 0
+            },
+            {
+              "end": 145,
+              "id": "D24:3",
+              "start": 0
+            },
+            {
+              "end": 78,
+              "id": "D24:22",
+              "start": 0
+            },
+            {
+              "end": 241,
+              "id": "D25:1",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 886,
+          "reader_evidence_sha256": "bc0b48beb7fad147bcc64faac9d12d39909579e9e09b30b456be49844b6c327d"
+        }
+      }
+    },
+    "conv-50:88": {
+      "arms": {
+        "long": {
+          "annotated_in_packet": true,
+          "archive_messages": 568,
+          "archive_sessions": 30,
+          "passages": [
+            {
+              "end": 167,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 183,
+              "id": "D10:3",
+              "start": 0
+            },
+            {
+              "end": 228,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 134,
+              "id": "D29:5",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 879,
+          "reader_evidence_sha256": "d8571ac4c04b736e1470abcecb7d4220d1fba3dc08c03b0df8654cd5129169b8"
+        },
+        "short": {
+          "annotated_in_packet": false,
+          "archive_messages": 297,
+          "archive_sessions": 15,
+          "passages": [
+            {
+              "end": 167,
+              "id": "D29:2",
+              "start": 0
+            },
+            {
+              "end": 134,
+              "id": "D29:5",
+              "start": 0
+            },
+            {
+              "end": 228,
+              "id": "D21:2",
+              "start": 0
+            },
+            {
+              "end": 76,
+              "id": "D30:15",
+              "start": 0
+            }
+          ],
+          "reader_bytes": 779,
+          "reader_evidence_sha256": "435f7d9fe4fc9cdef71e8b21bc981d87e6f840d2658ca78befd5b9a6d0cb6596"
+        }
+      }
+    }
+  },
+  "dataset_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "driver_sha256": "dc72cd9e1f81df411751e453d6d9aac8891210cd1d26aa0a703eda5fc363a02b",
+  "protocol_sha256": "79c21d158b86f53b352aeced184b6f027312f83735b688abdd79a4671eb1ff6a"
+}

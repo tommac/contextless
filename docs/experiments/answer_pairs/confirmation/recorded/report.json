@@ -1,0 +1,298 @@
+{
+  "counts": {
+    "both_correct": 12,
+    "both_wrong": 22,
+    "left_only": 0,
+    "right_only": 6
+  },
+  "dialogue_bootstrap": {
+    "dialogues": {
+      "conv-26": {
+        "flips": 2,
+        "long_correct_minus_short_correct": 2
+      },
+      "conv-30": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-41": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-42": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-43": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-44": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-47": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-48": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-49": {
+        "flips": 3,
+        "long_correct_minus_short_correct": 3
+      },
+      "conv-50": {
+        "flips": 1,
+        "long_correct_minus_short_correct": 1
+      }
+    },
+    "flip_ci95_percent": [
+      0.0,
+      32.5
+    ],
+    "flip_percent": 15.0,
+    "net_ci95_pp": [
+      0.0,
+      32.5
+    ],
+    "net_long_minus_short_pp": 15.0
+  },
+  "evidence_reviews": {
+    "conv-26:17": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "On 3 July 2023 (D5:13), Caroline says she is going to a transgender conference 'this month,' which means July 2023.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D5:13"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention a transgender poetry reading and the transgender community, but none mentions Caroline attending a transgender conference or July 2023.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-49:101": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "In D7:2, Sam says he is taking a cooking class to learn how to make healthier meals.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D7:2"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Sam's healthier diet, meal plan and workout schedule, but none mentions a cooking class or any class for making healthier meals.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-50:125": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "In D15:4, Calvin says he met Frank Ocean at a music festival in Tokyo, which supports both the reference and the more specific answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D15:4"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Calvin performing and touring with Frank Ocean and Dave asking how the meeting was arranged, but none says where they met him or mentions a festival.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    }
+  },
+  "left": "short",
+  "left_correct": 12,
+  "left_only": [],
+  "n": 40,
+  "reader_models": {
+    "audit": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "reader": "gpt-6.1-sol"
+  },
+  "right": "long",
+  "right_correct": 18,
+  "right_only": [
+    "conv-26:114",
+    "conv-26:17",
+    "conv-49:101",
+    "conv-49:111",
+    "conv-49:116",
+    "conv-50:125"
+  ],
+  "sampled": [
+    "conv-26:17",
+    "conv-49:101",
+    "conv-50:125"
+  ],
+  "selected_correctness_by_case": {
+    "conv-26:114": {
+      "long": true,
+      "short": false
+    },
+    "conv-26:151": {
+      "long": false,
+      "short": false
+    },
+    "conv-26:17": {
+      "long": true,
+      "short": false
+    },
+    "conv-26:88": {
+      "long": true,
+      "short": true
+    },
+    "conv-30:37": {
+      "long": true,
+      "short": true
+    },
+    "conv-30:48": {
+      "long": false,
+      "short": false
+    },
+    "conv-30:64": {
+      "long": false,
+      "short": false
+    },
+    "conv-30:69": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:121": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:125": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:148": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:68": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:146": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:180": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:182": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:91": {
+      "long": false,
+      "short": false
+    },
+    "conv-43:145": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:152": {
+      "long": false,
+      "short": false
+    },
+    "conv-43:63": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:71": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:10": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:122": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:83": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:88": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:15": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:21": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:42": {
+      "long": true,
+      "short": true
+    },
+    "conv-47:96": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:101": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:119": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:144": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:171": {
+      "long": false,
+      "short": false
+    },
+    "conv-49:101": {
+      "long": true,
+      "short": false
+    },
+    "conv-49:111": {
+      "long": true,
+      "short": false
+    },
+    "conv-49:116": {
+      "long": true,
+      "short": false
+    },
+    "conv-49:59": {
+      "long": true,
+      "short": true
+    },
+    "conv-50:123": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:125": {
+      "long": true,
+      "short": false
+    },
+    "conv-50:139": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:145": {
+      "long": true,
+      "short": true
+    }
+  }
+}

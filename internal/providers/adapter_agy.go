@@ -172,11 +172,12 @@ func (AgyAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 	}
 	read := inum(usage, "cache_read_tokens")
 	u := Usage{
-		InputTokens:     inum(usage, "input_tokens") + read,
-		CachedTokens:    read,
-		OutputTokens:    inum(usage, "output_tokens"),
-		ReasoningTokens: inum(usage, "thinking_tokens"),
-		PeakContext:     PeakContext(events),
+		TokenCountsMissing: missingTokenCounters(usage),
+		InputTokens:        inum(usage, "input_tokens") + read,
+		CachedTokens:       read,
+		OutputTokens:       inum(usage, "output_tokens"),
+		ReasoningTokens:    inum(usage, "thinking_tokens"),
+		PeakContext:        PeakContext(events),
 	}
 	for _, ev := range events {
 		if ev.Kind == KindUsage && ev.Message == "call" {

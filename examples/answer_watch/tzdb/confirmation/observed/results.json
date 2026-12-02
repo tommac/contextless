@@ -1,0 +1,1137 @@
+{
+  "compiler": "zic (tzcode) 2025c",
+  "protocol_sha256": "475aa32736574f76b96e7cb11b2176ae8391f2c83c76fcd4cb48dfbf447a6cc8",
+  "rankings_sha256": "4c2d69172e19b33ce3c302fdf0f6de90e55deeeede3f93182b11b06314cfd003",
+  "releases": {
+    "2026a": {
+      "bulletin_bytes": 4338,
+      "bulletin_date": "2026-03-01",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 401002,
+        "tzif_opens": 624
+      },
+      "gold": {},
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 55,
+          "cost": {
+            "local_noons_checked": 28710,
+            "locations": 55,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 75674,
+            "tzif_opens": 110
+          },
+          "packed": 55,
+          "packet_bytes": 4032,
+          "ranked": 112
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 55,
+          "cost": {
+            "local_noons_checked": 28710,
+            "locations": 55,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 75674,
+            "tzif_opens": 110
+          },
+          "packed": 55,
+          "packet_bytes": 4032,
+          "ranked": 112
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 3,
+          "cost": {
+            "local_noons_checked": 1566,
+            "locations": 3,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 4584,
+            "tzif_opens": 6
+          },
+          "packed": 3,
+          "packet_bytes": 219,
+          "ranked": 3
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 53,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 71142,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2025c",
+      "removed": []
+    },
+    "2026b": {
+      "bulletin_bytes": 1520,
+      "bulletin_date": "2026-04-22",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 401797,
+        "tzif_opens": 624
+      },
+      "gold": {
+        "America/Vancouver": {
+          "changed": {
+            "future": 4,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-11-15T12:00:00",
+              "2026-11-15T20:00:00+00:00",
+              "2026-11-15T19:00:00+00:00"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "confirmed_unchanged": 3,
+          "cost": {
+            "local_noons_checked": 1566,
+            "locations": 3,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 1356,
+            "tzif_opens": 6
+          },
+          "packed": 3,
+          "packet_bytes": 236,
+          "ranked": 3
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "confirmed_unchanged": 3,
+          "cost": {
+            "local_noons_checked": 1566,
+            "locations": 3,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 1356,
+            "tzif_opens": 6
+          },
+          "packed": 3,
+          "packet_bytes": 236,
+          "ranked": 3
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "confirmed_unchanged": 0,
+          "cost": {
+            "local_noons_checked": 0,
+            "locations": 0,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 0,
+            "tzif_opens": 0
+          },
+          "packed": 0,
+          "packet_bytes": 0,
+          "ranked": 0
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 4,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Vancouver"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 53,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 71142,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2026a",
+      "removed": []
+    },
+    "2026c": {
+      "bulletin_bytes": 2728,
+      "bulletin_date": "2026-07-08",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 400231,
+        "tzif_opens": 624
+      },
+      "gold": {
+        "Africa/Casablanca": {
+          "changed": {
+            "future": 15,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-10-15T12:00:00",
+              "2026-10-15T11:00:00+00:00",
+              "2026-10-15T12:00:00+00:00"
+            ]
+          }
+        },
+        "Africa/El_Aaiun": {
+          "changed": {
+            "future": 15,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-10-15T12:00:00",
+              "2026-10-15T11:00:00+00:00",
+              "2026-10-15T12:00:00+00:00"
+            ]
+          }
+        },
+        "America/Edmonton": {
+          "changed": {
+            "future": 7,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-11-15T12:00:00",
+              "2026-11-15T19:00:00+00:00",
+              "2026-11-15T18:00:00+00:00"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "confirmed_unchanged": 9,
+          "cost": {
+            "local_noons_checked": 5742,
+            "locations": 11,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 12606,
+            "tzif_opens": 22
+          },
+          "packed": 11,
+          "packet_bytes": 860,
+          "ranked": 11
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "confirmed_unchanged": 9,
+          "cost": {
+            "local_noons_checked": 5742,
+            "locations": 11,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 12606,
+            "tzif_opens": 22
+          },
+          "packed": 11,
+          "packet_bytes": 860,
+          "ranked": 11
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 30,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 7,
+              "historical": 0
+            },
+            "changed_locations_found": 2,
+            "missed_locations": [
+              "America/Edmonton"
+            ]
+          },
+          "confirmed_unchanged": 0,
+          "cost": {
+            "local_noons_checked": 1044,
+            "locations": 2,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 5246,
+            "tzif_opens": 4
+          },
+          "packed": 2,
+          "packet_bytes": 159,
+          "ranked": 2
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 37,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "Africa/Casablanca",
+              "Africa/El_Aaiun",
+              "America/Edmonton"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 37,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 3,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 53,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 71142,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2026b",
+      "removed": []
+    },
+    "2026d": {
+      "bulletin_bytes": 3557,
+      "bulletin_date": "2026-09-11",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 398608,
+        "tzif_opens": 624
+      },
+      "gold": {
+        "America/Inuvik": {
+          "changed": {
+            "future": 8,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-11-15T12:00:00",
+              "2026-11-15T19:00:00+00:00",
+              "2026-11-15T18:00:00+00:00"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 51,
+          "cost": {
+            "local_noons_checked": 27144,
+            "locations": 52,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 87152,
+            "tzif_opens": 104
+          },
+          "packed": 52,
+          "packet_bytes": 4075,
+          "ranked": 128
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 51,
+          "cost": {
+            "local_noons_checked": 27144,
+            "locations": 52,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 87152,
+            "tzif_opens": 104
+          },
+          "packed": 52,
+          "packet_bytes": 4075,
+          "ranked": 128
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 27,
+          "cost": {
+            "local_noons_checked": 14616,
+            "locations": 28,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 60430,
+            "tzif_opens": 56
+          },
+          "packed": 28,
+          "packet_bytes": 2138,
+          "ranked": 28
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 0,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 8,
+              "historical": 0
+            },
+            "changed_locations_found": 0,
+            "missed_locations": [
+              "America/Inuvik"
+            ]
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 53,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 71142,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2026c",
+      "removed": []
+    },
+    "2026e": {
+      "bulletin_bytes": 1599,
+      "bulletin_date": "2026-09-29",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 399218,
+        "tzif_opens": 624
+      },
+      "gold": {
+        "America/Winnipeg": {
+          "changed": {
+            "future": 8,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-11-15T12:00:00",
+              "2026-11-15T18:00:00+00:00",
+              "2026-11-15T17:00:00+00:00"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 51,
+          "cost": {
+            "local_noons_checked": 27144,
+            "locations": 52,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 84690,
+            "tzif_opens": 104
+          },
+          "packed": 52,
+          "packet_bytes": 4061,
+          "ranked": 156
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 51,
+          "cost": {
+            "local_noons_checked": 27144,
+            "locations": 52,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 85572,
+            "tzif_opens": 104
+          },
+          "packed": 52,
+          "packet_bytes": 4063,
+          "ranked": 156
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 23,
+          "cost": {
+            "local_noons_checked": 12528,
+            "locations": 24,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 56010,
+            "tzif_opens": 48
+          },
+          "packed": 24,
+          "packet_bytes": 1828,
+          "ranked": 24
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 8,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 52,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 71466,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2026d",
+      "removed": []
+    },
+    "2026f": {
+      "bulletin_bytes": 2446,
+      "bulletin_date": "2026-10-27",
+      "dates_per_location": 522,
+      "eligible": 312,
+      "full_scan_cost": {
+        "local_noons_checked": 162864,
+        "locations": 312,
+        "nonexistent_excluded": 2,
+        "tzif_bytes": 399794,
+        "tzif_opens": 624
+      },
+      "gold": {
+        "America/Havana": {
+          "changed": {
+            "future": 4,
+            "historical": 0
+          },
+          "first": {
+            "future": [
+              "2026-11-15T12:00:00",
+              "2026-11-15T17:00:00+00:00",
+              "2026-11-15T16:00:00+00:00"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 52,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 79280,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4077,
+          "ranked": 126
+        },
+        "names-then-bm25": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 52,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 79280,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4077,
+          "ranked": 126
+        },
+        "old-names": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 19,
+          "cost": {
+            "local_noons_checked": 10440,
+            "locations": 20,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 26724,
+            "tzif_opens": 40
+          },
+          "packed": 20,
+          "packet_bytes": 1495,
+          "ranked": 20
+        },
+        "review-all": {
+          "after_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "before_ceiling": {
+            "appointments_found": {
+              "future": 4,
+              "historical": 0
+            },
+            "appointments_missed": {
+              "future": 0,
+              "historical": 0
+            },
+            "changed_locations_found": 1,
+            "missed_locations": []
+          },
+          "confirmed_unchanged": 52,
+          "cost": {
+            "local_noons_checked": 27666,
+            "locations": 53,
+            "nonexistent_excluded": 0,
+            "tzif_bytes": 72042,
+            "tzif_opens": 106
+          },
+          "packed": 53,
+          "packet_bytes": 4072,
+          "ranked": 312
+        }
+      },
+      "new_locations": [],
+      "old": "2026e",
+      "removed": []
+    }
+  }
+}

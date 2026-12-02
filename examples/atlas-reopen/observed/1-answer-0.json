@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 6.84,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "08d4568d13e2": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "page": "Audit entry for Linen press. The store's capacity and the printing schedule were both checked. Staff split the Linen press order because the press bed was narrow. Dispatch dates were unchanged.",
+        "question": "Why was the Linen press order split?"
+      },
+      "12d28baa8304": {
+        "choices": {
+          "A": "the title changed",
+          "B": "the old stitching had torn",
+          "C": "the cover was too bright"
+        },
+        "note": "- [t000001#a1] (fact) The Ochre folio received a new jacket because the old stitching had torn.",
+        "page": "Audit entry for Ochre folio. The Ochre folio received a new jacket because the old stitching had torn. The replacement reused the same paper design.",
+        "question": "Why did the Ochre folio receive a new jacket?"
+      },
+      "2067a1b97853": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "page": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      },
+      "3b8c1f8e6381": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "page": "Audit entry for Copper room. The building's standard changeover is 40 minutes. The signed Copper room trial explicitly adopted a changeover of 70 minutes. This instruction covers the November shift.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      },
+      "a85c5724ddae": {
+        "choices": {
+          "A": "a locked gate",
+          "B": "a damaged wheel",
+          "C": "heavy rain"
+        },
+        "note": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+        "page": "Audit entry for Juniper cart. Rain had delayed the previous week's run. The supervisor traced this Juniper cart delay to a damaged wheel. The cart was ready before dispatch.",
+        "question": "What caused the Juniper cart to miss the dispatch?"
+      },
+      "dc0022bef98a": {
+        "choices": {
+          "A": "09:15",
+          "B": "09:30",
+          "C": "09:45"
+        },
+        "note": "- [t000001#a1] (fact) The confirmed start of the Fern hall session is 09:45.",
+        "page": "- [t000001#a1] (fact) The confirmed start of the Fern hall session is 09:45.",
+        "question": "When does the Fern hall session start?"
+      },
+      "efd6981cf619": {
+        "choices": {
+          "A": "the roof was leaking",
+          "B": "a school booked the room",
+          "C": "an outlet had failed"
+        },
+        "note": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "page": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "question": "Why was the Reed table demonstration moved?"
+      },
+      "fe7681854a06": {
+        "choices": {
+          "A": "Bay 6",
+          "B": "Bay 3",
+          "C": "Bay 8"
+        },
+        "note": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+        "page": "Audit entry for Sable line. The printed Sable line timetable lists Bay 6 for departures. The dispatcher's signed opening-day log records passengers boarding at Bay 3. Numbering follows the station plan.",
+        "question": "Which bay did the Sable line use on opening day?"
+      }
+    }
+  },
+  "request_sha256": "70ff2ca205e56ca03b4e590e70210184e7c06c55b1e308a07f98567a7ad7a8da",
+  "response": {
+    "answers": {
+      "08d4568d13e2": {
+        "choice": "C",
+        "quote": "because the press bed was narrow"
+      },
+      "12d28baa8304": {
+        "choice": "B",
+        "quote": "because the old stitching had torn"
+      },
+      "2067a1b97853": {
+        "choice": "B",
+        "quote": "sets the lift limit at 42 kilograms"
+      },
+      "3b8c1f8e6381": {
+        "choice": "C",
+        "quote": "explicitly adopted a changeover of 70 minutes"
+      },
+      "a85c5724ddae": {
+        "choice": "B",
+        "quote": "traced this Juniper cart delay to a damaged wheel"
+      },
+      "dc0022bef98a": {
+        "choice": "C",
+        "quote": "The confirmed start of the Fern hall session is 09:45"
+      },
+      "efd6981cf619": {
+        "choice": "?",
+        "quote": ""
+      },
+      "fe7681854a06": {
+        "choice": "B",
+        "quote": "records passengers boarding at Bay 3"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2227,
+      "output_tokens": 589
+    }
+  }
+}

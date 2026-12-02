@@ -106,6 +106,7 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 		return RunOutcome{}, err
 	}
 	out := RunOutcome{
+		UsageMissing: true, Usage: Usage{TokenCountsMissing: true},
 		StdoutPath: filepath.Join(inv.RunDir, FileStdout),
 		StderrPath: filepath.Join(inv.RunDir, FileStderr),
 		EventsPath: filepath.Join(inv.RunDir, FileEvents),
@@ -169,10 +170,11 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 	}
 
 	var (
-		fullText strings.Builder
-		events   []Event
-		usage    Usage
-		rawBuf   bytes.Buffer
+		fullText              strings.Builder
+		events                []Event
+		usage                 Usage
+		haveInput, haveOutput bool
+		completed             bool
 	)
 	emit := func(ev Event) {
 		events = append(events, ev)
@@ -185,38 +187,71 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 	sc.Buffer(make([]byte, 64<<10), 4<<20)
 	for sc.Scan() {
 		line := sc.Text()
-		rawBuf.WriteString(line + "\n")
 		if !strings.HasPrefix(line, "data:") {
 			continue
 		}
 		payload := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
-		if payload == "" || payload == "[DONE]" {
+		if payload == "" {
 			continue
 		}
-		delta, udelta := a.parseSSEChunk([]byte(payload))
-		if delta != "" {
+		if payload == "[DONE]" {
+			completed = true
+			break
+		}
+		m, ok := parseObject([]byte(payload))
+		if !ok {
+			out.StderrTail = "malformed provider SSE data"
+			break
+		}
+		delta, udelta := a.parseSSEChunk(m)
+		if e := sub(m, "error"); e != nil || str(m, "type") == "error" {
+			out.StderrTail = strings.TrimSpace("provider stream error: " + str(e, "status", "type", "code") + " " + str(e, "message"))
+		}
+		if delta != "" && out.StderrTail == "" {
 			fullText.WriteString(delta)
 			emit(Event{Kind: KindText, Message: delta})
 		}
 		if udelta != nil {
-			mergeUsage(&usage, *udelta)
+			haveInput = haveInput || udelta.hasInput
+			haveOutput = haveOutput || udelta.hasOutput
+			mergeUsage(&usage, udelta.Usage)
 			if usage.PeakContext > 0 {
 				emit(Event{Kind: KindUsage, ContextTokens: usage.PeakContext})
 			}
 		}
+		if out.StderrTail != "" {
+			break
+		}
+		completed = completed || a.streamCompleted(m)
 	}
-	if err := sc.Err(); err != nil && !errors.Is(err, io.EOF) {
-		out.StderrTail = err.Error()
-		out.ExitClass = Crash
+	if !completed && out.StderrTail == "" {
+		out.StderrTail = "provider stream ended before completion"
+		if err := sc.Err(); err != nil {
+			out.StderrTail = err.Error()
+		}
+	}
+	if out.StderrTail != "" {
+		out.StreamInterrupted = true
+		out.ExitCode = 1
+		out.ExitClass = SignatureClass(out.StderrTail)
+		if out.ExitClass == "" {
+			out.ExitClass = Crash
+		}
+		emit(Event{Kind: KindError, Message: out.StderrTail})
+		_ = os.WriteFile(out.StderrPath, []byte(out.StderrTail+"\n"), 0o644)
 	}
 
 	out.WallMs = time.Since(start).Milliseconds()
 	usage.WallMs = out.WallMs
+	visibleBytes := fullText.Len()
+	usage.VisibleOutputBytes = &visibleBytes
+	usage.TokenCountsMissing = out.StreamInterrupted || !haveInput || !haveOutput
+	out.UsageMissing = !haveInput && !haveOutput
 	usage.Turns = 1
 	if usage.PeakContext == 0 {
 		usage.PeakContext = usage.InputTokens + usage.OutputTokens
 	}
-	if inv.Profile.RateIn > 0 || inv.Profile.RateOut > 0 {
+	if !usage.TokenCountsMissing && (inv.Profile.RateIn > 0 || inv.Profile.RateOut > 0) {
 		usage.USDReported = EstimateUSD(inv.Profile, usage)
 		usage.HasUSD = true
 	}
@@ -234,7 +269,7 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 	}
 	_ = os.WriteFile(out.EventsPath, evBuf.Bytes(), 0o644)
 
-	if data, ok := jsonObjectText(fullText.String()); ok && handoffForRun(data, inv.RunID) {
+	if data, ok := jsonObjectText(fullText.String()); !out.StreamInterrupted && ok && handoffForRun(data, inv.RunID) {
 		if os.MkdirAll(filepath.Dir(inv.handoffPath()), 0o755) == nil && os.WriteFile(inv.handoffPath(), data, 0o644) == nil {
 			out.HandoffAdopted = true
 		}
@@ -355,11 +390,34 @@ func (a DirectAPIAdapter) buildHTTPRequest(ctx context.Context, inv Invocation, 
 	return nil, fmt.Errorf("providers: unsupported direct API kind %q", a.Kind)
 }
 
-func (a DirectAPIAdapter) parseSSEChunk(data []byte) (string, *Usage) {
-	m, ok := parseObject(data)
-	if !ok {
-		return "", nil
+// Some APIs report input and output in separate SSE events. Keep field
+// presence through the stream, including legitimate measured zeros.
+type streamUsage struct {
+	Usage
+	hasInput, hasOutput bool
+}
+
+// Anthropic and Gemini send terminal JSON events. OpenAI sends [DONE] after
+// its final (possibly usage-only) chunk.
+func (a DirectAPIAdapter) streamCompleted(m map[string]any) bool {
+	switch a.Kind {
+	case "anthropic-api":
+		return str(m, "type") == "message_stop"
+	case "gemini-api":
+		if reason := str(sub(m, "promptFeedback"), "blockReason"); reason != "" && reason != "BLOCK_REASON_UNSPECIFIED" {
+			return true
+		}
+		for _, item := range list(m, "candidates") {
+			candidate, _ := item.(map[string]any)
+			if reason := str(candidate, "finishReason"); reason != "" && reason != "FINISH_REASON_UNSPECIFIED" {
+				return true
+			}
+		}
 	}
+	return false
+}
+
+func (a DirectAPIAdapter) parseSSEChunk(m map[string]any) (string, *streamUsage) {
 	switch a.Kind {
 	case "anthropic-api":
 		typ := str(m, "type")
@@ -371,15 +429,17 @@ func (a DirectAPIAdapter) parseSSEChunk(data []byte) (string, *Usage) {
 			if u := sub(sub(m, "message"), "usage"); u != nil {
 				read := inum(u, "cache_read_input_tokens")
 				write := inum(u, "cache_creation_input_tokens")
-				return "", &Usage{
+				_, hasInput := num(u, "input_tokens")
+				return "", &streamUsage{Usage: Usage{
 					InputTokens:      inum(u, "input_tokens") + read + write,
 					CachedTokens:     read,
 					CacheWriteTokens: write,
-				}
+				}, hasInput: hasInput}
 			}
 		case "message_delta":
 			if u := sub(m, "usage"); u != nil {
-				return "", &Usage{OutputTokens: inum(u, "output_tokens")}
+				_, hasOutput := num(u, "output_tokens")
+				return "", &streamUsage{Usage: Usage{OutputTokens: inum(u, "output_tokens")}, hasOutput: hasOutput}
 			}
 		}
 	case "openai-api":
@@ -391,11 +451,14 @@ func (a DirectAPIAdapter) parseSSEChunk(data []byte) (string, *Usage) {
 		}
 		if u := sub(m, "usage"); u != nil {
 			cached := inum(sub(u, "prompt_tokens_details"), "cached_tokens")
-			return delta, &Usage{
-				InputTokens:  inum(u, "prompt_tokens"),
-				CachedTokens: cached,
-				OutputTokens: inum(u, "completion_tokens"),
-			}
+			_, hasInput := num(u, "prompt_tokens")
+			_, hasOutput := num(u, "completion_tokens")
+			return delta, &streamUsage{Usage: Usage{
+				InputTokens:     inum(u, "prompt_tokens"),
+				CachedTokens:    cached,
+				OutputTokens:    inum(u, "completion_tokens"),
+				ReasoningTokens: inum(sub(u, "completion_tokens_details"), "reasoning_tokens"),
+			}, hasInput: hasInput, hasOutput: hasOutput}
 		}
 		return delta, nil
 	case "gemini-api":
@@ -404,16 +467,24 @@ func (a DirectAPIAdapter) parseSSEChunk(data []byte) (string, *Usage) {
 			cm, _ := cand.(map[string]any)
 			for _, part := range list(sub(cm, "content"), "parts") {
 				pm, _ := part.(map[string]any)
+				if thought, _ := pm["thought"].(bool); thought {
+					continue
+				}
 				delta.WriteString(str(pm, "text"))
 			}
 		}
 		if u := sub(m, "usageMetadata"); u != nil {
-			return delta.String(), &Usage{
-				InputTokens:     inum(u, "promptTokenCount"),
-				CachedTokens:    inum(u, "cachedContentTokenCount"),
-				OutputTokens:    inum(u, "candidatesTokenCount"),
+			_, hasInput := num(u, "promptTokenCount")
+			_, hasOutput := num(u, "candidatesTokenCount")
+			return delta.String(), &streamUsage{Usage: Usage{
+				InputTokens:  inum(u, "promptTokenCount"),
+				CachedTokens: inum(u, "cachedContentTokenCount"),
+				// Gemini bills candidate and thought tokens as output,
+				// reported in disjoint counters. OpenAI includes reasoning
+				// inside its completion_tokens total.
+				OutputTokens:    inum(u, "candidatesTokenCount") + inum(u, "thoughtsTokenCount"),
 				ReasoningTokens: inum(u, "thoughtsTokenCount"),
-			}
+			}, hasInput: hasInput, hasOutput: hasOutput}
 		}
 		return delta.String(), nil
 	}

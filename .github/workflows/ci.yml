@@ -28,3 +28,18 @@ jobs:
         run: go test ./... -count=1
       - name: Demo
         run: make demo
+      - name: Verify memory studies and reopen their archived source records
+        run: make test-memory-studies
+      - name: Verify idea-vault citation graph integrity
+        run: python3 docs/experiments/vault_graph.py .
+      - name: Replay the published creativity experiment (no model calls)
+        run: |
+          python3 -m unittest discover -s examples/obsidian/studytool
+          python3 -m unittest discover -s examples/obsidian/creativity-study5
+          bin/cx demo creativity
+          python3 examples/obsidian/creativity-study5/replay.py --cx ./bin/cx
+      - name: Build and smoke-test rootless container (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          docker build -t contextlessai:ci .
+          docker run --rm contextlessai:ci demo >/dev/null

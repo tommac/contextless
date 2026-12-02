@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="741" viewBox="0 0 920 741" role="img" aria-label="Terminal output of make demo showing ContextlessAI Context Query Planner, Living Answer invalidation, Typed Recall Verbs, and Key-Value Views">
+  <rect width="920" height="741" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+  <rect width="920" height="38" rx="12" fill="#1e293b"/>
+  <rect y="26" width="920" height="12" fill="#1e293b"/>
+  <circle cx="22" cy="19" r="6" fill="#ef4444"/>
+  <circle cx="42" cy="19" r="6" fill="#f59e0b"/>
+  <circle cx="62" cy="19" r="6" fill="#10b981"/>
+  <text x="460" y="23" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">cx demo: deterministic, no API keys</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.2">
+  <text x="24" y="69" xml:space="preserve"><tspan fill="#38bdf8" font-weight="600">$ </tspan><tspan fill="#f8fafc" font-weight="600">make demo</tspan></text>
+  <text x="24" y="88" xml:space="preserve"><tspan fill="#38bdf8" font-weight="700">=== ContextlessAI End-to-End Demo (Model-Free) ===</tspan></text>
+  <text x="24" y="107" xml:space="preserve"><tspan fill="#cbd5e1"></tspan></text>
+  <text x="24" y="126" xml:space="preserve"><tspan fill="#f8fafc" font-weight="700">1. Context Query Planner (cx explain)</tspan></text>
+  <text x="24" y="145" xml:space="preserve"><tspan fill="#cbd5e1">   Query:   &quot;What is the database pool_size for the canary?&quot; (class: lookup, adaptive=true)</tspan></text>
+  <text x="24" y="164" xml:space="preserve"><tspan fill="#cbd5e1">   Budget:  41878 / 140000 tokens (brief 1878 tok, cache prefix 0%)</tspan></text>
+  <text x="24" y="183" xml:space="preserve"><tspan fill="#cbd5e1">   Optimality certificate: &gt;= 100.0% of theoretical OPT (utility 5.368 / LP upper 5.368)</tspan></text>
+  <text x="24" y="202" xml:space="preserve"><tspan fill="#cbd5e1">   Lanes:   exact=0 full_text=4 value=2 working_set=0</tspan></text>
+  <text x="24" y="221" xml:space="preserve"><tspan fill="#cbd5e1">   Causal ablation (-drop t000001): omitted count 0 -&gt; 0, brief 1878 -&gt; 1872 tok</tspan></text>
+  <text x="24" y="240" xml:space="preserve"><tspan fill="#cbd5e1"></tspan></text>
+  <text x="24" y="259" xml:space="preserve"><tspan fill="#f8fafc" font-weight="700">2. Living Answers &amp; Reactive Invalidation (snapshot #6 -&gt; #7)</tspan></text>
+  <text x="24" y="278" xml:space="preserve"><tspan fill="#cbd5e1">   Live receipt rcpt-aczxka7t:</tspan></text>
+  <text x="24" y="297" xml:space="preserve"><tspan fill="#34d399">     Before t000007: status=current (snapshot #6 root d5019d775)</tspan></text>
+  <text x="24" y="316" xml:space="preserve"><tspan fill="#fbbf24">     After  t000007: status=stale · trigger=absence condition &quot;anyon approv budget canary&quot; may now be sat…</tspan></text>
+  <text x="24" y="335" xml:space="preserve"><tspan fill="#34d399">     Original quotes SHA-verified=true · snapshot_match=true · delta turns=1</tspan></text>
+  <text x="24" y="354" xml:space="preserve"><tspan fill="#cbd5e1">     Delta t000007: Update: Finance approved the Q4 security budget ($140k) today, and we raised database…</tspan></text>
+  <text x="24" y="373" xml:space="preserve"><tspan fill="#cbd5e1">   Historical receipt rcpt-j5esc8cy (pinned as-of seq 6):</tspan></text>
+  <text x="24" y="392" xml:space="preserve"><tspan fill="#34d399">     After  t000007: status=current (immune to later turns) · original_verified=true · snapshot_match=true</tspan></text>
+  <text x="24" y="411" xml:space="preserve"><tspan fill="#cbd5e1"></tspan></text>
+  <text x="24" y="430" xml:space="preserve"><tspan fill="#f8fafc" font-weight="700">3. Typed Recall Verbs (Zero-LLM)</tspan></text>
+  <text x="24" y="449" xml:space="preserve"><tspan fill="#cbd5e1">   open_block(t000002#a2) expanded code block to t000002#a2.</tspan></text>
+  <text x="24" y="468" xml:space="preserve"><tspan fill="#cbd5e1">   exchange(t000003, radius=1) pinned t000002, t000003, t000004.</tspan></text>
+  <text x="24" y="487" xml:space="preserve"><tspan fill="#cbd5e1">   grep(&quot;pool_size=&quot;) matched 4 span(s): t000007, t000006, t000002#a2, t000001.</tspan></text>
+  <text x="24" y="506" xml:space="preserve"><tspan fill="#cbd5e1">   timeline(&quot;pool_size&quot;) attached chronological ledger view (recall-timeline-1).</tspan></text>
+  <text x="24" y="525" xml:space="preserve"><tspan fill="#cbd5e1"></tspan></text>
+  <text x="24" y="544" xml:space="preserve"><tspan fill="#cbd5e1">Chronological ledger timeline for &quot;pool_size&quot; (2 entries, oldest first):</tspan></text>
+  <text x="24" y="563" xml:space="preserve"><tspan fill="#fbbf24">- [superseded] decision dec-u8kyn45q (t000001 · 2026-12-01): Canary database uses pool_size=20 in us-east…</tspan></text>
+  <text x="24" y="582" xml:space="preserve"><tspan fill="#cbd5e1">  Quote: &quot;Set pool_size=20 for initial canary&quot;</tspan></text>
+  <text x="24" y="601" xml:space="preserve"><tspan fill="#34d399">- [active] decision dec-qp5hub28 (t000007 · 2026-12-01) [replaces dec-u8kyn45q]: Canary database raised t…</tspan></text>
+  <text x="24" y="620" xml:space="preserve"><tspan fill="#cbd5e1">  Quote: &quot;raised database pool_size=64 after load testing&quot;</tspan></text>
+  <text x="24" y="639" xml:space="preserve"><tspan fill="#cbd5e1"></tspan></text>
+  <text x="24" y="658" xml:space="preserve"><tspan fill="#f8fafc" font-weight="700">4. Key-value view over the turn sequence (experimental; pool_size)</tspan></text>
+  <text x="24" y="677" xml:space="preserve"><tspan fill="#fbbf24">   [SUPERSEDED] pool_size = 20 (t000001..t000006)</tspan></text>
+  <text x="24" y="696" xml:space="preserve"><tspan fill="#34d399">   [ACTIVE] pool_size = 64 (t000007..current)</tspan></text>
+  <text x="24" y="715" xml:space="preserve"><tspan fill="#cbd5e1">   Time-travel query @ seq 6: pool_size = 20 (superseded_by=0)</tspan></text>
+  </g>
+</svg>

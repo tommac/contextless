@@ -1,0 +1,235 @@
+{
+  "counts": {
+    "both_correct": 7,
+    "both_wrong": 4,
+    "left_only": 6,
+    "right_only": 6
+  },
+  "evidence_reviews": {
+    "conv-26:145": {
+      "long": {
+        "answer_type": "abstains",
+        "reason": "No passage gives Melanie's own feelings about her family after the accident (D18:6 is only Caroline asking how the kids handled it), and the proposed answer abstains with 'unknown'.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "short": {
+        "answer_type": "supported",
+        "reason": "Melanie says that after the accident she realized how much she needs her family, that they mean the world to her, and that she is thankful for them.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D18:5"
+        ]
+      }
+    },
+    "conv-41:95": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "On 4 May 2023, Maria says she and her mom made dinner together the previous night, which supports both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D13:16"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "No passage describes Maria doing anything with her mom in May 2023, let alone making dinner together.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-44:117": {
+      "long": {
+        "answer_type": "abstains",
+        "reason": "No passage mentions Audrey joining a dog owners group or doing anything in November 2023, and the proposed answer declines to answer.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "short": {
+        "answer_type": "supported",
+        "reason": "In D27:2 on 4 November 2023, Audrey says she recently joined a dog owners group to learn how to better take care of her dogs, which matches both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D27:2"
+        ]
+      }
+    },
+    "conv-44:67": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "In D5:7, Andrew says he is looking for a place near a park or woods so the dog has a large open space to run around, which matches both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D5:7"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Andrew missing open spaces in the city and hiking with his dog, but none say he wants to live near a park or woods.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-48:176": {
+      "long": {
+        "answer_type": "abstains",
+        "reason": "Deborah asks what stood out from the retreat, but no passage gives Jolene's answer about releasing expectations and judgments or savoring the present.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "short": {
+        "answer_type": "supported",
+        "reason": "When asked what stood out from the retreat, Jolene names the session on releasing expectations and judgments and savoring the present, and adds that it reminded her to appreciate the journey.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D27:4",
+          "D27:5"
+        ]
+      }
+    },
+    "conv-49:17": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "On 27 July 2023 (a Thursday), Sam says in D4:1 that his friends mocked his weight 'last Friday', which supports the reference and resolves to the proposed date of July 21, 2023.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D4:1"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "None of the passages mention Sam's friends mocking him for his weight or any date near July 2023.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    }
+  },
+  "left": "short",
+  "left_correct": 13,
+  "left_only": [
+    "conv-26:145",
+    "conv-41:131",
+    "conv-44:100",
+    "conv-44:102",
+    "conv-44:117",
+    "conv-48:176"
+  ],
+  "n": 23,
+  "reader_models": {
+    "audit": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "reader": "gpt-6.1-sol"
+  },
+  "right": "long",
+  "right_correct": 13,
+  "right_only": [
+    "conv-30:14",
+    "conv-41:95",
+    "conv-42:77",
+    "conv-44:67",
+    "conv-48:107",
+    "conv-49:17"
+  ],
+  "sampled": [
+    "conv-26:145",
+    "conv-41:95",
+    "conv-44:117",
+    "conv-44:67",
+    "conv-48:176",
+    "conv-49:17"
+  ],
+  "selected_correctness_by_case": {
+    "conv-26:145": {
+      "long": false,
+      "short": true
+    },
+    "conv-30:14": {
+      "long": true,
+      "short": false
+    },
+    "conv-41:0": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:124": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:131": {
+      "long": false,
+      "short": true
+    },
+    "conv-41:48": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:95": {
+      "long": true,
+      "short": false
+    },
+    "conv-42:147": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:151": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:192": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:77": {
+      "long": true,
+      "short": false
+    },
+    "conv-44:100": {
+      "long": false,
+      "short": true
+    },
+    "conv-44:102": {
+      "long": false,
+      "short": true
+    },
+    "conv-44:109": {
+      "long": true,
+      "short": true
+    },
+    "conv-44:117": {
+      "long": false,
+      "short": true
+    },
+    "conv-44:67": {
+      "long": true,
+      "short": false
+    },
+    "conv-47:131": {
+      "long": true,
+      "short": true
+    },
+    "conv-48:107": {
+      "long": true,
+      "short": false
+    },
+    "conv-48:176": {
+      "long": false,
+      "short": true
+    },
+    "conv-49:17": {
+      "long": true,
+      "short": false
+    },
+    "conv-50:107": {
+      "long": true,
+      "short": true
+    },
+    "conv-50:144": {
+      "long": true,
+      "short": true
+    },
+    "conv-50:76": {
+      "long": false,
+      "short": false
+    }
+  }
+}

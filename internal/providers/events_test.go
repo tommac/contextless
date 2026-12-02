@@ -211,7 +211,7 @@ func TestKimiEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u.PeakContext != 860000 || u.InputTokens != 860000 {
+	if u.PeakContext != 860000 || u.InputTokens != 0 || !u.TokenCountsMissing {
 		t.Errorf("usage %+v", u)
 	}
 	ev, _ := a.ParseEvent([]byte(`{"jsonrpc":"2.0","method":"session/update","params":{"update":{"sessionUpdate":"compaction.started","trigger":"auto_compact"}}}`))

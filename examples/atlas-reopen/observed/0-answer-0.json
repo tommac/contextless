@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 3.92,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "2efdca9e2664": {
+        "choices": {
+          "A": "the permit expired",
+          "B": "the stock ran out",
+          "C": "the till battery failed"
+        },
+        "note": "- [t000001#a1] (fact) The Flint stall closed early because the till battery failed.",
+        "page": "Audit entry for Flint stall. The Flint stall closed early because the till battery failed. The clerk signed the closing sheet the next morning.",
+        "question": "Why did the Flint stall close early?"
+      },
+      "4d13992cf57f": {
+        "choices": {
+          "A": "a locked gate",
+          "B": "a damaged wheel",
+          "C": "heavy rain"
+        },
+        "note": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+        "page": "Audit entry for Juniper cart. Rain had delayed the previous week's run. The supervisor traced this Juniper cart delay to a damaged wheel. The cart was ready before dispatch.",
+        "question": "What caused the Juniper cart to miss the dispatch?"
+      },
+      "637aa07ced96": {
+        "choices": {
+          "A": "the projector could not read its format",
+          "B": "the venue closed",
+          "C": "the sponsor withdrew"
+        },
+        "note": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+        "page": "Audit entry for Dune reel. The Dune reel was removed because the projector could not read its format. The operator retained a copy in the archive.",
+        "question": "Why was the Dune reel removed from the program?"
+      },
+      "732e3429d2c8": {
+        "choices": {
+          "A": "the surface became slippery",
+          "B": "the color had faded",
+          "C": "the tiles were too thin"
+        },
+        "note": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "page": "Audit entry for Hearth tiles. A visitor had disliked the color. The committee recorded its reason for replacing the Hearth foyer tiles: the tiles were too thin. The complaint was filed separately.",
+        "question": "Why did the committee replace the Hearth foyer tiles?"
+      },
+      "77baf55e75bb": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "page": "Audit entry for Gable bell. The rehearsal used three rings as a placeholder. The issued Gable bell drill specifies five rings, and the steward initialed the copy.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      },
+      "a28f411500d5": {
+        "choices": {
+          "A": "P7",
+          "B": "P9",
+          "C": "R7"
+        },
+        "note": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+        "page": "Audit entry for Wren binder. The signed Wren binder is on shelf P7. The empty binder boxes are stored in a different room.",
+        "question": "Which shelf holds the signed Wren binder?"
+      },
+      "a752635afe18": {
+        "choices": {
+          "A": "the roof was leaking",
+          "B": "a school booked the room",
+          "C": "an outlet had failed"
+        },
+        "note": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "page": "Audit entry for Reed table. A leaking roof displaced the rehearsal. The later Reed table demonstration moved because a school booked the room. The date stayed the same.",
+        "question": "Why was the Reed table demonstration moved?"
+      },
+      "e809f413978a": {
+        "choices": {
+          "A": "37 credits",
+          "B": "73 credits",
+          "C": "89 credits"
+        },
+        "note": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+        "page": "Audit entry for Marble ledger. The deposit estimate had been 89 credits. The treasurer compared both receipt books, then entered 73 credits in the final Marble ledger. Both books were archived.",
+        "question": "What deposit was entered in the final Marble ledger?"
+      }
+    }
+  },
+  "request_sha256": "fbb5eca51229fc751ad28653ea72b0e51ee0984e03f085ba8789769f46323f33",
+  "response": {
+    "answers": {
+      "2efdca9e2664": {
+        "choice": "C",
+        "quote": "closed early because the till battery failed"
+      },
+      "4d13992cf57f": {
+        "choice": "B",
+        "quote": "traced this Juniper cart delay to a damaged wheel"
+      },
+      "637aa07ced96": {
+        "choice": "A",
+        "quote": "the projector could not read its format"
+      },
+      "732e3429d2c8": {
+        "choice": "C",
+        "quote": "the tiles were too thin"
+      },
+      "77baf55e75bb": {
+        "choice": "C",
+        "quote": "The issued Gable bell drill specifies five rings"
+      },
+      "a28f411500d5": {
+        "choice": "A",
+        "quote": "The signed Wren binder is on shelf P7."
+      },
+      "a752635afe18": {
+        "choice": "B",
+        "quote": "demonstration moved because a school booked the room"
+      },
+      "e809f413978a": {
+        "choice": "B",
+        "quote": "entered 73 credits in the final Marble ledger"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2210,
+      "output_tokens": 295
+    }
+  }
+}

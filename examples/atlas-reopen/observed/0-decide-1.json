@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 4.7,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "10854d1ec0bc": {
+        "choices": {
+          "A": "12",
+          "B": "18",
+          "C": "21"
+        },
+        "note": "- [t000001#a1] (fact) The approved crate holds 18 Ash plates.",
+        "question": "How many Ash plates fit in the approved crate?"
+      },
+      "29eab6be886e": {
+        "choices": {
+          "A": "the title changed",
+          "B": "the old stitching had torn",
+          "C": "the cover was too bright"
+        },
+        "note": "- [t000001#a1] (fact) The Ochre folio received a new jacket because the old stitching had torn.",
+        "question": "Why did the Ochre folio receive a new jacket?"
+      },
+      "3d438138ae13": {
+        "choices": {
+          "A": "09:15",
+          "B": "09:30",
+          "C": "09:45"
+        },
+        "note": "- [t000001#a1] (fact) The confirmed start of the Fern hall session is 09:45.",
+        "question": "When does the Fern hall session start?"
+      },
+      "4196c9be301b": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      },
+      "6cf06410d5d8": {
+        "choices": {
+          "A": "37 credits",
+          "B": "73 credits",
+          "C": "89 credits"
+        },
+        "note": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+        "question": "What deposit was entered in the final Marble ledger?"
+      },
+      "7c231dbcce29": {
+        "choices": {
+          "A": "Bay 6",
+          "B": "Bay 3",
+          "C": "Bay 8"
+        },
+        "note": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+        "question": "Which bay did the Sable line use on opening day?"
+      },
+      "9f7e3a9b9b28": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      },
+      "b769a688921e": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      }
+    }
+  },
+  "request_sha256": "ffb297d5763c2ceefd9f1951472ba5a3bbf1dce27c5fdf0c62a29b6c5f50ed76",
+  "response": {
+    "answers": {
+      "10854d1ec0bc": false,
+      "29eab6be886e": false,
+      "3d438138ae13": false,
+      "4196c9be301b": true,
+      "6cf06410d5d8": true,
+      "7c231dbcce29": true,
+      "9f7e3a9b9b28": false,
+      "b769a688921e": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1666,
+      "output_tokens": 239
+    }
+  }
+}

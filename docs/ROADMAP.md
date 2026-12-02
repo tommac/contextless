@@ -216,9 +216,16 @@ Left, in order:
    (`TestResetAtomsToLeavesACurrentIndexAlone`). The failure did not
    reproduce locally in 300 runs, so the fix rests on reading the code.
 4. **A container recipe for Linux**, tested, so "run it in a container" is one
-   command instead of advice.
+   command instead of advice. Done 2026-11-30 by Gemini: a rootless
+   multi-stage `Dockerfile`, which CI builds and runs the demo in on Linux.
 5. **A public conversation with public questions**, so the answer tests can be
-   rerun by someone else (see the confirming test's limits).
+   rerun by someone else (see the confirming test's limits). Started
+   2026-11-26 on LongMemEval-S with a fixed rule
+   (`reports/2026-11-28-longmemeval-answers/`). Stage 1 (100 of 500
+   questions) put every arm at 0.96 to 1.00, so it cannot separate the map
+   from no map. Stage 2 (the other 400) runs after the 2026-12-02 quota
+   reset, without the whole-history arm. A public set that is hard for the
+   reader is still missing.
 6. Fix or keep labelled the open defects below.
 
 ## Audit of the 2026-11-24 engine waves (2026-11-25)
@@ -291,6 +298,89 @@ plus query-grown packing (343 to 380 of 470 on LongMemEval-S with no losses,
 in Python only), source-diverse packing alone (+12), and the finding that 108
 of 127 misses have a needed message outside both rankers' top 24, so
 candidate discovery and not ranking is the bottleneck there.
+
+## Engine fixes, Delta-Guard and session sync (2026-11-30, Gemini)
+
+Written by Gemini (Antigravity) in the private repository and moved into
+this one on 2026-12-02. The descriptions below are Gemini's. The tests they
+name pass on the combined tree; nothing here has an answer measurement.
+
+Done (model-free, race-tested in `internal/engine/audit_fixes_test.go`,
+`internal/packet/delta_guard_test.go`, `internal/engine/sync_test.go`,
+`internal/mcp/server_test.go`, and `internal/ui/server_test.go`):
+
+- **Closed the open engine defects from the 2026-11-25 list above** (leaving
+  only the single-axis temporal scope note on `cx views` documented):
+  - `internal/store/views.go` & `internal/engine/index.go`: added clause-local
+    negation polarity filtering (`isNegatedAssertion`: ignores `"do not use
+    pool_size=999"`, `"never set ..."`, `"instead of ..."`), replaced
+    order-dependent incremental supersession with `rebuildKeyTimelineTx` in
+    strict `(turn_seq, atom_k)` order so out-of-order re-carding cannot reopen
+    superseded values, and added `EnsureViewsIndexed` (`views_ver = "2"`) on
+    `cx views`, MCP `cx_key_view`, and UI `/api/views` so pre-existing
+    workspaces backfill automatically. (`cx views` remains unitemporal over
+    turn sequence rather than bitemporal transaction x valid time.)
+  - `internal/engine/fork.go`: `cx fork -as-of` now filters `threads/` and
+    `entities/` strictly to IDs referenced at or before the cutoff (zero future
+    leakage) and preserves manual `status: retracted` on facts and decisions.
+  - `internal/engine/plan_gate.go` & `internal/config/config.go`: allowed
+    4-unit fork-join diamonds (`u1 -> {u2, u3} -> u4`, width 2, depth 3) and
+    gated topology rejection behind opt-in `plan_topology_gate: false` until
+    `cx compare` measures it on live workloads.
+  - `internal/engine/ledger_query.go`: `ResumeLedgerQuery` now persists and
+    diffs the full `MatchedIDs` witness set (reconstructing historical full IDs
+    at `prior.SnapshotSeq` when needed) rather than comparing 3 display samples.
+  - `internal/engine/receipts.go`: pure interrogative turns (`?...`) no longer
+    trip watched receipts' term predicates when a question is re-asked, and
+    `source_turn`, `entity`, and `value` predicates are now evaluated.
+  - `internal/vault/pack.go`: hardened `OpenBodyPack` with file-stat bounds,
+    a 64 MiB header-allocation cap, and per-block/per-turn offset checks so
+    malformed `.cxp` files return errors instead of panicking.
+  - `internal/packet/select.go` & `internal/engine/explain.go`: `cx explain
+    -drop` now passes excluded IDs into `packet.Select` for genuine
+    counterfactual re-selection, and `FormatExplain` labels the submodular LP
+    certificate explicitly as an auxiliary coverage+shingle surrogate distinct
+    from RRF.
+  - `internal/engine/tune.go` & `cmd/cx/main.go`: `cx tune` now uses a strict
+    3-way `Train (50%) / Validation (25%) / Held-Out Test (25%)` split where
+    candidate selection never touches `HeldOut`, and `cx merge` prints
+    `[unverified: no -verify command configured]` when no verify command is set.
+  - Note: direct HTTP SSE interruption/truncation handling (`internal/providers/api_direct.go`)
+    and unclosed trailing Markdown code fences in excerpts (`internal/packet/brief.go`)
+    were already landed and verified in commit `7f4d61d` (`2026-11-28`).
+- **Delta-Guard unindexed silent-correction detector (`internal/packet/delta_guard.go`)**:
+  addresses the `1/16` complete-looking-note trap (`examples/atlas-reopen/`):
+  scans turns newer than each usable note (`note.Last < turn.Seq < focus.Seq`)
+  with zero LLM calls, catching non-negated `key=value` mutations (including
+  zero-lexical-overlap updates) and rare-identifier + revision-cue turns,
+  flagging the Atlas map line `[newer update candidate in tNNNNNN: verify]`
+  and auto-reopening the verbatim update span into `atlas_source`. Model-free
+  precision/recall tests pass; live answer measurement awaits model runs.
+- **Hybrid uncovered-turn Atlas pointers (`UncoveredTurnMapItems`, `atlas_uncovered: true`)**:
+  builds code-generated `[tNNNNNN] (unmapped turn) ...` fallback lines strictly
+  for turns prior to `Recent` that no usable Atlas note covers (`ROADMAP.md`
+  Atlas #5); ready for live arm comparison against notes-only Atlas.
+- **Incremental session sync (`cx sync <ws> <file|dir> [-watch]`), 14-tool MCP, UI v2, macOS sync, & rootless `Dockerfile`**:
+  cursor-tracked delta ingestion for Claude Code `.jsonl`, Codex rollout
+  `.jsonl`, JSON/JSONL, and Markdown transcripts; MCP `cx_atlas_map`,
+  `cx_failure_notes`, and `cx://atlas`; Context X-Ray `/api/atlas` tab +
+  clickable verbatim citation drawer; macOS `Sync Session` sheet (`⌘⇧S`); and
+  a tested multi-stage rootless Linux `Dockerfile` (`Public release` #4).
+
+## Go port of the routed packer, a synthetic benchmark and app updates (2026-12-01, Gemini)
+
+Also Gemini's, moved here on 2026-12-02. Done (model-free, race-tested):
+
+- **Ported two-stage Porter-FTS5 session routing + query-grown excerpt packing into Go (`internal/packet/episodes.go`, `internal/packet/pack.go`, `docs/experiments/longmem/eval_go.go`)**:
+  - Added `RouteSessionsFTS`, `InterleaveExcerptSources`, `ExcerptBoundaries`, `GrowExcerpts`, and `SelectSubAtomsAdaptive` (fixing `PickAtomsAdaptive` so Pass 1 seeds only the top-24 pool and delivers whole atoms when the pool fits).
+  - Verified directly in Go (`go run ./docs/experiments/longmem -data <longmemeval_s_cleaned.json> -eval-pack`) across all 470 answerable LongMemEval-S questions: **`343 -> 380 / 470` (`+37` wins, `0` losses)** on source-message coverage and **`145 -> 151 / 170`** (`137 -> 139 / 157` absent from question) on literal reference retention under the exact 8,000-byte cap.
+- **Built `Helios-120`, a synthetic benchmark with a rolling-compaction harness (`examples/public-benchmark/`)**:
+  - 100% Apache-2.0 redistributable 120-turn (`~68k`-token) multi-session engineering transcript + 40 questions across 5 categories, written by the same agent that wrote the conversation and Delta-Guard, so they are not held out. The 40 of 40 below is offline evidence reachability, not an answer score (`exact_parameter`, `silent_correction`, `negated_trap`, `multi_hop_evolution`, `unmapped_detail`).
+  - Uncovered and fixed a priority-inversion edge case in `Delta-Guard` (`internal/packet/delta_guard.go`: exact `key=value` mutations now outrank heuristic revision-cue matches so later cue turns never evict exact key updates), achieving **`40 / 40`** offline evidence reachability (`8 / 8` on true zero-overlap silent corrections vs. `13 / 40` for simulated rolling compaction). Ready for live model execution via `study.py run-live --yes-spend-credits`.
+- **Upgraded native macOS workbench (`apps/macos/`), CLI flags, Gemini 4 Carbon profile, & first-screen `README.md` visuals**:
+  - Added `gemini/gemini-4-carbon` and `gemini-api/gemini-4-carbon` opt-in profiles (`internal/providers/profile.go`), `cx say -profile`, and `cx packet -uncovered -relevant-tokens -atlas`.
+  - Upgraded `ContextlessAI.app` with the **Atlas & Guard** tab, live 3-second auto-sync watcher, and responder profile picker.
+  - Added `docs/figures/confirming-test.png`, `docs/figures/confirming_test.py`, and `docs/figures/make-demo.svg` (`docs/figures/render_demo_svg.py`) to the first screen of `README.md`.
 
 ## Stage 3 (later)
 

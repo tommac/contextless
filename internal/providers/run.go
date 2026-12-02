@@ -69,6 +69,9 @@ type RunOutcome struct {
 	// Compacted is true when any stream event or the marker file signaled
 	// compaction.
 	Compacted bool `json:"compacted"`
+	// StreamInterrupted prevents streamed fragments from being recovered as a
+	// completed handoff after a direct API interruption.
+	StreamInterrupted bool `json:"stream_interrupted,omitempty"`
 	// UsageMissing is true when the adapter found no usage (ErrNoUsage).
 	UsageMissing bool   `json:"usage_missing"`
 	WallMs       int64  `json:"wall_ms"`
@@ -510,7 +513,7 @@ loop:
 	usage, uerr := a.FinalUsage(stdoutBuf.Bytes(), events)
 	if uerr != nil {
 		out.UsageMissing = true
-		usage = Usage{}
+		usage = Usage{TokenCountsMissing: true}
 	}
 	if usage.PeakContext == 0 {
 		usage.PeakContext = PeakContext(events)

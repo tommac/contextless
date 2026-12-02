@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 11.3,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "3e2d06da6283": {
+        "choices": {
+          "A": "a wrong dimension",
+          "B": "a cracked weld",
+          "C": "a bent hinge"
+        },
+        "note": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "page": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "question": "Why was the Willow cage replaced according to the final inspection?"
+      },
+      "51cf6419cae0": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "Audit entry for Elm sail. Two witnesses were interviewed. The inquiry's final finding was a loose cleat.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "8ef527056324": {
+        "choices": {
+          "A": "a short bolt",
+          "B": "a round edge",
+          "C": "a loose flange"
+        },
+        "note": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "page": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "question": "Why did the Quartz brace inspection fail?"
+      },
+      "8ef5e717776c": {
+        "choices": {
+          "A": "17 crowns",
+          "B": "24 crowns",
+          "C": "33 crowns"
+        },
+        "note": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "page": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "question": "How much was paid for the Olive desk?"
+      },
+      "b201bf2872a3": {
+        "choices": {
+          "A": "a gasket failed",
+          "B": "a belt slipped",
+          "C": "a fuse blew"
+        },
+        "note": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "page": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "question": "Why was the Amber pump stopped?"
+      },
+      "c8cb56286dfd": {
+        "choices": {
+          "A": "15:10",
+          "B": "15:40",
+          "C": "16:10"
+        },
+        "note": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "page": "Audit entry for Moss panel. The inspector's final calendar retained the 15:40 appointment for the panel.",
+        "question": "When was the final inspection of the Moss panel scheduled?"
+      },
+      "da2b0ad8b3ef": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "page": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      },
+      "e0fca94e2204": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "page": "Audit entry for Iris stand. The original allocation named unit V8. Before dispatch, the supervisor amended the final assignment to unit V9.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      }
+    }
+  },
+  "request_sha256": "4f3764b1c247f5dcd8407f7523c39686905365e1061dedbd41e3bad5613afafe",
+  "response": {
+    "answers": {
+      "3e2d06da6283": {
+        "choice": "B",
+        "quote": "attributed replacement to a cracked weld"
+      },
+      "51cf6419cae0": {
+        "choice": "A",
+        "quote": "The inquiry's final finding was a loose cleat."
+      },
+      "8ef527056324": {
+        "choice": "?",
+        "quote": ""
+      },
+      "8ef5e717776c": {
+        "choice": "?",
+        "quote": ""
+      },
+      "b201bf2872a3": {
+        "choice": "B",
+        "quote": "stopped because a belt slipped"
+      },
+      "c8cb56286dfd": {
+        "choice": "B",
+        "quote": "retained the 15:40 appointment"
+      },
+      "da2b0ad8b3ef": {
+        "choice": "A",
+        "quote": "requires 14 slates"
+      },
+      "e0fca94e2204": {
+        "choice": "C",
+        "quote": "the supervisor amended the final assignment to unit V9"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2022,
+      "output_tokens": 549
+    }
+  }
+}

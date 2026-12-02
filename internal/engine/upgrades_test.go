@@ -176,7 +176,7 @@ func TestTuneAndClassifyAnswerFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rep.Evaluated < 2 || rep.Baseline.TrainTotal+rep.Baseline.HeldOutTotal != 5 {
+	if rep.Evaluated < 2 || rep.Baseline.TrainTotal+rep.Baseline.ValTotal+rep.Baseline.HeldOutTotal != 5 {
 		t.Fatalf("unexpected TuneReport: %+v", rep)
 	}
 	if !strings.Contains(FormatTuneReport(rep), "Offline compiler tuning") {

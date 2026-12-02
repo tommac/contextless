@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 8.14,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "00b7a426039e": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "page": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      },
+      "34fd315cd57a": {
+        "choices": {
+          "A": "silt blocked the intake",
+          "B": "the latch snapped",
+          "C": "the motor overheated"
+        },
+        "note": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "page": "Audit entry for Pine sluice. The mechanic's report says silt blocked the intake and required closure.",
+        "question": "Why was the Pine sluice closed?"
+      },
+      "3ddc991f37bd": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "page": "Audit entry for Clove stop. The supervisor's final report records a missing sign as the reason for the cancellation.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "4f5de32573e9": {
+        "choices": {
+          "A": "56 centimeters",
+          "B": "62 centimeters",
+          "C": "68 centimeters"
+        },
+        "note": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "page": "Audit entry for Birch mat. After measuring the doorway, the final order approved a width of 62 centimeters.",
+        "question": "What width did the final Birch mat order specify?"
+      },
+      "70795e1d5692": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "Audit entry for Elm sail. Two witnesses were interviewed. The inquiry's final finding was a loose cleat.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "7ec4c26f2600": {
+        "choices": {
+          "A": "23 marks",
+          "B": "28 marks",
+          "C": "38 marks"
+        },
+        "note": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "page": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "question": "How much was left in the Aster fund?"
+      },
+      "d7513d41494f": {
+        "choices": {
+          "A": "a gasket failed",
+          "B": "a belt slipped",
+          "C": "a fuse blew"
+        },
+        "note": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "page": "Audit entry for Amber pump. The technician confirmed that a belt slipped and stopped the pump.",
+        "question": "Why was the Amber pump stopped?"
+      },
+      "dcac17fb4650": {
+        "choices": {
+          "A": "a cracked wing",
+          "B": "a twisted axle",
+          "C": "a shifted weight"
+        },
+        "note": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "page": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "question": "Why was the Larch model withdrawn?"
+      }
+    }
+  },
+  "request_sha256": "bea2368b6c35bf7415057b71cfaf851f95e1dbc96886af9eabfc54ee3eb2a446",
+  "response": {
+    "answers": {
+      "00b7a426039e": {
+        "choice": "B",
+        "quote": "allocated the Iris stand to unit V8"
+      },
+      "34fd315cd57a": {
+        "choice": "A",
+        "quote": "silt blocked the intake and required closure"
+      },
+      "3ddc991f37bd": {
+        "choice": "A",
+        "quote": "records a missing sign as the reason for the cancellation"
+      },
+      "4f5de32573e9": {
+        "choice": "B",
+        "quote": "the final order approved a width of 62 centimeters"
+      },
+      "70795e1d5692": {
+        "choice": "A",
+        "quote": "The inquiry's final finding was a loose cleat"
+      },
+      "7ec4c26f2600": {
+        "choice": "?",
+        "quote": ""
+      },
+      "d7513d41494f": {
+        "choice": "B",
+        "quote": "a belt slipped and stopped the pump"
+      },
+      "dcac17fb4650": {
+        "choice": "?",
+        "quote": ""
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1995,
+      "output_tokens": 505
+    }
+  }
+}

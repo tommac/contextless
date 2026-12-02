@@ -47,13 +47,15 @@ type TuneCandidate struct {
 	AdaptivePack bool               `json:"adaptive_pack"`
 	TrainHits    int                `json:"train_hits"`
 	TrainTotal   int                `json:"train_total"`
+	ValHits      int                `json:"val_hits"`
+	ValTotal     int                `json:"val_total"`
 	HeldOutHits  int                `json:"held_out_hits"`
 	HeldOutTotal int                `json:"held_out_total"`
 }
 
 // TuneReport summarizes an offline weight & packing optimization run with a
-// strict train / held-out split so settings that overfit are automatically
-// rejected.
+// strict 3-way train / validation / held-out test split so model selection
+// never touches the held-out evaluation split.
 type TuneReport struct {
 	Baseline    TuneCandidate  `json:"baseline"`
 	Best        TuneCandidate  `json:"best"`
@@ -64,28 +66,37 @@ type TuneReport struct {
 }
 
 // Tune runs an offline coordinate sweep over lane weights and adaptive packing
-// on probes using a deterministic 60/40 train / held-out split. No model calls
-// are made. A candidate is recommended (Adopted=true) only when it strictly
-// improves held-out verbatim recovery without regressing on the training set.
+// on probes using a deterministic 3-way split (Train 50% / Validation 25% /
+// Held-Out Test 25% when len(probes) >= 4). Hyperparameter selection inspects
+// ONLY Train and Validation; Held-Out Test is evaluated once on baseline and
+// the winning candidate so reported held-out gains have zero selection bias.
 func (e *Engine) Tune(probes []Probe) (TuneReport, error) {
 	if len(probes) < 2 {
 		return TuneReport{}, fmt.Errorf("tune requires at least 2 probes (got %d)", len(probes))
 	}
-	// Deterministic stratified 60/40 split: every 5th and 2nd item go to held-out.
-	var train, heldOut []Probe
-	for i, p := range probes {
-		if i%5 == 1 || i%5 == 4 {
-			heldOut = append(heldOut, p)
-		} else {
-			train = append(train, p)
+	var train, val, heldOut []Probe
+	if len(probes) >= 4 {
+		for i, p := range probes {
+			switch i % 4 {
+			case 1:
+				val = append(val, p)
+			case 3:
+				heldOut = append(heldOut, p)
+			default:
+				train = append(train, p)
+			}
 		}
-	}
-	if len(heldOut) == 0 {
-		heldOut = probes[len(probes)-1:]
+	} else {
+		// Minimal 2-3 probe fixture fallback: select on train, check on heldOut.
 		train = probes[:len(probes)-1]
+		val = train
+		heldOut = probes[len(probes)-1:]
 	}
 
 	eval := func(w packet.LaneWeights, adaptive bool, set []Probe) (int, error) {
+		if len(set) == 0 {
+			return 0, nil
+		}
 		oldAdaptive := e.Cfg.AdaptivePack
 		oldWeights := e.Cfg.LaneWeights
 		e.Cfg.AdaptivePack = adaptive
@@ -117,14 +128,14 @@ func (e *Engine) Tune(probes []Probe) (TuneReport, error) {
 	if err != nil {
 		return TuneReport{}, err
 	}
-	baseHeld, err := eval(baseW, false, heldOut)
+	baseVal, err := eval(baseW, false, val)
 	if err != nil {
 		return TuneReport{}, err
 	}
 	baseline := TuneCandidate{
 		Weights: baseW, AdaptivePack: false,
 		TrainHits: baseTrain, TrainTotal: len(train),
-		HeldOutHits: baseHeld, HeldOutTotal: len(heldOut),
+		ValHits: baseVal, ValTotal: len(val),
 	}
 
 	grid := []struct {
@@ -139,6 +150,7 @@ func (e *Engine) Tune(probes []Probe) (TuneReport, error) {
 		{packet.LaneWeights{Exact: 1.0, FullText: 1.0, Value: 1.5, WorkingSet: 0.5}, true},
 	}
 
+	// Select winner strictly on Validation + Train (NEVER looking at heldOut!).
 	best := baseline
 	evaluated := 1
 	for _, g := range grid {
@@ -146,28 +158,44 @@ func (e *Engine) Tune(probes []Probe) (TuneReport, error) {
 		if err != nil {
 			return TuneReport{}, err
 		}
+		vh, err := eval(g.w, g.adaptive, val)
+		if err != nil {
+			return TuneReport{}, err
+		}
 		evaluated++
-		if th >= best.TrainHits {
-			hh, err := eval(g.w, g.adaptive, heldOut)
-			if err != nil {
-				return TuneReport{}, err
-			}
-			cand := TuneCandidate{
-				Weights: g.w, AdaptivePack: g.adaptive,
-				TrainHits: th, TrainTotal: len(train),
-				HeldOutHits: hh, HeldOutTotal: len(heldOut),
-			}
-			if cand.HeldOutHits > best.HeldOutHits || (cand.HeldOutHits == best.HeldOutHits && cand.TrainHits > best.TrainHits) {
-				best = cand
-			}
+		cand := TuneCandidate{
+			Weights: g.w, AdaptivePack: g.adaptive,
+			TrainHits: th, TrainTotal: len(train),
+			ValHits: vh, ValTotal: len(val),
+		}
+		if cand.TrainHits >= baseline.TrainHits &&
+			(cand.ValHits > best.ValHits || (cand.ValHits == best.ValHits && cand.TrainHits > best.TrainHits)) {
+			best = cand
 		}
 	}
 
-	adopted := best.HeldOutHits > baseline.HeldOutHits && best.TrainHits >= baseline.TrainHits
-	reason := "no candidate beat baseline on held-out probes; keeping baseline defaults"
+	// Single blind evaluation on Held-Out Test after selection is frozen.
+	baseHeld, err := eval(baseline.Weights, baseline.AdaptivePack, heldOut)
+	if err != nil {
+		return TuneReport{}, err
+	}
+	baseline.HeldOutHits, baseline.HeldOutTotal = baseHeld, len(heldOut)
+	if best.Weights == baseline.Weights && best.AdaptivePack == baseline.AdaptivePack {
+		best.HeldOutHits, best.HeldOutTotal = baseHeld, len(heldOut)
+	} else {
+		bestHeld, err := eval(best.Weights, best.AdaptivePack, heldOut)
+		if err != nil {
+			return TuneReport{}, err
+		}
+		best.HeldOutHits, best.HeldOutTotal = bestHeld, len(heldOut)
+	}
+
+	adopted := best.ValHits >= baseline.ValHits && best.HeldOutHits > baseline.HeldOutHits && best.TrainHits >= baseline.TrainHits
+	reason := "selected candidate did not beat baseline on blind held-out test; keeping baseline defaults"
 	if adopted {
-		reason = fmt.Sprintf("candidate improved held-out recovery from %d/%d to %d/%d (train %d/%d -> %d/%d)",
+		reason = fmt.Sprintf("unbiased held-out test improved %d/%d -> %d/%d (val %d/%d -> %d/%d, train %d/%d -> %d/%d)",
 			baseline.HeldOutHits, baseline.HeldOutTotal, best.HeldOutHits, best.HeldOutTotal,
+			baseline.ValHits, baseline.ValTotal, best.ValHits, best.ValTotal,
 			baseline.TrainHits, baseline.TrainTotal, best.TrainHits, best.TrainTotal)
 	}
 	var sigs map[string]int
@@ -187,13 +215,13 @@ func (e *Engine) Tune(probes []Probe) (TuneReport, error) {
 // FormatTuneReport renders a TuneReport for CLI output.
 func FormatTuneReport(r TuneReport) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Offline compiler tuning (%d configurations evaluated)\n", r.Evaluated)
-	fmt.Fprintf(&b, "  baseline: train %d/%d  held-out %d/%d  adaptive=%v  weights=%+v\n",
-		r.Baseline.TrainHits, r.Baseline.TrainTotal, r.Baseline.HeldOutHits, r.Baseline.HeldOutTotal,
-		r.Baseline.AdaptivePack, r.Baseline.Weights)
-	fmt.Fprintf(&b, "  best:     train %d/%d  held-out %d/%d  adaptive=%v  weights=%+v\n",
-		r.Best.TrainHits, r.Best.TrainTotal, r.Best.HeldOutHits, r.Best.HeldOutTotal,
-		r.Best.AdaptivePack, r.Best.Weights)
+	fmt.Fprintf(&b, "Offline compiler tuning (%d configurations evaluated, unbiased 3-split)\n", r.Evaluated)
+	fmt.Fprintf(&b, "  baseline: train %d/%d  val %d/%d  held-out %d/%d  adaptive=%v  weights=%+v\n",
+		r.Baseline.TrainHits, r.Baseline.TrainTotal, r.Baseline.ValHits, r.Baseline.ValTotal,
+		r.Baseline.HeldOutHits, r.Baseline.HeldOutTotal, r.Baseline.AdaptivePack, r.Baseline.Weights)
+	fmt.Fprintf(&b, "  selected: train %d/%d  val %d/%d  held-out %d/%d  adaptive=%v  weights=%+v\n",
+		r.Best.TrainHits, r.Best.TrainTotal, r.Best.ValHits, r.Best.ValTotal,
+		r.Best.HeldOutHits, r.Best.HeldOutTotal, r.Best.AdaptivePack, r.Best.Weights)
 	fmt.Fprintf(&b, "  verdict:  adopted=%v (%s)\n", r.Adopted, r.Reason)
 	if len(r.SignalStats) > 0 {
 		fmt.Fprintf(&b, "  recorded signals: %v\n", r.SignalStats)

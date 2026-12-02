@@ -164,4 +164,54 @@ func TestUIEndpoints(t *testing.T) {
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"20"`) {
 		t.Fatalf("GET /api/views failed: %d %s", w.Code, w.Body.String())
 	}
+
+	// Seed an Atlas note on t1 + a silent key=value update in t3 + a superseded decision, then verify GET /api/atlas
+	_ = e.V.PutNote(vault.Note{
+		ID:     "no-canary-pool",
+		Kind:   "reference",
+		Title:  "Canary pool_size configured to 20 in us-east-1",
+		Topics: []string{"canary", "pool_size"},
+		Seq:    1,
+		Last:   1,
+		Evidence: []vault.NoteEvidence{{
+			Turn: t1.ID, BodySHA: t1.BodySHA, A: 1, B: 1, Start: 0, End: len(t1.Body),
+		}},
+	})
+	_ = e.V.PutDecision(vault.Decision{
+		ID:        "d-0001",
+		Statement: "Pitfall: avoid unbounded retry storm on canary pool",
+		Source:    t1.ID,
+		Quote:     "canary pool_size=20",
+		Status:    "superseded",
+	})
+	_, _ = e.V.AppendTurn(vault.RoleUser, "user", "", "", "Update: set pool_size=64 after load spike.")
+	_, _ = e.V.AppendTurn(vault.RoleUser, "user", "", "", "Separate unmapped memo: deployment freeze starts Friday.")
+	_ = e.Reindex()
+
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, localReq("GET", "/api/atlas?uncovered=1", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /api/atlas failed: %d %s", w.Code, w.Body.String())
+	}
+	atlasBody := w.Body.String()
+	if !strings.Contains(atlasBody, "newer update candidate in t000003") {
+		t.Fatalf("expected Delta-Guard flag in /api/atlas response, got: %s", atlasBody)
+	}
+	if !strings.Contains(atlasBody, "pool_size=64") {
+		t.Fatalf("expected auto-reopened t000003 span in /api/atlas response, got: %s", atlasBody)
+	}
+	if !strings.Contains(atlasBody, "unmapped turn") {
+		t.Fatalf("expected uncovered turn fallback in /api/atlas?uncovered=1, got: %s", atlasBody)
+	}
+	if !strings.Contains(atlasBody, "failures_and_reversals") || !strings.Contains(atlasBody, "retry storm") {
+		t.Fatalf("expected failure/reversal entry in /api/atlas response, got: %s", atlasBody)
+	}
+
+	// POST /api/append-turn on writable engine
+	appendBody := bytes.NewBufferString(`{"role":"user","author":"tester","body":"Set pool_size=96 for benchmark."}`)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, localReq("POST", "/api/append-turn", appendBody))
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"t000005"`) {
+		t.Fatalf("POST /api/append-turn failed: %d %s", w.Code, w.Body.String())
+	}
 }

@@ -84,6 +84,15 @@ type Config struct {
 	// DisagreementRerun runs one reconciliation round when parallel plan units
 	// cite the same text with conflicting values before assembly.
 	DisagreementRerun bool `yaml:"disagreement_rerun"`
+	// PlanTopologyGate enables the opt-in scaling-law topology heuristic that
+	// collapses near-serial multi-unit plans (>=5 units, depth >= N-1,
+	// parallelism < 1.35x) back to a single call. Off by default until measured
+	// via cx compare.
+	PlanTopologyGate bool `yaml:"plan_topology_gate"`
+	// AtlasUncovered emits a compact deterministic fallback pointer line inside
+	// the Atlas map for turns that have zero checked Atlas notes, closing the
+	// uncovered-turn blind spot while staying within atlas_map_tokens.
+	AtlasUncovered bool `yaml:"atlas_uncovered"`
 	// LaneWeights optionally overrides exact/full_text/value/working_set weights.
 	LaneWeights map[string]float64 `yaml:"lane_weights"`
 	// Atlas is the map of the conversation: checked idea notes shown as one
@@ -92,9 +101,9 @@ type Config struct {
 	// notes; "on" also has the indexer write notes for the turns it indexes
 	// (more output per index run); "off" never shows it.
 	Atlas string `yaml:"atlas"`
-	// AtlasMapTokens is the budget for the map's lines, counted like
-	// RelevantTokens. Past it, the lines ranked for the message are shown
-	// and the rest are named by topic.
+	// AtlasMapTokens is the budget for map lines and automatic source reopening.
+	// Past it, the lines ranked for the message are shown and the rest are
+	// named by topic.
 	AtlasMapTokens int `yaml:"atlas_map_tokens"`
 	// AtlasPullTokens is how many tokens of paragraphs one recall request
 	// brings back while the map is shown. A negative value sets no limit
@@ -274,6 +283,12 @@ func merge(c *Config, o Config) {
 	if o.DisagreementRerun {
 		c.DisagreementRerun = true
 	}
+	if o.PlanTopologyGate {
+		c.PlanTopologyGate = true
+	}
+	if o.AtlasUncovered {
+		c.AtlasUncovered = true
+	}
 	switch a := strings.ToLower(strings.TrimSpace(o.Atlas)); a {
 	case AtlasOff, AtlasAuto, AtlasOn:
 		c.Atlas = a
@@ -395,7 +410,7 @@ const Sample = `# ContextlessAI configuration. Every key is optional; defaults a
 # stable_workspace: false       # reuse one workspace dir for one-shot runs to preserve prompt caches
 # atlas: auto                   # the map of the conversation (checked idea notes, one line each): auto shows it
 #                               # where notes exist, on also has the indexer write notes, off never shows it
-# atlas_map_tokens: 40000       # budget for the map; past it the lines ranked for the message are shown
+# atlas_map_tokens: 40000       # budget for the map and its automatically reopened sources
 # atlas_pull_tokens: 8000       # tokens of paragraphs one recall request brings back while the map is shown
 # working_set_window: 4         # boost atoms recalled or verified-cited in the last N user turns (0 disables)
 # stats_routing: false          # reorder eligible profiles using observed success rate & latency
@@ -417,10 +432,10 @@ const Sample = `# ContextlessAI configuration. Every key is optional; defaults a
 #
 # Optional profiles you can add to enable (direct HTTP API profiles require
 # ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY in the environment):
-#   - gemini/gemini-4-hydrogen
+#   - gemini/gemini-4-carbon
 #   - anthropic-api/claude-sonnet-5-5
 #   - openai-api/gpt-6.1-sol
-#   - gemini-api/gemini-4-hydrogen
+#   - gemini-api/gemini-4-carbon
 #
 # enable: [grok/grok-4.7/xhigh, muse/muse-spark-1.3/xhigh]
 # disable: []

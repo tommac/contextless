@@ -1,0 +1,487 @@
+{
+  "audit-00.json": {
+    "answers": {
+      "8e682a0a5b5d4b": {
+        "answer_type": "abstains",
+        "reason": "No passage describes Maria doing anything with her mom in May 2023, let alone making dinner together.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "bf26515776fbe5": {
+        "answer_type": "abstains",
+        "reason": "Deborah asks what stood out from the retreat, but no passage gives Jolene's answer about releasing expectations and judgments or savoring the present.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "c288f5ee44ceee": {
+        "answer_type": "abstains",
+        "reason": "None of the passages mention Sam's friends mocking him for his weight or any date near July 2023.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "c2a87ab813418d": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Andrew missing open spaces in the city and hiking with his dog, but none say he wants to live near a park or woods.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e1cfd5746eccfa3e1fc85fb98d85cc93c8fc8779a1b874662792a9c5ba0a418a",
+    "usage": {
+      "input_tokens": 2220,
+      "output_tokens": 434
+    }
+  },
+  "audit-01.json": {
+    "answers": {
+      "2fdb4f7081538d": {
+        "answer_type": "supported",
+        "reason": "Melanie says that after the accident she realized how much she needs her family, that they mean the world to her, and that she is thankful for them.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D18:5"
+        ]
+      },
+      "35e19ca5222bb4": {
+        "answer_type": "supported",
+        "reason": "On 4 May 2023, Maria says she and her mom made dinner together the previous night, which supports both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D13:16"
+        ]
+      },
+      "9a8811c1cae648": {
+        "answer_type": "supported",
+        "reason": "When asked what stood out from the retreat, Jolene names the session on releasing expectations and judgments and savoring the present, and adds that it reminded her to appreciate the journey.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D27:4",
+          "D27:5"
+        ]
+      },
+      "e9a4732da8594f": {
+        "answer_type": "abstains",
+        "reason": "No passage mentions Audrey joining a dog owners group or doing anything in November 2023, and the proposed answer declines to answer.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "05db3cb88446578e0504967e13cefde8ae7d3ddbd365293c3766522febdabc56",
+    "usage": {
+      "input_tokens": 2359,
+      "output_tokens": 663
+    }
+  },
+  "audit-02.json": {
+    "answers": {
+      "5db65785b203de": {
+        "answer_type": "abstains",
+        "reason": "No passage gives Melanie's own feelings about her family after the accident (D18:6 is only Caroline asking how the kids handled it), and the proposed answer abstains with 'unknown'.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "787db3abd36dfc": {
+        "answer_type": "supported",
+        "reason": "On 27 July 2023 (a Thursday), Sam says in D4:1 that his friends mocked his weight 'last Friday', which supports the reference and resolves to the proposed date of July 21, 2023.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D4:1"
+        ]
+      },
+      "dd96539d89ddca": {
+        "answer_type": "supported",
+        "reason": "In D5:7, Andrew says he is looking for a place near a park or woods so the dog has a large open space to run around, which matches both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D5:7"
+        ]
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4f8c0dfc4f7c53eb19c03772cf1e19f584b17d876cd98aa2cd5d942052dbca3b",
+    "usage": {
+      "input_tokens": 1942,
+      "output_tokens": 518
+    }
+  },
+  "audit-03.json": {
+    "answers": {
+      "e9d106f2bc8ab1": {
+        "answer_type": "supported",
+        "reason": "In D27:2 on 4 November 2023, Audrey says she recently joined a dog owners group to learn how to better take care of her dogs, which matches both the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D27:2"
+        ]
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e7c0b82cb1a9feab9e81da4e35624fa7f4359c6002e9cd017dd8c5c18b6d8970",
+    "usage": {
+      "input_tokens": 1257,
+      "output_tokens": 120
+    }
+  },
+  "judge-00.json": {
+    "answers": {
+      "648737aa49986e": true,
+      "ba6d170fd395e8": false,
+      "e723a08a7e4082": true,
+      "f819c6a4278afc": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "04a6c17a14563bc5029ca38d7e2f70a4d533815fe96dddbad1d9621081841f98",
+    "usage": {
+      "input_tokens": 1081,
+      "output_tokens": 54
+    }
+  },
+  "judge-01.json": {
+    "answers": {
+      "01f351fdacd7ed": true,
+      "4e705aa86ef637": true,
+      "521ffe3a3368d9": true,
+      "53eb16bef2e4c4": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "2db627d189f8df54be10536f3c92b78dbd45f3f8d7e6a84a17f4838f91da94e0",
+    "usage": {
+      "input_tokens": 1087,
+      "output_tokens": 146
+    }
+  },
+  "judge-02.json": {
+    "answers": {
+      "0b8903ee44c695": false,
+      "1309962b15c06c": false,
+      "ebb03c409ac4b5": false,
+      "f69d860a74a6c1": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "5bbbc899ba222488e7661428c11a37d3333662e17bfad0e450aacb92718e145d",
+    "usage": {
+      "input_tokens": 1081,
+      "output_tokens": 131
+    }
+  },
+  "judge-03.json": {
+    "answers": {
+      "151c9f339374f5": true,
+      "44f3d7ee3fcac0": false,
+      "7feec7b580c422": false,
+      "91f6e058030652": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "12238a30ac5fe3c7ff5be6d1a1dd14c726fb9cbf61dcfd870a278cf8dbdfb4a5",
+    "usage": {
+      "input_tokens": 1062,
+      "output_tokens": 152
+    }
+  },
+  "judge-04.json": {
+    "answers": {
+      "29e824f9d4c9d1": true,
+      "36c2e8f1ef55e7": true,
+      "d5e7edfc1bb004": true,
+      "f2d5422361e72b": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "6d089c0b81b3d1bc7522326bfe93bc27629e187b44933d3ff7302bef75eb5e35",
+    "usage": {
+      "input_tokens": 1082,
+      "output_tokens": 168
+    }
+  },
+  "judge-05.json": {
+    "answers": {
+      "00b308c44b4150": false,
+      "0712a62dada546": true,
+      "1407f1fc70e45d": true,
+      "b140a01ad08359": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "0a722d59e4028bf443ee1a8bf325231d87a77c8e780b3189f28d4ddcec1a4b53",
+    "usage": {
+      "input_tokens": 1058,
+      "output_tokens": 52
+    }
+  },
+  "judge-06.json": {
+    "answers": {
+      "4d60f67de0f174": false,
+      "7a9088203a685c": true,
+      "9465add337b45e": false,
+      "c9eef3f5f6da6b": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e8d385b8341294c2e48e89332465826dbe0aefd1324adc3aa179acf5e32fe2ef",
+    "usage": {
+      "input_tokens": 1063,
+      "output_tokens": 273
+    }
+  },
+  "judge-07.json": {
+    "answers": {
+      "102ae40dbe67b5": false,
+      "10f10b2102a195": false,
+      "92e1c4668a01cf": false,
+      "c9b4f8053c771a": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e55b38d1e62519c04a64a5aed69d2a38486ceac93026113c3ed332ca14744b2c",
+    "usage": {
+      "input_tokens": 1058,
+      "output_tokens": 352
+    }
+  },
+  "judge-08.json": {
+    "answers": {
+      "33c42226b66f78": false,
+      "c6a82a13845559": false,
+      "d11b96ea3ac130": false,
+      "e731927a19f36d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "395409cbcfb4ae8c8824e4fa8081219c7fa3d123315dcfce6347fbb641df131d",
+    "usage": {
+      "input_tokens": 1039,
+      "output_tokens": 53
+    }
+  },
+  "judge-09.json": {
+    "answers": {
+      "17ff2168f135b7": true,
+      "6bffbb7d8d2c64": true,
+      "a027d633b5f5f5": false,
+      "ca08699dc8b30f": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "f1c9e9e676365f040a187a45f2a92a8007100fc6e18ffc4ee307af4b56ed9bae",
+    "usage": {
+      "input_tokens": 1122,
+      "output_tokens": 130
+    }
+  },
+  "judge-10.json": {
+    "answers": {
+      "793c6316400c06": false,
+      "9b7f8b0d19817f": true,
+      "bbabbd1402e75c": true,
+      "d07fd67da4ae7d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "ee109726b89b8159ceab80b052a01a437a4742a8c6d3e3f3b86323b010960067",
+    "usage": {
+      "input_tokens": 1074,
+      "output_tokens": 167
+    }
+  },
+  "judge-11.json": {
+    "answers": {
+      "4c1758da4a831d": true,
+      "8c6ac122c363d5": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "0bcc810305e4593eebc062841d29c4f1293d00d0b747f9ac7b52e06a61255561",
+    "usage": {
+      "input_tokens": 928,
+      "output_tokens": 109
+    }
+  },
+  "reader-00.json": {
+    "answers": {
+      "3a3979ff398f49": "Drums.",
+      "6e3f56bb84b639": "Blogging about car mods.",
+      "96d0aae0d980be": "Homemade coconut milk ice cream.",
+      "9880e9aaebf554": "Releasing expectations and judgments, savoring the present, and appreciating the journey rather than just the finish line."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "35cf6ee7fa9929e00e3d03f3f4f6ecb4d693da51a7c0368adcfd5f5a288fdc95",
+    "usage": {
+      "input_tokens": 7067,
+      "output_tokens": 94
+    }
+  },
+  "reader-01.json": {
+    "answers": {
+      "1374acaf027d24": "A knee injury.",
+      "177e67313e2703": "July 21, 2023.",
+      "2d0126b602c0c2": "unknown",
+      "c345cf6fa595b2": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "2d39e251845c6fbbed2745e16b7c2e0cb6a7ae3bdbfd6a5ebebd0e941f8370fa",
+    "usage": {
+      "input_tokens": 7030,
+      "output_tokens": 107
+    }
+  },
+  "reader-02.json": {
+    "answers": {
+      "433845d61138b2": "The sunset and surrounding natural scenery during a hike near Fort Wayne.",
+      "436c13ca67e432": "unknown",
+      "4593dacefc4b59": "unknown",
+      "6c18a9464cdf02": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "9a3eb710cc8018b0938dfcbbcea602a256ceae6de4c79bd7dcd2dd274e225fdf",
+    "usage": {
+      "input_tokens": 6949,
+      "output_tokens": 71
+    }
+  },
+  "reader-03.json": {
+    "answers": {
+      "6f61b2d00fe872": "To express her creativity and love of sustainability, give discarded objects new life as unique pieces, and reduce waste.",
+      "9b05b3e18253c6": "Homemade coconut ice cream.",
+      "cbd8afdfdd43fa": "unknown",
+      "d71b250aa2c68d": "She relaxed under the trees, played games, and ate yummy food."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "989452d7df3a19f38669816088338f875695761d9966e77f699627b0f04188fc",
+    "usage": {
+      "input_tokens": 7085,
+      "output_tokens": 103
+    }
+  },
+  "reader-04.json": {
+    "answers": {
+      "18833eff556ce9": "Near a park or woods.",
+      "5b3797d126fd66": "The week of 25 April–1 May 2022.",
+      "72f44985542be0": "30 July 2023.",
+      "c7709d6d6545db": "By 16 June 2023."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "7da8e5e981e4fa65b1332961622552671f4d62a88fcdcc17fa5bebc8fc263660",
+    "usage": {
+      "input_tokens": 7025,
+      "output_tokens": 85
+    }
+  },
+  "reader-05.json": {
+    "answers": {
+      "ba5ff91bd1c780": "unknown",
+      "db969e53b31993": "unknown",
+      "e648ac2f16a172": "She realized how much she needed her family; they meant the world to her, and she felt very thankful to have them.",
+      "ecb6d05bb629ba": "The sunset and surrounding natural scenery during a hike near Fort Wayne."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "299f9b7756c982c21f77ad45b2a67f81a99b8616a963cef3c2ef6213137bff2f",
+    "usage": {
+      "input_tokens": 6985,
+      "output_tokens": 95
+    }
+  },
+  "reader-06.json": {
+    "answers": {
+      "384f3b07cb3028": "Exploring the great outdoors.",
+      "97c800a15cdf30": "Blogging about car modifications.",
+      "b4436b6fc5d189": "unknown",
+      "bcfce8d1941b97": "By 3 April, 2023."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "6807ddc61b3e2d2e565f70e66c2e759ca63d049ea3203b4a32030d1e2ef1e05a",
+    "usage": {
+      "input_tokens": 7040,
+      "output_tokens": 78
+    }
+  },
+  "reader-07.json": {
+    "answers": {
+      "154b287110b696": "unknown",
+      "cd10a0fea69deb": "She joined a dog owners group to learn how to better care for her dogs.",
+      "dff2e1de41a34b": "30 July 2023.",
+      "e2e67f61cc575d": "Pride."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "e0b6b120504112b1c9cf7cf9b163280e3c5c0ae49fe4c5ea5a4414068caeac77",
+    "usage": {
+      "input_tokens": 6987,
+      "output_tokens": 81
+    }
+  },
+  "reader-08.json": {
+    "answers": {
+      "2996719294050a": "They made dinner together on May 3, 2023.",
+      "6b754f5cf78706": "Pride.",
+      "9bdcfd5b3c8fe1": "Exploring the great outdoors.",
+      "d556257f140df2": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "69b383bdab3d58cfe8097b22466dc7a3584d0e9ab6a5352abeacc86e87a18a97",
+    "usage": {
+      "input_tokens": 6993,
+      "output_tokens": 65
+    }
+  },
+  "reader-09.json": {
+    "answers": {
+      "164f560161eb9d": "She relaxed under the trees, played games, and ate yummy food.",
+      "56a06e1fec4b71": "unknown",
+      "589879db51f7a8": "unknown",
+      "5b74284cd5f0ed": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "e688abe27ede06fcd3d787773144e03ba7ec82e5891c9af3b4fe43c467818c44",
+    "usage": {
+      "input_tokens": 6995,
+      "output_tokens": 75
+    }
+  },
+  "reader-10.json": {
+    "answers": {
+      "0ce884be454ffb": "Drums.",
+      "2ed1b5567ed74f": "An amulet from her mother.",
+      "3438adddb6fb4b": "Working at a homeless shelter.",
+      "c3c42415c2f4e5": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "cd99be180b39781eb866a06de6767b63a345fd6f273fc15267676a5139fffd69",
+    "usage": {
+      "input_tokens": 6995,
+      "output_tokens": 75
+    }
+  },
+  "reader-11.json": {
+    "answers": {
+      "dd4db43730259f": "unknown",
+      "eee3761ec31054": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "f0d0fe5b1e0efc6a2e8b428094f67c0e694b1534ceb28fed759d4abb916c1099",
+    "usage": {
+      "input_tokens": 6527,
+      "output_tokens": 24
+    }
+  }
+}

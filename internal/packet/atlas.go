@@ -21,10 +21,8 @@ import (
 // a third of pointed-at passages were stated without being read), which is
 // why the map is a pointer and the section says so.
 //
-// The map is what changes least in a packet after the rules: notes are
-// appended as turns are indexed and never rewritten, so while the map fits
-// its budget each new batch only extends it, and a provider's prompt cache
-// can serve everything before the new lines.
+// The map is stable while its lines fit. Indexing extends the map and a
+// recorded supersession replaces the affected line with a source pointer.
 
 // KeyMap is the selector key of map lines.
 const KeyMap = "map"
@@ -166,6 +164,10 @@ func noteTopic(n vault.Note) string {
 // dropped without a line that says where it is. pull is the size of one
 // recall request, told to the reader.
 func BuildMap(notes []vault.Note, current func(turn, sha string) bool, beforeSeq int, query string, budget, pull int) ([]Item, MapStats) {
+	return buildMap(notes, current, beforeSeq, query, budget, pull, nil)
+}
+
+func buildMap(notes []vault.Note, current func(turn, sha string) bool, beforeSeq int, query string, budget, pull int, review func([]vault.Note) AtlasRevisions) ([]Item, MapStats) {
 	st := MapStats{Budget: budget}
 	if budget <= 0 {
 		return nil, st
@@ -175,16 +177,34 @@ func BuildMap(notes []vault.Note, current func(turn, sha string) bool, beforeSeq
 	if len(usable) == 0 {
 		return nil, st
 	}
-	// the budget covers the whole section, its opening text included
-	introCost := mapTokens(mapIntro(pull, true))
+	var revisions AtlasRevisions
+	if review != nil {
+		revisions = review(usable)
+	}
+	revisionGuide := ""
+	if revisions.HasUpdates() {
+		revisionGuide = "\n\nFor a superseded note (or one with a newer update candidate), use the updated source for current answers. Atlas may already have reopened it under Conversation records chosen for this message. If it is absent, request the listed source. For historical questions, open the earlier passage at the relevant date. An unverified witness needs independent evidence."
+	}
+	// The budget covers the map, its intro and any automatically reopened source.
+	introCost := mapTokens(mapIntro(pull, true) + revisionGuide)
 	budget -= introCost
 	if budget <= 0 {
 		return nil, st
 	}
+	var reopened []Item
+	if revisions.HasUpdates() {
+		reopenBudget := budget / 4
+		if pull > 0 {
+			reopenBudget = min(reopenBudget, pull)
+		}
+		var spent int
+		reopened, spent = revisions.Open(MatchNotes(usable, query, len(usable)), reopenBudget)
+		budget -= spent
+	}
 	lines := make([]string, len(usable))
 	total := 0
 	for i, n := range usable {
-		lines[i] = MapLine(n)
+		lines[i] = revisions.Line(n)
 		total += mapTokens(lines[i])
 	}
 	show := make([]bool, len(usable))
@@ -263,10 +283,10 @@ func BuildMap(notes []vault.Note, current func(turn, sha string) bool, beforeSeq
 			items = append(items, Item{Key: KeyMap, ID: mapFoldPrefix, Tier: 0, Seq: 2 * mapFoldSeq, Text: line})
 		}
 	}
-	intro := mapIntro(pull, st.Folded > 0)
+	intro := mapIntro(pull, st.Folded > 0) + revisionGuide
 	st.Tokens += introCost
 	items = append(items, Item{Key: KeyMap, ID: MapIntroID, Tier: 0, Text: intro})
-	return items, st
+	return append(items, reopened...), st
 }
 
 // MapStatsOf counts what the map items of a built packet hold.

@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 7.1,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "27dd93559490": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "page": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      },
+      "2ed647d598a6": {
+        "choices": {
+          "A": "37 credits",
+          "B": "73 credits",
+          "C": "89 credits"
+        },
+        "note": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+        "page": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+        "question": "What deposit was entered in the final Marble ledger?"
+      },
+      "7c26761c665b": {
+        "choices": {
+          "A": "the front steps were being repaired",
+          "B": "the courtyard was flooded",
+          "C": "the delivery truck was late"
+        },
+        "note": "- [t000001#a1] (fact) The Linden ramp moved to the side entrance because the front steps were being repaired.",
+        "page": "- [t000001#a1] (fact) The Linden ramp moved to the side entrance because the front steps were being repaired.",
+        "question": "Why did the Linden ramp move to the side entrance?"
+      },
+      "80544b2ee59e": {
+        "choices": {
+          "A": "the permit expired",
+          "B": "the stock ran out",
+          "C": "the till battery failed"
+        },
+        "note": "- [t000001#a1] (fact) The Flint stall closed early because the till battery failed.",
+        "page": "Audit entry for Flint stall. The Flint stall closed early because the till battery failed. The clerk signed the closing sheet the next morning.",
+        "question": "Why did the Flint stall close early?"
+      },
+      "9cd804c8c7a5": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "page": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "question": "Why was the Linen press order split?"
+      },
+      "c00aa9e35a33": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "page": "Audit entry for Gable bell. The rehearsal used three rings as a placeholder. The issued Gable bell drill specifies two rings, and the steward initialed the copy.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      },
+      "d7ca543430c7": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "page": "Audit entry for Pearl crane. The Pearl crane's certificate sets the lift limit at 42 kilograms. The certificate was attached to the maintenance sheet.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      },
+      "fcb71bb066bb": {
+        "choices": {
+          "A": "Bay 6",
+          "B": "Bay 3",
+          "C": "Bay 8"
+        },
+        "note": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+        "page": "Audit entry for Sable line. The printed Sable line timetable lists Bay 6 for departures. The dispatcher's signed opening-day log records passengers boarding at Bay 6. Numbering follows the station plan.",
+        "question": "Which bay did the Sable line use on opening day?"
+      }
+    }
+  },
+  "request_sha256": "2f84ce0aa792c2f055dcf620596b2026728fd28431a78d61012dd1df85755893",
+  "response": {
+    "answers": {
+      "27dd93559490": {
+        "choice": "?",
+        "quote": ""
+      },
+      "2ed647d598a6": {
+        "choice": "?",
+        "quote": ""
+      },
+      "7c26761c665b": {
+        "choice": "A",
+        "quote": "because the front steps were being repaired"
+      },
+      "80544b2ee59e": {
+        "choice": "C",
+        "quote": "closed early because the till battery failed"
+      },
+      "9cd804c8c7a5": {
+        "choice": "?",
+        "quote": ""
+      },
+      "c00aa9e35a33": {
+        "choice": "A",
+        "quote": "The issued Gable bell drill specifies two rings"
+      },
+      "d7ca543430c7": {
+        "choice": "B",
+        "quote": "sets the lift limit at 42 kilograms"
+      },
+      "fcb71bb066bb": {
+        "choice": "A",
+        "quote": "records passengers boarding at Bay 6"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2194,
+      "output_tokens": 519
+    }
+  }
+}

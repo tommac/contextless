@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 8.81,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "0a37718b9792": {
+        "choices": {
+          "A": "a gasket failed",
+          "B": "a belt slipped",
+          "C": "a fuse blew"
+        },
+        "note": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "page": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "question": "Why was the Amber pump stopped?"
+      },
+      "192fa480731e": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "page": "Audit entry for Maple basket. The dispatch instruction calls for 14 slates. The signed final copy confirms this quantity.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      },
+      "714f257d4e8b": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "page": "Audit entry for Iris stand. The allocation on record gives the stand to unit V8. The final assignment was signed without changes.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      },
+      "82cc45b2c22a": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "page": "Audit entry for Opal frame. The intake slip suggested a missing seal. In the final quarantine report a loose joint is the established reason.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "950c7db2a408": {
+        "choices": {
+          "A": "17 crowns",
+          "B": "24 crowns",
+          "C": "33 crowns"
+        },
+        "note": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "page": "Audit entry for Olive desk. The filed invoice records payment of 17 crowns.",
+        "question": "How much was paid for the Olive desk?"
+      },
+      "a451a720dc2d": {
+        "choices": {
+          "A": "drawer L1",
+          "B": "drawer L2",
+          "C": "drawer L5"
+        },
+        "note": "- [t000001#a1] (fact) The Heather key is in drawer L5.",
+        "page": "Audit entry for Heather key. The principal moved the key into drawer L5.",
+        "question": "Which drawer holds the Heather key?"
+      },
+      "f08a62b5d766": {
+        "choices": {
+          "A": "a wrong dimension",
+          "B": "a cracked weld",
+          "C": "a bent hinge"
+        },
+        "note": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "page": "Audit entry for Willow cage. The cage failed its final inspection because of a cracked weld. Its replacement was authorized the same day.",
+        "question": "Why was the Willow cage replaced according to the final inspection?"
+      },
+      "fc16baea8dd2": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "Audit entry for Elm sail. The preliminary finding was a loose cleat. On inspecting the fittings the inquiry amended its final finding to a seized pulley.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      }
+    }
+  },
+  "request_sha256": "a795b59963a4796e1f409fcf8eee2c591357b89d1d088a6652c6325ceee20e35",
+  "response": {
+    "answers": {
+      "0a37718b9792": {
+        "choice": "B",
+        "quote": "The Amber pump was stopped because a belt slipped."
+      },
+      "192fa480731e": {
+        "choice": "A",
+        "quote": "The dispatch instruction calls for 14 slates."
+      },
+      "714f257d4e8b": {
+        "choice": "B",
+        "quote": "The allocation on record gives the stand to unit V8."
+      },
+      "82cc45b2c22a": {
+        "choice": "C",
+        "quote": "In the final quarantine report a loose joint is the established reason."
+      },
+      "950c7db2a408": {
+        "choice": "A",
+        "quote": "The filed invoice records payment of 17 crowns."
+      },
+      "a451a720dc2d": {
+        "choice": "C",
+        "quote": "moved the key into drawer L5"
+      },
+      "f08a62b5d766": {
+        "choice": "B",
+        "quote": "failed its final inspection because of a cracked weld"
+      },
+      "fc16baea8dd2": {
+        "choice": "C",
+        "quote": "amended its final finding to a seized pulley"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2031,
+      "output_tokens": 573
+    }
+  }
+}
