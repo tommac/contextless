@@ -188,10 +188,11 @@ func (ClaudeAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 		if u.PeakContext == 0 {
 			return Usage{}, ErrNoUsage
 		}
-		u.InputTokens = u.PeakContext
+		u.TokenCountsMissing = true
 		return u, nil
 	}
 	usage := sub(res, "usage")
+	u.TokenCountsMissing = missingTokenCounters(usage)
 	read := inum(usage, "cache_read_input_tokens")
 	u.InputTokens = inum(usage, "input_tokens") + read + inum(usage, "cache_creation_input_tokens")
 	u.CachedTokens = read

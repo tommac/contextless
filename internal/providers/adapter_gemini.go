@@ -147,6 +147,7 @@ func (GeminiAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 	}
 	cached, _ := sumNumbers(stats, geminiCachedKeys...)
 	think, _ := sumNumbers(stats, geminiThinkKeys...)
+	u.TokenCountsMissing = !okIn || !okOut
 	u.InputTokens = int(in)
 	u.OutputTokens = int(out)
 	u.CachedTokens = int(cached)

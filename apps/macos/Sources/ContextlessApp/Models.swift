@@ -28,6 +28,43 @@ struct DecisionRecord: Identifiable, Hashable, Sendable {
     let quote: String
 }
 
+struct ResponderChoice: Identifiable, Hashable, Sendable {
+    let id: String
+    let label: String
+
+    static let all: [ResponderChoice] = [
+        ResponderChoice(id: "", label: "Auto (Router Cascade)"),
+        ResponderChoice(id: "claude/claude-opus-5-5/high", label: "Claude Opus 5.5 (High)"),
+        ResponderChoice(id: "claude/claude-sonnet-5-5/medium", label: "Claude Sonnet 5.5"),
+        ResponderChoice(id: "codex/gpt-6.1-sol/high", label: "Codex GPT-6.1-Sol (High)"),
+        ResponderChoice(id: "gemini/gemini-4-carbon", label: "Gemini 4 Carbon (CLI)"),
+        ResponderChoice(id: "agy/gemini-4-argon-high", label: "Gemini 4 Argon (AGY)"),
+        ResponderChoice(id: "kimi/kimi-code/k3.1-pro/high", label: "Kimi K3.1 Pro (1M)"),
+    ]
+}
+
+struct AtlasReopenedItem: Identifiable, Decodable, Hashable, Sendable {
+    let id: String
+    let header: String
+    let text: String
+    let tokens: Int
+}
+
+struct AtlasPacketRecord: Decodable, Hashable, Sendable {
+    let key: String
+    let id: String
+    let tokens: Int
+}
+
+struct AtlasPacketResponse: Decodable, Sendable {
+    let profile: String?
+    let planned: Int?
+    let cap: Int?
+    let brief_tokens: Int?
+    let records: [AtlasPacketRecord]?
+    let atlas_reopened: [AtlasReopenedItem]?
+}
+
 struct CommandResult: Sendable {
     let exitCode: Int32
     let stdout: String

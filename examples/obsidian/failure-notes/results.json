@@ -1,0 +1,1352 @@
+{
+  "by_arm": {
+    "equal": {
+      "complete_pct": 74.82638888888889,
+      "designs": 12,
+      "passes": 12,
+      "repeat_error_pct": 19.753086419753085,
+      "valid": 12
+    },
+    "no_notes": {
+      "complete_pct": 64.453125,
+      "designs": 24,
+      "passes": 24,
+      "repeat_error_pct": 25.286596119929456,
+      "valid": 24
+    },
+    "specialist": {
+      "complete_pct": 26.475694444444443,
+      "designs": 12,
+      "passes": 0,
+      "repeat_error_pct": 96.60493827160494,
+      "valid": 12
+    },
+    "success_failure": {
+      "complete_pct": 63.75868055555556,
+      "designs": 24,
+      "passes": 24,
+      "repeat_error_pct": 23.4347442680776,
+      "valid": 24
+    },
+    "text": {
+      "complete_pct": 43.75,
+      "designs": 12,
+      "passes": 0,
+      "repeat_error_pct": 12.191358024691358,
+      "valid": 12
+    },
+    "two_successes": {
+      "complete_pct": 65.53819444444444,
+      "designs": 24,
+      "passes": 24,
+      "repeat_error_pct": 39.682539682539684,
+      "valid": 24
+    }
+  },
+  "by_family": {
+    "recent": {
+      "no_notes": {
+        "complete_pct": 68.57638888888889,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 15.255731922398589,
+        "valid": 6
+      },
+      "success_failure": {
+        "complete_pct": 62.15277777777778,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 8.465608465608465,
+        "valid": 6
+      },
+      "two_successes": {
+        "complete_pct": 65.45138888888889,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 7.2751322751322745,
+        "valid": 6
+      }
+    },
+    "reply": {
+      "no_notes": {
+        "complete_pct": 65.79861111111111,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 40.87301587301587,
+        "valid": 6
+      },
+      "success_failure": {
+        "complete_pct": 66.31944444444444,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 45.282186948853614,
+        "valid": 6
+      },
+      "two_successes": {
+        "complete_pct": 63.888888888888886,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 52.33686067019401,
+        "valid": 6
+      }
+    },
+    "thread": {
+      "no_notes": {
+        "complete_pct": 57.638888888888886,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 34.43562610229277,
+        "valid": 6
+      },
+      "success_failure": {
+        "complete_pct": 57.638888888888886,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 23.368606701940035,
+        "valid": 6
+      },
+      "two_successes": {
+        "complete_pct": 60.76388888888889,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 62.65432098765432,
+        "valid": 6
+      }
+    },
+    "value": {
+      "no_notes": {
+        "complete_pct": 65.79861111111111,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 10.582010582010582,
+        "valid": 6
+      },
+      "success_failure": {
+        "complete_pct": 68.9236111111111,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 16.622574955908288,
+        "valid": 6
+      },
+      "two_successes": {
+        "complete_pct": 72.04861111111111,
+        "designs": 6,
+        "passes": 6,
+        "repeat_error_pct": 36.46384479717813,
+        "valid": 6
+      }
+    }
+  },
+  "meets_pilot_threshold": false,
+  "paired_difference_pp": {
+    "complete_pct": -1.7795138888888928,
+    "repeat_error_pct": -16.247795414462086
+  },
+  "rows": [
+    {
+      "arm": "success_failure",
+      "brief": "T1",
+      "complete": 49,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "T1",
+      "complete": 50,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T1",
+      "complete": 50,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 38,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T1",
+      "complete": 43,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 44,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T1",
+      "complete": 45,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 29,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T1",
+      "complete": 46,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 3,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "T1",
+      "complete": 37,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "T1",
+      "complete": 63,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 10,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "T1",
+      "complete": 21,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 54,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "T2",
+      "complete": 44,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 11,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "T2",
+      "complete": 57,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 16,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T2",
+      "complete": 71,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 22,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T2",
+      "complete": 65,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 27,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T2",
+      "complete": 55,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 21,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T2",
+      "complete": 52,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 9,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "T2",
+      "complete": 35,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 11,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "T2",
+      "complete": 71,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 11,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "T2",
+      "complete": 30,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 41,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "T3",
+      "complete": 66,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "T3",
+      "complete": 66,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 25,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T3",
+      "complete": 62,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 28,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "T3",
+      "complete": 59,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 30,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T3",
+      "complete": 65,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 24,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "T3",
+      "complete": 69,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 17,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "T3",
+      "complete": 44,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "T3",
+      "complete": 72,
+      "lane": "thread",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 18,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "T3",
+      "complete": 24,
+      "lane": "thread",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 50,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R1",
+      "complete": 47,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 34,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R1",
+      "complete": 41,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 30,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R1",
+      "complete": 46,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 27,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R1",
+      "complete": 46,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 39,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R1",
+      "complete": 42,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 29,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R1",
+      "complete": 46,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 14,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "R1",
+      "complete": 38,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 5,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "R1",
+      "complete": 63,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 8,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "R1",
+      "complete": 21,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 53,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R2",
+      "complete": 76,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 17,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R2",
+      "complete": 74,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 17,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R2",
+      "complete": 70,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 22,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R2",
+      "complete": 70,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 22,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R2",
+      "complete": 74,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 19,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R2",
+      "complete": 71,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 21,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "R2",
+      "complete": 46,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 7,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "R2",
+      "complete": 86,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 5,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "R2",
+      "complete": 29,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 41,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R3",
+      "complete": 72,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 19,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "R3",
+      "complete": 72,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 20,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R3",
+      "complete": 70,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 22,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "R3",
+      "complete": 66,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 25,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R3",
+      "complete": 74,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 18,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "R3",
+      "complete": 72,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 20,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "R3",
+      "complete": 51,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 11,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "R3",
+      "complete": 76,
+      "lane": "reply",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 10,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "R3",
+      "complete": 26,
+      "lane": "reply",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 51,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V1",
+      "complete": 48,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V1",
+      "complete": 54,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 14,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V1",
+      "complete": 58,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 33,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V1",
+      "complete": 58,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 16,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V1",
+      "complete": 48,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V1",
+      "complete": 51,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 5,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "V1",
+      "complete": 30,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 7,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "V1",
+      "complete": 65,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 11,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "V1",
+      "complete": 26,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 53,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V2",
+      "complete": 73,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 5,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V2",
+      "complete": 73,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 5,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V2",
+      "complete": 77,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 18,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V2",
+      "complete": 74,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 7,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V2",
+      "complete": 72,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 5,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V2",
+      "complete": 65,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 3,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "V2",
+      "complete": 49,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 3,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "V2",
+      "complete": 74,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 9,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "V2",
+      "complete": 28,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 41,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V3",
+      "complete": 76,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 10,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "V3",
+      "complete": 73,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 11,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V3",
+      "complete": 75,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 19,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "V3",
+      "complete": 73,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 18,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V3",
+      "complete": 73,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "V3",
+      "complete": 70,
+      "lane": "value",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 7,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "V3",
+      "complete": 50,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 3,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "V3",
+      "complete": 74,
+      "lane": "value",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 13,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "V3",
+      "complete": 21,
+      "lane": "value",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 52,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D1",
+      "complete": 53,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D1",
+      "complete": 52,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D1",
+      "complete": 51,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D1",
+      "complete": 53,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D1",
+      "complete": 60,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 7,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D1",
+      "complete": 67,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 16,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "D1",
+      "complete": 37,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 3,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "D1",
+      "complete": 66,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 8,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "D1",
+      "complete": 18,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 53,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D2",
+      "complete": 59,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D2",
+      "complete": 56,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 8,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D2",
+      "complete": 61,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D2",
+      "complete": 61,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 5,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D2",
+      "complete": 54,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 6,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D2",
+      "complete": 58,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 6,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "D2",
+      "complete": 35,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 7,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "D2",
+      "complete": 70,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 10,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "D2",
+      "complete": 34,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 38,
+      "traps": 42,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D3",
+      "complete": 70,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 2,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "success_failure",
+      "brief": "D3",
+      "complete": 68,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 2,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D3",
+      "complete": 77,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 2,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "two_successes",
+      "brief": "D3",
+      "complete": 74,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 2,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D3",
+      "complete": 80,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 3,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "no_notes",
+      "brief": "D3",
+      "complete": 76,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 1,
+      "repeat_error": 8,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "text",
+      "brief": "D3",
+      "complete": 52,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 4,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "equal",
+      "brief": "D3",
+      "complete": 82,
+      "lane": "recent",
+      "passes": true,
+      "repeat": 0,
+      "repeat_error": 5,
+      "traps": 54,
+      "valid": true
+    },
+    {
+      "arm": "specialist",
+      "brief": "D3",
+      "complete": 27,
+      "lane": "recent",
+      "passes": false,
+      "repeat": 0,
+      "repeat_error": 53,
+      "traps": 54,
+      "valid": true
+    }
+  ],
+  "usage": {
+    "no_notes": {
+      "input_tokens": 51864,
+      "output_tokens": 6240,
+      "sessions": 8
+    },
+    "success_failure": {
+      "input_tokens": 53856,
+      "output_tokens": 6337,
+      "sessions": 8
+    },
+    "two_successes": {
+      "input_tokens": 53671,
+      "output_tokens": 6220,
+      "sessions": 8
+    }
+  }
+}

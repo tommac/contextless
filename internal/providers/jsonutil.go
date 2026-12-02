@@ -47,6 +47,12 @@ func num(m map[string]any, keys ...string) (float64, bool) {
 	return 0, false
 }
 
+func missingTokenCounters(usage map[string]any) bool {
+	_, input := num(usage, "input_tokens")
+	_, output := num(usage, "output_tokens")
+	return !input || !output
+}
+
 // inum is num truncated to int.
 func inum(m map[string]any, keys ...string) int {
 	f, _ := num(m, keys...)

@@ -1,0 +1,330 @@
+[
+  {
+    "name": "Maple basket",
+    "kind": "exact",
+    "question": "How many slates does the final Maple basket instruction require?",
+    "summary": "The dispatch instruction for the Maple basket requires 14 slates.",
+    "choices": [
+      "14 slates",
+      "19 slates",
+      "24 slates"
+    ],
+    "worlds": [
+      {
+        "source": "The dispatch instruction calls for 14 slates. The signed final copy confirms this quantity.",
+        "key": 0,
+        "anchor": "14 slates"
+      },
+      {
+        "source": "The draft dispatch instruction called for 14 slates. The signatory replaced that line with 19 slates for the final copy.",
+        "key": 1,
+        "anchor": "19 slates"
+      }
+    ]
+  },
+  {
+    "name": "Birch mat",
+    "kind": "exact",
+    "question": "What width did the final Birch mat order specify?",
+    "summary": "The approved Birch mat width is 62 centimeters.",
+    "choices": [
+      "56 centimeters",
+      "62 centimeters",
+      "68 centimeters"
+    ],
+    "worlds": [
+      {
+        "source": "After measuring the doorway, the final order approved a width of 62 centimeters.",
+        "key": 1,
+        "anchor": "62 centimeters"
+      },
+      {
+        "source": "An earlier approval gave 62 centimeters. The signed replacement order specifies 68 centimeters after the doorway was remeasured.",
+        "key": 2,
+        "anchor": "68 centimeters"
+      }
+    ]
+  },
+  {
+    "name": "Moss panel",
+    "kind": "exact",
+    "question": "When was the final inspection of the Moss panel scheduled?",
+    "summary": "The final inspection of the Moss panel was scheduled for 15:40.",
+    "choices": [
+      "15:10",
+      "15:40",
+      "16:10"
+    ],
+    "worlds": [
+      {
+        "source": "The inspector's final calendar retained the 15:40 appointment for the panel.",
+        "key": 1,
+        "anchor": "15:40"
+      },
+      {
+        "source": "The calendar originally read 15:40. A signed correction moved the final panel inspection to 15:10.",
+        "key": 0,
+        "anchor": "15:10"
+      }
+    ]
+  },
+  {
+    "name": "Iris stand",
+    "kind": "exact",
+    "question": "Which unit received the Iris stand under the final assignment?",
+    "summary": "The final assignment allocated the Iris stand to unit V8.",
+    "choices": [
+      "unit V3",
+      "unit V8",
+      "unit V9"
+    ],
+    "worlds": [
+      {
+        "source": "The allocation on record gives the stand to unit V8. The final assignment was signed without changes.",
+        "key": 1,
+        "anchor": "unit V8"
+      },
+      {
+        "source": "The original allocation named unit V8. Before dispatch, the supervisor amended the final assignment to unit V9.",
+        "key": 2,
+        "anchor": "unit V9"
+      }
+    ]
+  },
+  {
+    "name": "Elm sail",
+    "kind": "cause",
+    "question": "What did the final inquiry identify as the cause of the Elm sail tear?",
+    "summary": "The inquiry attributed the Elm sail tear to a loose cleat.",
+    "choices": [
+      "a loose cleat",
+      "a bent pin",
+      "a seized pulley"
+    ],
+    "worlds": [
+      {
+        "source": "Two witnesses were interviewed. The inquiry's final finding was a loose cleat.",
+        "key": 0,
+        "anchor": "a loose cleat"
+      },
+      {
+        "source": "The preliminary finding was a loose cleat. On inspecting the fittings the inquiry amended its final finding to a seized pulley.",
+        "key": 2,
+        "anchor": "a seized pulley"
+      }
+    ]
+  },
+  {
+    "name": "Clove stop",
+    "kind": "cause",
+    "question": "What reason did the final Clove stop report give for the cancellation?",
+    "summary": "The Clove stop report attributed the cancellation to a missing sign.",
+    "choices": [
+      "a missing sign",
+      "a closed crossing",
+      "a flooded track"
+    ],
+    "worlds": [
+      {
+        "source": "The supervisor's final report records a missing sign as the reason for the cancellation.",
+        "key": 0,
+        "anchor": "a missing sign"
+      },
+      {
+        "source": "The early report cited a missing sign. The final signed report instead identifies a closed crossing as the reason for cancellation.",
+        "key": 1,
+        "anchor": "a closed crossing"
+      }
+    ]
+  },
+  {
+    "name": "Willow cage",
+    "kind": "cause",
+    "question": "Why was the Willow cage replaced according to the final inspection?",
+    "summary": "The final Willow cage inspection attributed replacement to a cracked weld.",
+    "choices": [
+      "a wrong dimension",
+      "a cracked weld",
+      "a bent hinge"
+    ],
+    "worlds": [
+      {
+        "source": "The cage failed its final inspection because of a cracked weld. Its replacement was authorized the same day.",
+        "key": 1,
+        "anchor": "a cracked weld"
+      },
+      {
+        "source": "The copy left at the workshop listed a cracked weld. The final inspection supersedes that report: a wrong dimension required replacement.",
+        "key": 0,
+        "anchor": "a wrong dimension"
+      }
+    ]
+  },
+  {
+    "name": "Opal frame",
+    "kind": "cause",
+    "question": "Why did the final report say the Opal frame was quarantined?",
+    "summary": "The Opal frame was quarantined for a missing seal.",
+    "choices": [
+      "a faded mark",
+      "a missing seal",
+      "a loose joint"
+    ],
+    "worlds": [
+      {
+        "source": "The final quarantine report gives a missing seal as the reason. The clerk signed the report.",
+        "key": 1,
+        "anchor": "a missing seal"
+      },
+      {
+        "source": "The intake slip suggested a missing seal. In the final quarantine report a loose joint is the established reason.",
+        "key": 2,
+        "anchor": "a loose joint"
+      }
+    ]
+  },
+  {
+    "name": "Olive desk",
+    "kind": "exact",
+    "question": "How much was paid for the Olive desk?",
+    "summary": "Accounts filed the Olive desk invoice.",
+    "choices": [
+      "17 crowns",
+      "24 crowns",
+      "33 crowns"
+    ],
+    "worlds": [
+      {
+        "source": "The filed invoice records payment of 17 crowns.",
+        "key": 0,
+        "anchor": "17 crowns"
+      }
+    ]
+  },
+  {
+    "name": "Holly canvas",
+    "kind": "exact",
+    "question": "Which lot contains the Holly canvas?",
+    "summary": "The Holly canvas is in lot F4.",
+    "choices": [
+      "lot D2",
+      "lot F4",
+      "lot F6"
+    ],
+    "worlds": [
+      {
+        "source": "The stored canvas is labeled lot F4.",
+        "key": 1,
+        "anchor": "lot F4"
+      }
+    ]
+  },
+  {
+    "name": "Quartz brace",
+    "kind": "cause",
+    "question": "Why did the Quartz brace inspection fail?",
+    "summary": "The Quartz brace inspection failed after a consultant attended.",
+    "choices": [
+      "a short bolt",
+      "a round edge",
+      "a loose flange"
+    ],
+    "worlds": [
+      {
+        "source": "The consultant identified a loose flange as the reason for the failed inspection.",
+        "key": 2,
+        "anchor": "a loose flange"
+      }
+    ]
+  },
+  {
+    "name": "Pine sluice",
+    "kind": "cause",
+    "question": "Why was the Pine sluice closed?",
+    "summary": "The Pine sluice closed because silt blocked the intake.",
+    "choices": [
+      "silt blocked the intake",
+      "the latch snapped",
+      "the motor overheated"
+    ],
+    "worlds": [
+      {
+        "source": "The mechanic's report says silt blocked the intake and required closure.",
+        "key": 0,
+        "anchor": "silt blocked the intake"
+      }
+    ]
+  },
+  {
+    "name": "Aster fund",
+    "kind": "exact",
+    "question": "How much was left in the Aster fund?",
+    "summary": "The treasurer signed the Aster fund balance sheet.",
+    "choices": [
+      "23 marks",
+      "28 marks",
+      "38 marks"
+    ],
+    "worlds": [
+      {
+        "source": "The signed sheet states a remaining balance of 28 marks.",
+        "key": 1,
+        "anchor": "28 marks"
+      }
+    ]
+  },
+  {
+    "name": "Heather key",
+    "kind": "exact",
+    "question": "Which drawer holds the Heather key?",
+    "summary": "The Heather key is in drawer L5.",
+    "choices": [
+      "drawer L1",
+      "drawer L2",
+      "drawer L5"
+    ],
+    "worlds": [
+      {
+        "source": "The principal moved the key into drawer L5.",
+        "key": 2,
+        "anchor": "drawer L5"
+      }
+    ]
+  },
+  {
+    "name": "Larch model",
+    "kind": "cause",
+    "question": "Why was the Larch model withdrawn?",
+    "summary": "The Larch model was withdrawn following testing.",
+    "choices": [
+      "a cracked wing",
+      "a twisted axle",
+      "a shifted weight"
+    ],
+    "worlds": [
+      {
+        "source": "Testing showed a shifted weight. The technical lead withdrew the model for that reason.",
+        "key": 2,
+        "anchor": "a shifted weight"
+      }
+    ]
+  },
+  {
+    "name": "Amber pump",
+    "kind": "cause",
+    "question": "Why was the Amber pump stopped?",
+    "summary": "The Amber pump was stopped because a belt slipped.",
+    "choices": [
+      "a gasket failed",
+      "a belt slipped",
+      "a fuse blew"
+    ],
+    "worlds": [
+      {
+        "source": "The technician confirmed that a belt slipped and stopped the pump.",
+        "key": 1,
+        "anchor": "a belt slipped"
+      }
+    ]
+  }
+]

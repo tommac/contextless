@@ -28,8 +28,14 @@ type Event struct {
 
 // Usage is the normalized usage of one run (the run_usage row).
 type Usage struct {
-	InputTokens  int `json:"input_tokens"`
-	CachedTokens int `json:"cached_tokens"`
+	// TokenCountsMissing flags missing or partial input/output counters. Explicit
+	// zeros are measurements. A live context-size gauge can still exist.
+	TokenCountsMissing bool `json:"token_counts_missing"`
+	// VisibleOutputBytes measures only emitted answer text on direct HTTP calls.
+	// Provider output tokens can additionally include hidden reasoning.
+	VisibleOutputBytes *int `json:"visible_output_bytes,omitempty"`
+	InputTokens        int  `json:"input_tokens"`
+	CachedTokens       int  `json:"cached_tokens"`
 	// CacheWriteTokens is the part of InputTokens written to a prompt
 	// cache, billed at a premium where the provider charges one; 0 where
 	// the CLI does not report it.

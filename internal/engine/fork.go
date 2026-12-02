@@ -91,16 +91,56 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		copied++
 	}
 
-	// Copy threads and entities referenced up to cutoff (or all threads/entities).
+	// Copy threads and entities: when time-traveling (AsOfSeq > 0), keep only
+	// threads and entities referenced by turns, cards, facts, or decisions at or
+	// before cutoff so future topics/entities never leak into the historical fork.
+	allFacts := src.V.Facts()
+	allDecs := src.V.Decisions()
+	allowedThreads := map[string]bool{}
+	allowedEntities := map[string]bool{}
+	if opt.AsOfSeq > 0 {
+		for _, t := range turns {
+			if t.Seq > cutoff {
+				break
+			}
+			if c, ok := cards[t.ID]; ok && c.BodySHA == t.BodySHA {
+				for _, th := range c.Threads {
+					allowedThreads[th] = true
+				}
+				for _, en := range c.Mentions {
+					allowedEntities[en] = true
+				}
+			}
+		}
+		for _, f := range allFacts {
+			if seq, _ := vault.TurnSeq(f.Source); seq > 0 && seq <= cutoff {
+				for _, en := range f.Entities {
+					allowedEntities[en] = true
+				}
+			}
+		}
+		for _, d := range allDecs {
+			if seq, _ := vault.TurnSeq(d.Source); seq > 0 && seq <= cutoff {
+				for _, th := range d.Threads {
+					allowedThreads[th] = true
+				}
+			}
+		}
+	}
 	for _, th := range src.V.Threads() {
+		if opt.AsOfSeq > 0 && !allowedThreads[th.ID] {
+			continue
+		}
 		_ = dst.V.PutThread(th)
 	}
 	for _, en := range src.V.Entities() {
+		if opt.AsOfSeq > 0 && !allowedEntities[en.ID] {
+			continue
+		}
 		_ = dst.V.PutEntity(en)
 	}
 
-	// Reconstruct point-in-time facts at cutoff.
-	allFacts := src.V.Facts()
+	// Reconstruct point-in-time facts at cutoff (preserving manual retractions).
 	supFactAt := map[string]bool{}
 	for _, f := range allFacts {
 		seq, _ := vault.TurnSeq(f.Source)
@@ -117,7 +157,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		if cutoff > 0 && seq > cutoff {
 			continue
 		}
-		if opt.AsOfSeq > 0 {
+		if opt.AsOfSeq > 0 && f.Status != "retracted" {
 			if supFactAt[f.ID] {
 				f.Status = "superseded"
 			} else if f.Status == "superseded" {
@@ -129,8 +169,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		}
 	}
 
-	// Reconstruct point-in-time decisions at cutoff.
-	allDecs := src.V.Decisions()
+	// Reconstruct point-in-time decisions at cutoff (preserving manual retractions).
 	supDecAt := map[string]bool{}
 	for _, d := range allDecs {
 		seq, _ := vault.TurnSeq(d.Source)
@@ -147,7 +186,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		if cutoff > 0 && seq > cutoff {
 			continue
 		}
-		if opt.AsOfSeq > 0 {
+		if opt.AsOfSeq > 0 && d.Status != "retracted" {
 			if supDecAt[d.ID] {
 				d.Status = "superseded"
 			} else if d.Status == "superseded" {

@@ -1,0 +1,8 @@
+.git
+bin/
+outputs/
+apps/macos/.build
+apps/macos/ContextlessAI.app
+idea-vault/
+reports/
+launch/

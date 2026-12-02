@@ -131,7 +131,7 @@ func (KimiAdapter) ParseEvent(line []byte) (Event, bool) {
 // (unverified on kimi).
 func (KimiAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 	u := Usage{PeakContext: PeakContext(events)}
-	found := u.PeakContext > 0
+	var haveInput, haveOutput bool
 	for _, line := range strings.Split(string(stdout), "\n") {
 		m, ok := parseObject([]byte(line))
 		if !ok {
@@ -140,24 +140,27 @@ func (KimiAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 		if t := findObject(m, func(o map[string]any) bool {
 			_, a := num(o, "input_tokens")
 			_, b := num(o, "output_tokens")
-			return a && b
+			return a || b
 		}); t != nil {
-			found = true
-			u.InputTokens = inum(t, "input_tokens")
-			u.OutputTokens = inum(t, "output_tokens")
-			if d := sub(t, "input_tokens_details"); d != nil {
-				u.CachedTokens = inum(d, "cached_tokens")
-			} else {
-				u.CachedTokens = inum(t, "cached_tokens")
+			if n, ok := num(t, "input_tokens"); ok {
+				haveInput = true
+				u.InputTokens = int(n)
+				if d := sub(t, "input_tokens_details"); d != nil {
+					u.CachedTokens = inum(d, "cached_tokens")
+				} else {
+					u.CachedTokens = inum(t, "cached_tokens")
+				}
+			}
+			if n, ok := num(t, "output_tokens"); ok {
+				haveOutput = true
+				u.OutputTokens = int(n)
 			}
 		}
 	}
-	if !found {
+	if !haveInput && !haveOutput && u.PeakContext == 0 {
 		return Usage{}, ErrNoUsage
 	}
-	if u.InputTokens == 0 {
-		u.InputTokens = u.PeakContext
-	}
+	u.TokenCountsMissing = !haveInput || !haveOutput
 	return u, nil
 }
 

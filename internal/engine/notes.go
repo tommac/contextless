@@ -159,7 +159,7 @@ func CheckIdeaNotes(turns []vault.Turn, notes []IdeaNote, tm *TopicMap) ([]packe
 		}
 		nb, ok := normByTurn[t.ID]
 		if !ok {
-			nb.text, nb.at = normIndex(t.Body, 0)
+			nb.text, nb.at = vault.NormalizeWithOffsets(t.Body, 0)
 			normByTurn[t.ID] = nb
 		}
 		i := strings.Index(nb.text, q)

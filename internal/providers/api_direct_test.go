@@ -123,7 +123,7 @@ func TestDirectAPIOpenAIAndGeminiHydrogenSSE(t *testing.T) {
 			kind:  "gemini-api",
 			model: "gemini-4-hydrogen",
 			sse: strings.Join([]string{
-				`data: {"candidates":[{"content":{"parts":[{"text":"{\"run_id\":\"run-2\",\"status\":\"completed\",\"answer\":\"ok-hydrogen\"}"}]}}],"usageMetadata":{"promptTokenCount":90,"candidatesTokenCount":14,"cachedContentTokenCount":50}}`,
+				`data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"{\"run_id\":\"run-2\",\"status\":\"completed\",\"answer\":\"ok-hydrogen\"}"}]}}],"usageMetadata":{"promptTokenCount":90,"candidatesTokenCount":14,"cachedContentTokenCount":50}}`,
 			}, "\n") + "\n",
 			check: func(t *testing.T, req *http.Request) {
 				if !strings.Contains(req.URL.Path, "gemini-4-hydrogen:streamGenerateContent") {

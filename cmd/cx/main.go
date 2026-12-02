@@ -103,6 +103,8 @@ usage: cx [-config file] [-q] <command> [args]
   gaps <session.jsonl|name>...         time between user messages, against prompt-cache lifetimes (no model)
   index <name>                         index unindexed turns now (normally automatic)
   reindex <name>                       rebuild the search index from the vault files
+  sync <name> <file|dir> [-watch] [-interval 2s]
+                                       incrementally sync newly appended Claude Code / Codex / JSONL / Markdown turns
   attach <name> [<repo> <path> [-verify CMD] [-allow GLOBS]]
                                        attach a git repo coder units may change on their own branch; no repo lists them
   import <name> <file>                 import a transcript (JSON, JSONL, a Claude Code session .jsonl, or
@@ -171,9 +173,20 @@ func main() {
 		defer e.Close()
 		chat(ctx, e)
 	case "say":
-		e := open(cfg, firstArg(rest, "say <name> <message>"), logf)
+		f := flag.NewFlagSet("say", flag.ExitOnError)
+		prof := f.String("profile", "", "explicit responder profile id (e.g. claude/claude-opus-5-5/high, codex/gpt-6.1-sol/high, gemini/gemini-4-carbon)")
+		name := firstArg(rest, "say <name> [-profile <id>] <message>")
+		_ = f.Parse(rest[1:])
+		if p := strings.TrimSpace(*prof); p != "" {
+			cfg.Enable = append(cfg.Enable, p)
+			if cfg.Routing == nil {
+				cfg.Routing = map[string][]string{}
+			}
+			cfg.Routing[config.RoleResponder] = []string{p}
+		}
+		e := open(cfg, name, logf)
 		defer e.Close()
-		msg := strings.Join(rest[1:], " ")
+		msg := strings.Join(f.Args(), " ")
 		if msg == "-" || msg == "" {
 			b, _ := io.ReadAll(os.Stdin)
 			msg = string(b)
@@ -221,10 +234,13 @@ func main() {
 		adaptive := f.Bool("adaptive", false, "use source-diverse adaptive excerpt packing")
 		sessionRoute := f.Bool("session-route", false, "enable two-stage episode/thread candidate routing")
 		autoReply := f.Bool("auto-reply", false, "co-select immediate reply turn (seq+1) for question anchors")
+		uncovered := f.Bool("uncovered", false, "include deterministic fallback lines for turns with zero Atlas notes")
+		relTok := f.Int("relevant-tokens", 0, "override relevant_tokens budget (>0)")
+		atlasMode := f.String("atlas", "", "override atlas mode (auto, on, off)")
 		asJSON := f.Bool("json", false, "list the records as JSON")
 		pull := f.String("pull", "", "comma-separated ids of a recall request to replay")
 		ask := f.String("ask", "", "searches of the same recall request, separated by semicolons")
-		name := firstArg(rest, "packet <name> [-brief] [-json] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] <message>")
+		name := firstArg(rest, "packet <name> [-brief] [-json] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] [-uncovered] [-relevant-tokens N] [-atlas mode] <message>")
 		_ = f.Parse(rest[1:])
 		if *adaptive {
 			cfg.AdaptivePack = true
@@ -234,6 +250,19 @@ func main() {
 		}
 		if *autoReply {
 			cfg.AutoReplyWindow = true
+		}
+		if *uncovered {
+			cfg.AtlasUncovered = true
+		}
+		if *relTok > 0 {
+			cfg.RelevantTokens = *relTok
+		}
+		if m := strings.TrimSpace(*atlasMode); m != "" {
+			cfg.Atlas = m
+		}
+		cfg.WholeHistoryTokens = min(cfg.WholeHistoryTokens, cfg.WholeHistoryTokens)
+		if *atlasMode != "" || *relTok > 0 || *uncovered {
+			cfg.WholeHistoryTokens = -1
 		}
 		e := openRO(cfg, name)
 		defer e.Close()
@@ -290,19 +319,16 @@ func main() {
 			_ = f.Parse(rest[2:])
 			e := openRO(cfg, name)
 			defer e.Close()
-			notes := e.V.Notes()
-			if want := strings.TrimSpace(*topic + " " + *find); want != "" {
-				target := *topic
-				if target == "" {
-					target = *find
-				}
-				notes = packet.MatchNotes(notes, target, len(notes))
+			target := *topic
+			if target == "" {
+				target = *find
 			}
-			if *n > 0 && len(notes) > *n {
-				notes = notes[:*n]
+			lines, err := e.AtlasNoteLines(target, *n)
+			if err != nil {
+				die(err)
 			}
-			for _, x := range notes {
-				fmt.Println("- " + packet.MapLine(x))
+			for _, line := range lines {
+				fmt.Println("- " + line)
 			}
 		default:
 			die(fmt.Errorf("unknown notes command %q", sub))
@@ -417,6 +443,7 @@ func main() {
 		_ = f.Parse(rest[1:])
 		e := openRO(cfg, name)
 		defer e.Close()
+		_ = e.EnsureViewsIndexed()
 		if strings.TrimSpace(*key) != "" {
 			rows, err := e.S.QueryKeyHistory(*key, *asOf)
 			if err != nil {
@@ -649,7 +676,11 @@ func main() {
 			}
 			die(err)
 		}
-		fmt.Printf("verified and merged %s into %s (%s)\n%s\n", rest[2], target.Name, target.Path, strings.TrimSpace(out))
+		if strings.TrimSpace(target.Verify) != "" {
+			fmt.Printf("verified (`%s`) and merged %s into %s (%s)\n%s\n", target.Verify, rest[2], target.Name, target.Path, strings.TrimSpace(out))
+		} else {
+			fmt.Printf("merged %s into %s (%s) [unverified: no -verify command configured]\n%s\n", rest[2], target.Name, target.Path, strings.TrimSpace(out))
+		}
 	case "serve":
 		f := flag.NewFlagSet("serve", flag.ExitOnError)
 		mcpMode := f.Bool("mcp", true, "serve MCP JSON-RPC 2.0 over stdio")
@@ -666,9 +697,15 @@ func main() {
 	case "ui":
 		f := flag.NewFlagSet("ui", flag.ExitOnError)
 		addr := f.String("addr", "127.0.0.1:8787", "listen address for the local dashboard")
-		name := firstArg(rest, "ui <name> [-addr 127.0.0.1:8787]")
+		writable := f.Bool("writable", false, "open the workspace writable (enables /api/append-turn and the views backfill)")
+		name := firstArg(rest, "ui <name> [-addr 127.0.0.1:8787] [-writable]")
 		_ = f.Parse(rest[1:])
-		e := openRO(cfg, name)
+		var e *engine.Engine
+		if *writable {
+			e = open(cfg, name, logf)
+		} else {
+			e = openRO(cfg, name)
+		}
 		defer e.Close()
 		if host, _, err := net.SplitHostPort(*addr); err == nil && host != "127.0.0.1" && host != "localhost" && host != "::1" {
 			fmt.Fprintf(os.Stderr, "warning: %s is not a loopback address. The dashboard has no login and serves the conversation's text to anyone who can reach that address.\n", *addr)
@@ -866,6 +903,42 @@ func main() {
 			die(err)
 		}
 		fmt.Printf("imported %d turns verbatim; run `cx index %s` to build their cards\n", n, rest[0])
+	case "sync":
+		f := flag.NewFlagSet("sync", flag.ExitOnError)
+		watch := f.Bool("watch", false, "continuously watch file/directory for newly appended session turns")
+		interval := f.Duration("interval", 2*time.Second, "poll interval when -watch is enabled")
+		asJSON := f.Bool("json", false, "emit JSON sync summary")
+		if len(rest) < 2 {
+			die(errors.New("usage: cx sync <name> <file|dir> [-watch] [-interval 2s] [-json]"))
+		}
+		name, target := rest[0], rest[1]
+		_ = f.Parse(rest[2:])
+		e := open(cfg, name, logf)
+		defer e.Close()
+		printSync := func(sr engine.SyncResult) {
+			if *asJSON {
+				b, _ := json.MarshalIndent(sr, "", "  ")
+				fmt.Println(string(b))
+				return
+			}
+			fmt.Printf("synced %d new turn(s) across %d file(s) (%d total messages parsed)\n",
+				sr.TurnsAdded, sr.FilesScanned, sr.TotalParsed)
+			for _, al := range sr.StaleAlerts {
+				fmt.Printf("  STALE RECEIPT %s (%s): %s\n", al.ReceiptID, al.TriggerTurn, al.Reason)
+			}
+		}
+		if *watch {
+			fmt.Fprintf(os.Stderr, "watching %s -> workspace %q every %s (Ctrl-C to stop)\n", target, name, *interval)
+			if err := e.WatchTranscript(ctx, target, *interval, printSync); err != nil {
+				die(err)
+			}
+			return
+		}
+		sr, err := e.SyncTranscript(target)
+		if err != nil {
+			die(err)
+		}
+		printSync(sr)
 	case "runs":
 		f := flag.NewFlagSet("runs", flag.ExitOnError)
 		n := f.Int("n", 20, "how many")
@@ -1452,6 +1525,7 @@ func dryRun(e *engine.Engine, msg string, full, asJSON bool, pull, ask []string)
 			Pulled      []string `json:"pulled,omitempty"`
 			RecallNotes []string `json:"recall_notes,omitempty"`
 			Recalled    []back   `json:"recalled,omitempty"`
+			Reopened    []back   `json:"atlas_reopened,omitempty"`
 			Pushed      []rec    `json:"pushed_out,omitempty"`
 			Text        string   `json:"brief,omitempty"`
 		}{Profile: sized.Budget.Profile, Planned: sized.Budget.Planned, Cap: sized.Budget.Cap, Brief: sized.Budget.Brief,
@@ -1460,13 +1534,16 @@ func dryRun(e *engine.Engine, msg string, full, asJSON bool, pull, ask []string)
 		for _, it := range sized.Items {
 			out.Records = append(out.Records, rec{it.Key, it.ID, it.Tokens})
 			now[it.Key+"|"+it.ID] = true
+			if it.Key == packet.KeyAtlasSource {
+				out.Reopened = append(out.Reopened, back{it.ID, it.Header, it.Text, it.Tokens})
+			}
 			if it.Key == packet.KeyRecall && len(pull)+len(ask) > 0 {
 				out.Recalled = append(out.Recalled, back{it.ID, it.Header, it.Text, it.Tokens})
 			}
 		}
 		// what the packet before the request held and this one does not
 		for _, it := range first.Items {
-			if !now[it.Key+"|"+it.ID] && !now[packet.KeyRecall+"|"+it.ID] {
+			if !now[it.Key+"|"+it.ID] && !now[packet.KeyRecall+"|"+it.ID] && !now[packet.KeyAtlasSource+"|"+it.ID] {
 				out.Pushed = append(out.Pushed, rec{it.Key, it.ID, it.Tokens})
 			}
 		}

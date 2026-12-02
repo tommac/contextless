@@ -3,6 +3,7 @@ package vault
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -60,36 +61,7 @@ func Atoms(turn, body string) []Atom {
 	if strings.TrimSpace(body) == "" {
 		return nil
 	}
-	// blocks: runs of non-blank lines; a fence keeps its blank lines
-	var blocks []span
-	fence := false
-	cur := span{-1, -1}
-	for off := 0; off < len(body); {
-		nl := strings.IndexByte(body[off:], '\n')
-		end := len(body)
-		if nl >= 0 {
-			end = off + nl + 1
-		}
-		line := strings.TrimSpace(body[off:end])
-		if isFence(line) {
-			fence = !fence
-		}
-		if line == "" && !fence {
-			if cur.start >= 0 {
-				blocks = append(blocks, cur)
-				cur = span{-1, -1}
-			}
-		} else {
-			if cur.start < 0 {
-				cur.start = off
-			}
-			cur.end = end
-		}
-		off = end
-	}
-	if cur.start >= 0 {
-		blocks = append(blocks, cur)
-	}
+	blocks := markdownBlocks(body)
 
 	// short blocks join the next one; a heading or label that follows a
 	// group long enough to stand alone opens the next group; a short
@@ -143,6 +115,52 @@ func Atoms(turn, body string) []Atom {
 		out[i] = Atom{Turn: turn, K: i + 1, Start: start, End: end, Kind: atomKind(body[p.start:p.end])}
 	}
 	return out
+}
+
+// MarkdownBlockBounds locates the original blocks intersecting a byte span
+// before Atoms joins short blocks for retrieval.
+func MarkdownBlockBounds(body string, start, end int) (int, int) {
+	blocks := markdownBlocks(body)
+	first := sort.Search(len(blocks), func(i int) bool { return blocks[i].end > start })
+	last := sort.Search(len(blocks), func(i int) bool { return blocks[i].start >= end }) - 1
+	if first > last {
+		return start, end
+	}
+	return blocks[first].start, blocks[last].end
+}
+
+// markdownBlocks are runs of non-blank lines; a fence keeps its blank lines.
+func markdownBlocks(body string) []span {
+	var blocks []span
+	fence := false
+	cur := span{-1, -1}
+	for off := 0; off < len(body); {
+		nl := strings.IndexByte(body[off:], '\n')
+		end := len(body)
+		if nl >= 0 {
+			end = off + nl + 1
+		}
+		line := strings.TrimSpace(body[off:end])
+		if isFence(line) {
+			fence = !fence
+		}
+		if line == "" && !fence {
+			if cur.start >= 0 {
+				blocks = append(blocks, cur)
+				cur = span{-1, -1}
+			}
+		} else {
+			if cur.start < 0 {
+				cur.start = off
+			}
+			cur.end = end
+		}
+		off = end
+	}
+	if cur.start >= 0 {
+		blocks = append(blocks, cur)
+	}
+	return blocks
 }
 
 // cutPoint is where to cut a block starting at start that is longer than

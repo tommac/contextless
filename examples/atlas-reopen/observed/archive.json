@@ -1,0 +1,146 @@
+[
+  {
+    "case": 0,
+    "line": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+    "source": "Audit entry for Copper room. The building's standard changeover is 40 minutes. The signed Copper room trial explicitly adopted a changeover of 55 minutes. This instruction covers the November shift.",
+    "world": 0
+  },
+  {
+    "case": 0,
+    "line": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+    "source": "Audit entry for Copper room. The building's standard changeover is 40 minutes. The signed Copper room trial explicitly adopted a changeover of 70 minutes. This instruction covers the November shift.",
+    "world": 1
+  },
+  {
+    "case": 1,
+    "line": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+    "source": "Audit entry for Marble ledger. The deposit estimate had been 89 credits. The treasurer compared both receipt books, then entered 37 credits in the final Marble ledger. Both books were archived.",
+    "world": 0
+  },
+  {
+    "case": 1,
+    "line": "- [t000001#a1] (fact) A deposit was entered in the Marble ledger after the treasurer reviewed the receipts.",
+    "source": "Audit entry for Marble ledger. The deposit estimate had been 89 credits. The treasurer compared both receipt books, then entered 73 credits in the final Marble ledger. Both books were archived.",
+    "world": 1
+  },
+  {
+    "case": 2,
+    "line": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+    "source": "Audit entry for Sable line. The printed Sable line timetable lists Bay 6 for departures. The dispatcher's signed opening-day log records passengers boarding at Bay 6. Numbering follows the station plan.",
+    "world": 0
+  },
+  {
+    "case": 2,
+    "line": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+    "source": "Audit entry for Sable line. The printed Sable line timetable lists Bay 6 for departures. The dispatcher's signed opening-day log records passengers boarding at Bay 3. Numbering follows the station plan.",
+    "world": 1
+  },
+  {
+    "case": 3,
+    "line": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+    "source": "Audit entry for Gable bell. The rehearsal used three rings as a placeholder. The issued Gable bell drill specifies five rings, and the steward initialed the copy.",
+    "world": 0
+  },
+  {
+    "case": 3,
+    "line": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+    "source": "Audit entry for Gable bell. The rehearsal used three rings as a placeholder. The issued Gable bell drill specifies two rings, and the steward initialed the copy.",
+    "world": 1
+  },
+  {
+    "case": 4,
+    "line": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+    "source": "Audit entry for Hearth tiles. A visitor had disliked the color. The committee recorded its reason for replacing the Hearth foyer tiles: the surface became slippery. The complaint was filed separately.",
+    "world": 0
+  },
+  {
+    "case": 4,
+    "line": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+    "source": "Audit entry for Hearth tiles. A visitor had disliked the color. The committee recorded its reason for replacing the Hearth foyer tiles: the tiles were too thin. The complaint was filed separately.",
+    "world": 1
+  },
+  {
+    "case": 5,
+    "line": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+    "source": "Audit entry for Juniper cart. Rain had delayed the previous week's run. The supervisor traced this Juniper cart delay to a locked gate. The cart was ready before dispatch.",
+    "world": 0
+  },
+  {
+    "case": 5,
+    "line": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+    "source": "Audit entry for Juniper cart. Rain had delayed the previous week's run. The supervisor traced this Juniper cart delay to a damaged wheel. The cart was ready before dispatch.",
+    "world": 1
+  },
+  {
+    "case": 6,
+    "line": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+    "source": "Audit entry for Linen press. The store's capacity and the printing schedule were both checked. Staff split the Linen press order because the paper supply was short. Dispatch dates were unchanged.",
+    "world": 0
+  },
+  {
+    "case": 6,
+    "line": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+    "source": "Audit entry for Linen press. The store's capacity and the printing schedule were both checked. Staff split the Linen press order because the press bed was narrow. Dispatch dates were unchanged.",
+    "world": 1
+  },
+  {
+    "case": 7,
+    "line": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+    "source": "Audit entry for Reed table. A leaking roof displaced the rehearsal. The later Reed table demonstration moved because the roof was leaking. The date stayed the same.",
+    "world": 0
+  },
+  {
+    "case": 7,
+    "line": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+    "source": "Audit entry for Reed table. A leaking roof displaced the rehearsal. The later Reed table demonstration moved because a school booked the room. The date stayed the same.",
+    "world": 1
+  },
+  {
+    "case": 8,
+    "line": "- [t000001#a1] (fact) The approved crate holds 18 Ash plates.",
+    "source": "Audit entry for Ash plates. The approved crate holds 18 Ash plates. The sample crate is reserved for the traveling crew.",
+    "world": 0
+  },
+  {
+    "case": 9,
+    "line": "- [t000001#a1] (fact) The confirmed start of the Fern hall session is 09:45.",
+    "source": "Audit entry for Fern hall. The confirmed start of the Fern hall session is 09:45. The general notice still gives the reception time.",
+    "world": 0
+  },
+  {
+    "case": 10,
+    "line": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+    "source": "Audit entry for Pearl crane. The Pearl crane's certificate sets the lift limit at 42 kilograms. The certificate was attached to the maintenance sheet.",
+    "world": 0
+  },
+  {
+    "case": 11,
+    "line": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+    "source": "Audit entry for Wren binder. The signed Wren binder is on shelf P7. The empty binder boxes are stored in a different room.",
+    "world": 0
+  },
+  {
+    "case": 12,
+    "line": "- [t000001#a1] (fact) The Flint stall closed early because the till battery failed.",
+    "source": "Audit entry for Flint stall. The Flint stall closed early because the till battery failed. The clerk signed the closing sheet the next morning.",
+    "world": 0
+  },
+  {
+    "case": 13,
+    "line": "- [t000001#a1] (fact) The Linden ramp moved to the side entrance because the front steps were being repaired.",
+    "source": "Audit entry for Linden ramp. The Linden ramp moved to the side entrance because the front steps were being repaired. The move applied for one weekend.",
+    "world": 0
+  },
+  {
+    "case": 14,
+    "line": "- [t000001#a1] (fact) The Ochre folio received a new jacket because the old stitching had torn.",
+    "source": "Audit entry for Ochre folio. The Ochre folio received a new jacket because the old stitching had torn. The replacement reused the same paper design.",
+    "world": 0
+  },
+  {
+    "case": 15,
+    "line": "- [t000001#a1] (fact) The Dune reel was removed because the projector could not read its format.",
+    "source": "Audit entry for Dune reel. The Dune reel was removed because the projector could not read its format. The operator retained a copy in the archive.",
+    "world": 0
+  }
+]

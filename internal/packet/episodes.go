@@ -1,15 +1,262 @@
 package packet
 
 import (
+	"database/sql"
 	"fmt"
 	"math"
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/tommac/contextless/internal/store"
 	"github.com/tommac/contextless/internal/vault"
 )
+
+// routingStop is the fixed stopword set used by two-stage Porter-FTS5 session
+// and message routing (matching docs/experiments/longmem/session_routing.py).
+var routingStop = func() map[string]bool {
+	words := strings.Fields(`the and for that this with you are was but not have has can what how why
+when who which will would should could from into about there their then than them they
+your our its also just like any all out use using want need please`)
+	m := make(map[string]bool, len(words))
+	for _, w := range words {
+		m[w] = true
+	}
+	return m
+}()
+
+// SessionTurnInput represents one turn within a grouped session/episode for
+// Porter-stemmed FTS5 two-stage candidate routing.
+type SessionTurnInput struct {
+	Session int
+	Message int
+	Role    string
+	Body    string
+}
+
+// SessionGroupInput represents one timestamped or thread-grouped episode.
+type SessionGroupInput struct {
+	Date  string
+	Turns []SessionTurnInput
+}
+
+// routingWords extracts Unicode word tokens (\w{3,}) not in routingStop, in
+// first-seen order.
+func routingWords(text string) []string {
+	low := strings.ToLower(text)
+	var out []string
+	seen := map[string]bool{}
+	var cur []rune
+	flush := func() {
+		if len(cur) >= 3 {
+			w := string(cur)
+			if !routingStop[w] && !seen[w] {
+				seen[w] = true
+				out = append(out, w)
+			}
+		}
+		cur = cur[:0]
+	}
+	for _, r := range low {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' {
+			cur = append(cur, r)
+		} else {
+			flush()
+		}
+	}
+	flush()
+	return out
+}
+
+// RoutingWordSet returns the distinct non-stopword \w{3,} terms of text.
+func RoutingWordSet(text string) map[string]bool {
+	ws := routingWords(text)
+	m := make(map[string]bool, len(ws))
+	for _, w := range ws {
+		m[w] = true
+	}
+	return m
+}
+
+func ftsOrQuery(query string, maxTerms int) string {
+	ws := routingWords(query)
+	if len(ws) == 0 {
+		return ""
+	}
+	if maxTerms > 0 && len(ws) > maxTerms {
+		ws = ws[:maxTerms]
+	}
+	parts := make([]string, len(ws))
+	for i, w := range ws {
+		parts[i] = `"` + strings.ReplaceAll(w, `"`, `""`) + `"`
+	}
+	return strings.Join(parts, " OR ")
+}
+
+// RouteSessionsFTS executes two-stage Porter-stemmed FTS5 BM25 session routing:
+//  1. Indexes whole session documents (date + role + content) and individual
+//     messages in an ephemeral in-memory FTS5 store (porter unicode61).
+//  2. Selects the top topSessions sessions by BM25.
+//  3. Ranks individual messages from those sessions using whole-corpus message
+//     BM25 IDF, returning both the unfiltered flat ranking and the session-routed
+//     ranking as (session, message) pairs.
+func RouteSessionsFTS(groups []SessionGroupInput, query string, topSessions int) (flat [][2]int, routed [][2]int) {
+	q := ftsOrQuery(query, 32)
+	if q == "" || len(groups) == 0 {
+		return nil, nil
+	}
+	if topSessions <= 0 {
+		topSessions = 3
+	}
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		return nil, nil
+	}
+	defer db.Close()
+
+	if _, err := db.Exec(`
+		CREATE VIRTUAL TABLE sessions USING fts5(body, tokenize='porter unicode61');
+		CREATE VIRTUAL TABLE turns USING fts5(sid UNINDEXED, body, tokenize='porter unicode61');
+	`); err != nil {
+		return nil, nil
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return nil, nil
+	}
+	insSess, err := tx.Prepare(`INSERT INTO sessions(rowid, body) VALUES(?, ?)`)
+	if err != nil {
+		_ = tx.Rollback()
+		return nil, nil
+	}
+	insTurn, err := tx.Prepare(`INSERT INTO turns(rowid, sid, body) VALUES(?, ?, ?)`)
+	if err != nil {
+		insSess.Close()
+		_ = tx.Rollback()
+		return nil, nil
+	}
+
+	var addrs [][2]int
+	for sid, g := range groups {
+		lines := make([]string, 0, len(g.Turns)+1)
+		if g.Date != "" {
+			lines = append(lines, g.Date)
+		}
+		for _, t := range g.Turns {
+			row := len(addrs) + 1
+			addrs = append(addrs, [2]int{t.Session, t.Message})
+			txt := t.Role + " " + t.Body
+			lines = append(lines, txt)
+			if _, err := insTurn.Exec(row, sid, txt); err != nil {
+				insSess.Close()
+				insTurn.Close()
+				_ = tx.Rollback()
+				return nil, nil
+			}
+		}
+		if _, err := insSess.Exec(sid+1, strings.Join(lines, "\n")); err != nil {
+			insSess.Close()
+			insTurn.Close()
+			_ = tx.Rollback()
+			return nil, nil
+		}
+	}
+	insSess.Close()
+	insTurn.Close()
+	if err := tx.Commit(); err != nil {
+		return nil, nil
+	}
+
+	var best []any
+	sRows, err := db.Query(`SELECT rowid FROM sessions WHERE sessions MATCH ? ORDER BY bm25(sessions), rowid LIMIT ?`, q, topSessions)
+	if err == nil {
+		for sRows.Next() {
+			var rid int
+			if sRows.Scan(&rid) == nil && rid >= 1 {
+				best = append(best, rid-1)
+			}
+		}
+		sRows.Close()
+	}
+
+	fRows, err := db.Query(`SELECT rowid FROM turns WHERE turns MATCH ? ORDER BY bm25(turns), rowid`, q)
+	if err == nil {
+		for fRows.Next() {
+			var rid int
+			if fRows.Scan(&rid) == nil && rid >= 1 && rid <= len(addrs) {
+				flat = append(flat, addrs[rid-1])
+			}
+		}
+		fRows.Close()
+	}
+
+	if len(best) > 0 {
+		ph := make([]string, len(best))
+		args := make([]any, 0, len(best)+1)
+		args = append(args, q)
+		for i, b := range best {
+			ph[i] = "?"
+			args = append(args, b)
+		}
+		qSQL := `SELECT rowid FROM turns WHERE turns MATCH ? AND sid IN (` + strings.Join(ph, ",") + `) ORDER BY bm25(turns), rowid`
+		rRows, err := db.Query(qSQL, args...)
+		if err == nil {
+			for rRows.Next() {
+				var rid int
+				if rRows.Scan(&rid) == nil && rid >= 1 && rid <= len(addrs) {
+					routed = append(routed, addrs[rid-1])
+				}
+			}
+			rRows.Close()
+		}
+	}
+	return flat, routed
+}
+
+// InterleaveExcerptSources alternates primary atom candidates with secondary
+// whole-turn candidates (up to limit), enforcing mutual non-overlap: a whole
+// turn is accepted only if none of its atoms has been selected yet, and
+// selecting a whole turn suppresses subsequent atoms of that turn.
+func InterleaveExcerptSources(atoms, whole []ExcerptSource, limit int) []ExcerptSource {
+	if limit <= 0 {
+		limit = 24
+	}
+	opened := map[string]bool{}
+	full := map[string]bool{}
+	out := make([]ExcerptSource, 0, limit)
+	ai, wi := 0, 0
+	for len(out) < limit {
+		prev := len(out)
+		for ai < len(atoms) {
+			cand := atoms[ai]
+			ai++
+			if !full[cand.Addr] {
+				out = append(out, cand)
+				opened[cand.Addr] = true
+				break
+			}
+		}
+		if len(out) == limit {
+			break
+		}
+		for wi < len(whole) {
+			cand := whole[wi]
+			wi++
+			if !opened[cand.Addr] {
+				out = append(out, cand)
+				full[cand.Addr] = true
+				opened[cand.Addr] = true
+				break
+			}
+		}
+		if len(out) == prev {
+			break
+		}
+	}
+	return out
+}
 
 // episodeGap groups turns into conversational sessions when thread cards are
 // absent (30-minute idle boundary, matching natural multi-session histories).
@@ -152,7 +399,50 @@ func RouteEpisodeTurns(turns []vault.Turn, metas []store.TurnMeta, cards map[str
 		return nil
 	}
 
-	// IDF over episodes.
+	// Primary path: Porter-stemmed SQLite FTS5 BM25 two-stage session routing
+	// (matching docs/experiments/longmem/session_routing.py). Falls back to
+	// in-memory IDF overlap only when query contains solely 2-char extra tokens.
+	groups := make([]SessionGroupInput, len(episodes))
+	idGrid := make([][]string, len(episodes))
+	for ei, ep := range episodes {
+		dateStr := ""
+		if len(ep.turns) > 0 && !ep.turns[0].created.IsZero() {
+			dateStr = ep.turns[0].created.Format("2006-01-02")
+		}
+		g := SessionGroupInput{Date: dateStr, Turns: make([]SessionTurnInput, len(ep.turns))}
+		idGrid[ei] = make([]string, len(ep.turns))
+		for ti, st := range ep.turns {
+			role := st.author
+			if role == "" {
+				role = "turn"
+			}
+			g.Turns[ti] = SessionTurnInput{Session: ei, Message: ti, Role: role, Body: st.text}
+			idGrid[ei][ti] = st.id
+		}
+		groups[ei] = g
+	}
+	if _, ftsRouted := RouteSessionsFTS(groups, query, topEpisodes); len(ftsRouted) > 0 {
+		out := make([]string, 0, min(maxTurns, len(ftsRouted)))
+		seen := map[string]bool{}
+		for _, pair := range ftsRouted {
+			s, m := pair[0], pair[1]
+			if s >= 0 && s < len(idGrid) && m >= 0 && m < len(idGrid[s]) {
+				id := idGrid[s][m]
+				if !seen[id] {
+					seen[id] = true
+					out = append(out, id)
+					if len(out) >= maxTurns {
+						break
+					}
+				}
+			}
+		}
+		if len(out) > 0 {
+			return out
+		}
+	}
+
+	// Fallback IDF over episodes (for 2-char initials/dates omitted by \w{3,}).
 	allQuery := map[string]bool{}
 	for w := range qw {
 		allQuery[w] = true

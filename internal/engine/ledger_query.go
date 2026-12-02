@@ -75,6 +75,7 @@ type LedgerQueryResult struct {
 	WithheldReason string          `json:"withheld_reason,omitempty"`
 	Count          int             `json:"count"`
 	Present        bool            `json:"present"`
+	MatchedIDs     []string        `json:"matched_ids,omitempty"`
 	Witnesses      []LedgerWitness `json:"witnesses,omitempty"`
 	Delta          *LedgerDelta    `json:"delta,omitempty"`
 	Created        time.Time       `json:"created"`
@@ -139,7 +140,7 @@ func (e *Engine) RunLedgerQuery(spec LedgerQuerySpec) (LedgerQueryResult, error)
 		spec.Status = "active"
 	}
 	now := time.Now().UTC().Truncate(time.Second)
-	res, err := e.evalLedgerQuery(vault.NewID("lq"), spec, now, now)
+	res, _, err := e.evalLedgerQueryFull(vault.NewID("lq"), spec, now, now)
 	if err != nil {
 		return res, err
 	}
@@ -158,7 +159,7 @@ func (e *Engine) ResumeLedgerQuery(queryID string) (LedgerQueryResult, error) {
 		return LedgerQueryResult{}, fmt.Errorf("ledger query %q: %w", queryID, err)
 	}
 	now := time.Now().UTC().Truncate(time.Second)
-	cur, err := e.evalLedgerQuery(prior.ID, prior.Spec, prior.Created, now)
+	cur, curAllByID, err := e.evalLedgerQueryFull(prior.ID, prior.Spec, prior.Created, now)
 	if err != nil {
 		return LedgerQueryResult{}, err
 	}
@@ -166,28 +167,58 @@ func (e *Engine) ResumeLedgerQuery(queryID string) (LedgerQueryResult, error) {
 	if prior.Spec.AsOfSeq == 0 && cur.SnapshotSeq > prior.SnapshotSeq {
 		examined = cur.SnapshotSeq - prior.SnapshotSeq
 	}
-	priorByID := map[string]LedgerWitness{}
+	// Reconstruct the full prior witness set (not just the 3 display samples of a
+	// count/presence query) so live records pushed out of the top-3 sample are
+	// never misreported as removed.
+	priorAllByID := map[string]LedgerWitness{}
 	for _, w := range prior.Witnesses {
-		priorByID[w.RecordID] = w
+		priorAllByID[w.RecordID] = w
 	}
-	curByID := map[string]LedgerWitness{}
-	for _, w := range cur.Witnesses {
-		curByID[w.RecordID] = w
+	if len(prior.MatchedIDs) > len(priorAllByID) {
+		priorAtSnap := prior.Spec
+		if priorAtSnap.AsOfSeq == 0 && prior.SnapshotSeq > 0 {
+			priorAtSnap.AsOfSeq = prior.SnapshotSeq
+		}
+		if _, reconstructed, rerr := e.evalLedgerQueryFull(prior.ID, priorAtSnap, prior.Created, prior.Updated); rerr == nil {
+			priorAllByID = reconstructed
+		}
+	}
+	priorIDs := prior.MatchedIDs
+	if len(priorIDs) == 0 {
+		for _, w := range prior.Witnesses {
+			priorIDs = append(priorIDs, w.RecordID)
+		}
+	}
+	priorSet := map[string]bool{}
+	for _, id := range priorIDs {
+		priorSet[id] = true
+	}
+	curSet := map[string]bool{}
+	for _, id := range cur.MatchedIDs {
+		curSet[id] = true
 	}
 	delta := &LedgerDelta{
 		FromSeq:     prior.SnapshotSeq,
 		ToSeq:       cur.SnapshotSeq,
 		ExaminedNew: examined,
 	}
-	for _, w := range cur.Witnesses {
-		if _, ok := priorByID[w.RecordID]; !ok {
-			delta.Added = append(delta.Added, w)
+	for _, id := range cur.MatchedIDs {
+		if !priorSet[id] {
+			if w, ok := curAllByID[id]; ok {
+				delta.Added = append(delta.Added, w)
+			} else {
+				delta.Added = append(delta.Added, LedgerWitness{RecordID: id})
+			}
 		}
 	}
-	for _, w := range prior.Witnesses {
-		if _, ok := curByID[w.RecordID]; !ok {
-			delta.Removed = append(delta.Removed, w)
-			delta.Superseded = append(delta.Superseded, w.RecordID)
+	for _, id := range priorIDs {
+		if !curSet[id] {
+			if w, ok := priorAllByID[id]; ok {
+				delta.Removed = append(delta.Removed, w)
+			} else {
+				delta.Removed = append(delta.Removed, LedgerWitness{RecordID: id})
+			}
+			delta.Superseded = append(delta.Superseded, id)
 		}
 	}
 	delta.Unchanged = len(delta.Added) == 0 && len(delta.Removed) == 0 && prior.Verdict == cur.Verdict && prior.Count == cur.Count
@@ -199,9 +230,14 @@ func (e *Engine) ResumeLedgerQuery(queryID string) (LedgerQueryResult, error) {
 }
 
 func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updated time.Time) (LedgerQueryResult, error) {
+	res, _, err := e.evalLedgerQueryFull(id, spec, created, updated)
+	return res, err
+}
+
+func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, updated time.Time) (LedgerQueryResult, map[string]LedgerWitness, error) {
 	lastDiskSeq, err := e.V.LastSeq()
 	if err != nil {
-		return LedgerQueryResult{}, err
+		return LedgerQueryResult{}, nil, err
 	}
 	effectiveSeq := lastDiskSeq
 	if spec.AsOfSeq > 0 && spec.AsOfSeq < effectiveSeq {
@@ -231,12 +267,12 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 		if e.S == nil {
 			res.Verdict = "withheld"
 			res.WithheldReason = "SQLite index unavailable; exact completeness cannot be guaranteed"
-			return res, nil
+			return res, nil, nil
 		}
 		if snapSeq < effectiveSeq {
 			res.Verdict = "withheld"
 			res.WithheldReason = fmt.Sprintf("index lags archive (indexed up to seq %d, archive at seq %d); run `cx reindex` before asserting exact %s", snapSeq, effectiveSeq, spec.Op)
-			return res, nil
+			return res, nil, nil
 		}
 	}
 
@@ -367,7 +403,7 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 		if terr != nil {
 			res.Verdict = "withheld"
 			res.WithheldReason = "turn archive verification error: " + terr.Error()
-			return res, nil
+			return res, nil, nil
 		}
 		for _, t := range turns {
 			if effectiveSeq > 0 && t.Seq > effectiveSeq {
@@ -384,7 +420,7 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 			})
 		}
 	default:
-		return res, fmt.Errorf("unknown ledger query kind %q (decisions, facts, turns)", spec.Kind)
+		return res, nil, fmt.Errorf("unknown ledger query kind %q (decisions, facts, turns)", spec.Kind)
 	}
 
 	sort.SliceStable(witnesses, func(i, j int) bool {
@@ -394,8 +430,15 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 		return witnesses[i].RecordID < witnesses[j].RecordID
 	})
 
+	allMap := make(map[string]LedgerWitness, len(witnesses))
+	matchedIDs := make([]string, 0, len(witnesses))
+	for _, w := range witnesses {
+		allMap[w.RecordID] = w
+		matchedIDs = append(matchedIDs, w.RecordID)
+	}
 	res.Count = len(witnesses)
 	res.Present = len(witnesses) > 0
+	res.MatchedIDs = matchedIDs
 	switch strings.ToLower(spec.Op) {
 	case "latest":
 		if len(witnesses) > 0 {
@@ -414,7 +457,7 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 	default: // "list"
 		res.Witnesses = witnesses
 	}
-	return res, nil
+	return res, allMap, nil
 }
 
 // FormatLedgerQuery renders a LedgerQueryResult cleanly for CLI output.

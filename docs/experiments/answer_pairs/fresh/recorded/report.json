@@ -1,0 +1,483 @@
+{
+  "counts": {
+    "both_correct": 29,
+    "both_wrong": 40,
+    "left_only": 1,
+    "right_only": 10
+  },
+  "dialogue_bootstrap": {
+    "dialogues": {
+      "conv-26": {
+        "flips": 1,
+        "long_correct_minus_short_correct": 1
+      },
+      "conv-30": {
+        "flips": 2,
+        "long_correct_minus_short_correct": 2
+      },
+      "conv-41": {
+        "flips": 1,
+        "long_correct_minus_short_correct": 1
+      },
+      "conv-42": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-43": {
+        "flips": 2,
+        "long_correct_minus_short_correct": 2
+      },
+      "conv-44": {
+        "flips": 3,
+        "long_correct_minus_short_correct": 3
+      },
+      "conv-47": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      },
+      "conv-48": {
+        "flips": 1,
+        "long_correct_minus_short_correct": -1
+      },
+      "conv-49": {
+        "flips": 1,
+        "long_correct_minus_short_correct": 1
+      },
+      "conv-50": {
+        "flips": 0,
+        "long_correct_minus_short_correct": 0
+      }
+    },
+    "flip_ci95_percent": [
+      7.5,
+      21.25
+    ],
+    "flip_percent": 13.75,
+    "net_ci95_pp": [
+      2.5,
+      20.0
+    ],
+    "net_long_minus_short_pp": 11.25
+  },
+  "evidence_reviews": {
+    "conv-30:6": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "On 20 January Jon says the festival performance is 'next month' (February 2023), and on 8 February he says it has already happened, so it was in February before the 8th.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D1:24",
+          "D5:2"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Jon loving performing and opening a studio, but none say when his group performs at a festival, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-43:89": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "In D6:15 John says that winning a championship is his number one goal, which matches the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D6:15"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "None of the passages state that John's top basketball goal is winning a championship; they only mention a buzzer-beater and general greetings, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-44:70": {
+      "long": {
+        "answer_type": "supported",
+        "reason": "On 11 May 2023 Audrey says she signed up for a pet-bonding workshop and describes it as a positive reinforcement training class, which matches the answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D6:2",
+          "D6:4"
+        ]
+      },
+      "short": {
+        "answer_type": "abstains",
+        "reason": "The passages mention patience, regular training and praise from September to November 2023, but none mention a May 2023 workshop or positive reinforcement training, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "conv-48:184": {
+      "long": {
+        "answer_type": "abstains",
+        "reason": "The passages mention meeting the neighbor Anna and a yoga event in July, but nothing about a free gardening class on 16 September 2023, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "short": {
+        "answer_type": "supported",
+        "reason": "On 17 September Deborah says that 'yesterday' (16 September) she and her neighbor ran a free gardening class that people of any age joined, which supports the answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D29:1"
+        ]
+      }
+    }
+  },
+  "left": "short",
+  "left_correct": 30,
+  "left_only": [
+    "conv-48:184"
+  ],
+  "n": 80,
+  "reader_models": {
+    "audit": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "reader": "gpt-6.1-sol"
+  },
+  "right": "long",
+  "right_correct": 39,
+  "right_only": [
+    "conv-26:92",
+    "conv-30:55",
+    "conv-30:6",
+    "conv-41:71",
+    "conv-43:12",
+    "conv-43:89",
+    "conv-44:70",
+    "conv-44:81",
+    "conv-44:82",
+    "conv-49:120"
+  ],
+  "sampled": [
+    "conv-30:6",
+    "conv-43:89",
+    "conv-44:70",
+    "conv-48:184"
+  ],
+  "selected_correctness_by_case": {
+    "conv-26:128": {
+      "long": true,
+      "short": true
+    },
+    "conv-26:131": {
+      "long": true,
+      "short": true
+    },
+    "conv-26:31": {
+      "long": false,
+      "short": false
+    },
+    "conv-26:53": {
+      "long": true,
+      "short": true
+    },
+    "conv-26:58": {
+      "long": true,
+      "short": true
+    },
+    "conv-26:85": {
+      "long": false,
+      "short": false
+    },
+    "conv-26:86": {
+      "long": false,
+      "short": false
+    },
+    "conv-26:92": {
+      "long": true,
+      "short": false
+    },
+    "conv-30:34": {
+      "long": true,
+      "short": true
+    },
+    "conv-30:36": {
+      "long": true,
+      "short": true
+    },
+    "conv-30:47": {
+      "long": false,
+      "short": false
+    },
+    "conv-30:51": {
+      "long": false,
+      "short": false
+    },
+    "conv-30:55": {
+      "long": true,
+      "short": false
+    },
+    "conv-30:6": {
+      "long": true,
+      "short": false
+    },
+    "conv-30:67": {
+      "long": false,
+      "short": false
+    },
+    "conv-30:71": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:10": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:113": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:116": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:140": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:150": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:43": {
+      "long": true,
+      "short": true
+    },
+    "conv-41:5": {
+      "long": false,
+      "short": false
+    },
+    "conv-41:71": {
+      "long": true,
+      "short": false
+    },
+    "conv-42:106": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:107": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:119": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:122": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:176": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:177": {
+      "long": false,
+      "short": false
+    },
+    "conv-42:29": {
+      "long": true,
+      "short": true
+    },
+    "conv-42:36": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:119": {
+      "long": false,
+      "short": false
+    },
+    "conv-43:12": {
+      "long": true,
+      "short": false
+    },
+    "conv-43:122": {
+      "long": false,
+      "short": false
+    },
+    "conv-43:131": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:158": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:160": {
+      "long": false,
+      "short": false
+    },
+    "conv-43:54": {
+      "long": true,
+      "short": true
+    },
+    "conv-43:89": {
+      "long": true,
+      "short": false
+    },
+    "conv-44:111": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:121": {
+      "long": true,
+      "short": true
+    },
+    "conv-44:4": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:61": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:70": {
+      "long": true,
+      "short": false
+    },
+    "conv-44:80": {
+      "long": false,
+      "short": false
+    },
+    "conv-44:81": {
+      "long": true,
+      "short": false
+    },
+    "conv-44:82": {
+      "long": true,
+      "short": false
+    },
+    "conv-47:111": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:132": {
+      "long": true,
+      "short": true
+    },
+    "conv-47:23": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:43": {
+      "long": true,
+      "short": true
+    },
+    "conv-47:46": {
+      "long": true,
+      "short": true
+    },
+    "conv-47:57": {
+      "long": true,
+      "short": true
+    },
+    "conv-47:86": {
+      "long": false,
+      "short": false
+    },
+    "conv-47:97": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:151": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:172": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:175": {
+      "long": true,
+      "short": true
+    },
+    "conv-48:178": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:179": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:184": {
+      "long": false,
+      "short": true
+    },
+    "conv-48:2": {
+      "long": false,
+      "short": false
+    },
+    "conv-48:68": {
+      "long": false,
+      "short": false
+    },
+    "conv-49:120": {
+      "long": true,
+      "short": false
+    },
+    "conv-49:123": {
+      "long": true,
+      "short": true
+    },
+    "conv-49:135": {
+      "long": true,
+      "short": true
+    },
+    "conv-49:139": {
+      "long": true,
+      "short": true
+    },
+    "conv-49:143": {
+      "long": true,
+      "short": true
+    },
+    "conv-49:24": {
+      "long": false,
+      "short": false
+    },
+    "conv-49:75": {
+      "long": true,
+      "short": true
+    },
+    "conv-49:85": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:106": {
+      "long": true,
+      "short": true
+    },
+    "conv-50:132": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:156": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:2": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:50": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:73": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:86": {
+      "long": false,
+      "short": false
+    },
+    "conv-50:88": {
+      "long": false,
+      "short": false
+    }
+  }
+}

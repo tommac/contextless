@@ -77,10 +77,12 @@ func EvaluatePlanTopology(units []packet.Unit) PlanTopologyMetrics {
 		m.RefuseReason = "every unit waits for the one before it, so nothing would run in parallel"
 		return m
 	}
-	// Scaling-law gate: >=4 non-repo units whose critical path is >= N-1
-	// (e.g. a long serial chain with only 1 tiny side-branch) burns ~3x tokens
-	// and amplifies serial handoff drift for negligible parallelism (ratio <= 1.34).
-	if n >= 4 && depth >= n-1 && ratio < 1.35 {
+	// Scaling-law gate: >=5 non-repo units whose critical path is >= N-1
+	// (i.e. >=4 serial waves with at most one side-branch, excluding 4-unit
+	// fork-join diamonds where width=2 across 3 waves is genuine parallelism)
+	// burns ~3x tokens and amplifies serial handoff drift for negligible
+	// parallelism (ratio < 1.35).
+	if n >= 5 && depth >= n-1 && ratio < 1.35 {
 		m.AllowFanOut = false
 		m.RefuseReason = fmt.Sprintf("plan has %d units across %d serial waves (parallelism %.2fx < 1.35x); collapsing to one call to avoid serial handoff drift", n, depth, ratio)
 		return m

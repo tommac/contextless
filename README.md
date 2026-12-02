@@ -21,9 +21,9 @@ Read every claim in this file at the level of evidence given here.
 | A small exact packet beats sending the whole conversation | Both tests: +0.161 and +0.172. Described, not the contrast the rule tested | Observed twice, not a declared test |
 | Paragraph-sized pieces put the answer in the packet about as often as whole turns, in smaller packets | 150 probe runs, no model | Retrieval only |
 | On public LongMemEval-S questions, the engine's packets answer at least as well as the whole history at about a third of the tokens | Stage 1 of a test with a fixed rule: 100 of 500 questions, the engine's own indexer, the benchmark's own judge | Observed on 100 public questions. Every arm is at the benchmark's ceiling, so the declared tests are undecided |
-| Session routing and reply adjacency raise source coverage on LongMemEval-S and LoCoMo | Replay scripts on public data, no model | Retrieval only. The scripts are Python, not the Go engine's port |
+| Session routing and reply adjacency raise source coverage on LongMemEval-S and LoCoMo | Replay scripts on public data, no model. On LongMemEval-S the Go engine's port of routing and query-grown packing gives the same count | Retrieval only |
 | Quote checking, independent review, worktree isolation, sizing and omission accounting behave as specified | The test suite, with scripted stand-ins for the model tools | Behaviour tested. Effect on answer quality not measured |
-| This is better than a tool that compacts | None yet | Not measured. No head-to-head run exists |
+| This is better than a tool that compacts | None yet. A synthetic 120-turn benchmark with a simulated compaction arm exists ([examples/public-benchmark/](examples/public-benchmark/README.md)), written by the same agent as the feature it tests | Not measured. No live head-to-head run exists |
 
 The two tests of the map used two private conversations. Their questions, packets and transcripts are not in this repository, so an outside reader cannot rerun them. The LongMemEval-S answer test uses public data: its rule, scripts, answers and judgments are in [reports/2026-11-28-longmemeval-answers/](reports/2026-11-28-longmemeval-answers/README.md) and can be rerun. The retrieval measurements and the replays use public data or synthetic fixtures and can be rerun too.
 
@@ -35,6 +35,7 @@ The code and most of the documents were written with AI coding agents, directed 
 - Each number under [Measurements](#measurements) names the script or report it came from.
 - For both answer tests the questions, the arms and the pass rule were written down before the run. The first test's rule failed, and that result is reported first.
 - The code added on 2026-11-24 was reviewed twice, independently, and each review had to reproduce the defects it reported. The fixes have tests. The defects still open are under [Known defects](#known-defects).
+- Claude, Codex and Gemini each wrote parts. Gemini (Antigravity) wrote the fixes of 2026-11-30 for most of those defects, `cx sync`, the Delta-Guard check, the container recipe, the Go port of the routed packer and the synthetic benchmark, on 2026-11-30 and 2026-12-01, without model calls. That work was done in the private repository and moved here on 2026-12-02; its own description is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Some folders hold reading material written with model assistance. They are sources and data, not findings: `research_notes/`, the two literature reports in `reports/`, the notes in `idea-vault/`, and the design proposals in the Obsidian study, which are that study's data. The [repository map](#repository-map) says which is which.
 
@@ -104,6 +105,9 @@ bin/cx chat arch-review
 # Import a Claude Code session file, a JSONL file or a Markdown transcript, word for word
 bin/cx import arch-review ~/transcripts/session.jsonl
 
+# Or keep importing what is new in a session file or folder (Claude Code, Codex, JSONL or Markdown)
+bin/cx sync arch-review ~/.claude/projects/my-repo -watch
+
 # See the packet a question would get, and why each part is in it (no model call)
 bin/cx packet arch-review -brief "What did we decide about WAL group commit latency?"
 bin/cx explain arch-review "What did we decide about WAL group commit latency?"
@@ -119,6 +123,9 @@ bin/cx attach arch-review storage ~/code/storage -verify "go test ./..." -allow 
 # Serve the workspace to other tools over MCP, or open the local inspection page
 bin/cx serve arch-review -mcp
 bin/cx ui arch-review -addr 127.0.0.1:8787
+
+# Or run the demo in the Linux container
+docker build -t contextlessai . && docker run --rm contextlessai demo
 ```
 
 | Area | Commands |
@@ -221,7 +228,7 @@ These were added late, none has a retrieval or answer measurement, and several h
 
 - `cx explain` shows, for a question, which search proposed which paragraph, how the token budget was split, and how much of the prefix would be reused.
 - `cx query`, `watch`, `stale`, `refresh`, `views` and `fork` store a question with the condition its answer depends on, so that a later change can reopen it, and answer simple count and history questions by code.
-- `cx serve <workspace> -mcp` is an MCP server over stdio with 12 tools. `cx ui` is a local page for inspecting packets, limited to its own address and origin. `cx obsidian` exports a workspace to an Obsidian vault and builds a packet from a canvas. There are also body packs (`cx pack`), weight tuning on probes (`cx tune`), and opt-in HTTP adapters for three vendor APIs.
+- `cx serve <workspace> -mcp` is an MCP server over stdio with 14 tools, including the map of notes (`cx_atlas_map`) and notes about past failures (`cx_failure_notes`). `cx ui` is a local page for inspecting packets and the map, limited to its own address and origin; `-writable` lets it append turns. `cx sync` imports what is new in a session file, once or with `-watch`. `cx obsidian` exports a workspace to an Obsidian vault and builds a packet from a canvas. There are also body packs (`cx pack`), weight tuning on probes (`cx tune`), and opt-in HTTP adapters for three vendor APIs.
 - `apps/macos` is a small SwiftUI window over the `cx` binary.
 
 ## Measurements
@@ -295,6 +302,8 @@ These rows count whether source text reached an 8,000-byte packet. No model ran.
 | LoCoMo-10, 1,533 eligible questions | Every annotated source turn in the packet | 890 (58.1%) | 958 (62.5%) | 84 won, 16 lost, a gain in each of the 10 dialogues. The literal answer was kept for 361 against 330 of 478 |
 | ContextBench, 8 histories of 12,800 log rows, 192 questions | Exact counts and id lookups | 192 by scanning 203.8 MB | 192 by reading 5,738 bytes | The index was built in one pass over 11.4 MB using the published record grammar. In the warm replay the scan took about 75 ms and the index about 120 ms, so the saving is in bytes read, not time |
 
+The Go engine's port of session routing and query-grown packing (`internal/packet`, run with `go run ./docs/experiments/longmem -data <file> -eval-pack`) reproduces the LongMemEval-S row: 343 to 380 of 470, 37 won and 0 lost. On the literal answer it keeps 151 of 170 against 145 (10 won, 4 lost), and 139 against 137 of the 157 whose answer is not in the question. Rerun on 2026-12-02 over all 500 histories in 76 seconds.
+
 A speaker-attribution check on LoCoMo is in [docs/experiments/locomo/](docs/experiments/locomo/README.md).
 
 ### Paragraphs against whole turns
@@ -320,17 +329,26 @@ This study was rated by models, not people. It has 8 distinct problems, about 54
 
 Across four rounds, 144 design proposals written by models were scored with their source hidden ([round 1](examples/obsidian/creativity-study/README.md), [round 2](examples/obsidian/creativity-study2/README.md), [round 3](examples/obsidian/creativity-study3/README.md), [round 4](examples/obsidian/creativity-study4/README.md)). Proposals written from notes that a person had linked on a canvas, with labels such as `constrains` and `falsifies`, were rated higher on feasibility and on how well their tests discriminate than proposals written from search or from no notes. Revising a draft with the linked notes raised its originality rating in 12 of 16 pairs. It did not fix weak test designs in the draft.
 
+### Smaller studies, 2026-11-27 and 28
+
+Each has its protocol, data and a model-free replay in its folder. Each is small, and each used one reader.
+
+- **When a reader reopens the source** ([examples/atlas-reopen/](examples/atlas-reopen/README.md)). In eight pairs of short synthetic records, the same note could describe an unchanged original or one with a later silent correction. Across two repeats, reopening when the reader chose to recovered 1 of 16 corrected answers; always opening the source recovered 16 of 16. In a separate panel, the reader asked for every visibly missing detail.
+- **Notes about a failure** ([examples/obsidian/failure-notes/](examples/obsidian/failure-notes/README.md)). Across 72 executable selection rules written by a model, a note about a failed approach cut repeated mistakes by 16.25 points and lowered complete evidence recovery by 1.78 points, short of the rule set before the run. On a separate 119-question LoCoMo transfer, literal text search led.
+- **A longer archive** ([docs/experiments/answer_pairs/](docs/experiments/answer_pairs/fresh/README.md)). On 80 LoCoMo questions chosen before ranking, searching the whole conversation answered 39 correctly against 30 for the recent half, with four excerpts each. All ten gains found evidence older than the cutoff.
+- **Originality and real traffic** ([examples/obsidian/creativity-transfer/](examples/obsidian/creativity-transfer/README.md)). 80 frozen cache policies replayed on 54 public cache traces: drafts revised with selected notes scored 26.11% held-out hits, drafts revised without notes 26.22%. Choosing a proposal by a short trial gained 2.17 points over choosing by its originality rating.
+- **Finding stored answers an announcement changes** ([examples/answer_watch/tzdb/confirmation/](examples/answer_watch/tzdb/confirmation/README.md)). Six IANA time-zone announcements changed the UTC times of 61 scheduled local noons. Matching old place names found 50 after checking 77 locations; full-text search found the same 50 after checking 226. Both missed Vancouver and Edmonton, where the bulletins used province names.
+
 ## Known defects
 
-From the audit in [docs/ROADMAP.md](docs/ROADMAP.md). The security defects that audit found (path traversal through ids, a dashboard that answered any origin, a non-atomic plan checkpoint, quotes counted as verified when absent) are fixed, each with a test. These are open:
+From the audit in [docs/ROADMAP.md](docs/ROADMAP.md). The security defects that audit found (path traversal through ids, a dashboard that answered any origin, a non-atomic plan checkpoint, quotes counted as verified when absent) are fixed, each with a test.
 
-- **`cx views`** (experimental) is wrong in ordinary cases. Carding an older turn can reopen a value that was replaced. It does not read negation, so "do not set pool_size=999" is taken as setting it. It tracks one time axis, not two.
-- **`cx fork -as-of`** (experimental) cuts turns, facts and decisions at the chosen point but copies threads and entities whole, and makes manually retracted records active again.
-- **`cx explain`** overstates. `-drop` removes items from a built packet without selecting again, so it does not show cause. Its "percent of OPT" figure is measured against a stand-in objective, not the selector that built the packet. Its cost is a price table times token counts.
-- **The plan gate** refuses some plans on a ratio taken from a paper and fitted to nothing here. It and the plan scheduler changed the default with no `cx compare` run.
-- **Packets.** An excerpt cut from inside a code block can leave a Markdown fence open. A reviewer cannot ask for more text.
-- **Receipts.** Asking a receipt's own question again marks it stale, and three of the condition kinds it derives are never evaluated. Resuming a count query compares three sampled records only.
-- **Others.** `cx merge` says "verified" when the repository has no verify command. `cx tune` picks its winner by its held-out probes, so the held-out gain it reports is biased. The direct HTTP adapters ignore a stream's error event and a stop for length, so a cut-off answer counts as complete. The body pack is read by nothing.
+Most of the correctness defects were fixed on 2026-11-28 and 2026-11-30, each with a test (the `TestAuditFixes` tests in `internal/engine/audit_fixes_test.go`, among others): `cx views` now reads negation and rebuilds a key's history in order; `cx fork -as-of` trims threads and entities and keeps retractions; `cx explain -drop` selects again without the dropped items; the plan gate is off unless `plan_topology_gate` is set; a receipt's own question no longer marks it stale, and all its condition kinds are evaluated; resuming a count compares every matched record; `cx merge` says when nothing verified it; `cx tune` reports on probes it did not choose with; excerpts close an open Markdown fence; the direct HTTP adapters report a stream's error event or a missing end; and a malformed body pack is refused without a crash. These are open:
+
+- **`cx views`** (experimental) tracks one time axis, not two.
+- **`cx explain`.** Its coverage score is measured against a stand-in objective, not the selector that built the packet. Its cost is a price table times token counts.
+- **Packets.** A reviewer cannot ask for more text.
+- **Others.** The direct HTTP adapters still count an answer that stopped at its length limit as complete. The body pack is read by nothing. None of the fixes above has been measured on answers.
 
 ## Limits of the evidence
 

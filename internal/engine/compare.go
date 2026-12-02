@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/tommac/contextless/internal/config"
+	"github.com/tommac/contextless/internal/providers"
 	"github.com/tommac/contextless/internal/vault"
 )
 
@@ -37,18 +38,25 @@ type TrialResult struct {
 	Units   int    `json:"units"`
 	Runs    int    `json:"runs"`
 	// Input is the whole prompt side; Uncached, CacheRead and CacheWrite
-	// are its parts as billed. USD is what the CLIs reported, for USDRuns
-	// of the Runs (0 on subscription CLIs that report no price).
-	Input      int     `json:"input_tokens"`
-	Uncached   int     `json:"uncached_tokens"`
-	CacheRead  int     `json:"cache_read_tokens"`
-	CacheWrite int     `json:"cache_write_tokens"`
-	Output     int     `json:"output_tokens"`
-	USD        float64 `json:"usd_reported"`
-	USDRuns    int     `json:"usd_runs"`
-	RunMs      int64   `json:"run_ms"`  // summed over the runs
-	WallMs     int64   `json:"wall_ms"` // elapsed, start to answer
-	Error      string  `json:"error,omitempty"`
+	// are its parts. USD sums CLI-reported cost or direct API rate-card
+	// estimates for USDRuns of the Runs.
+	// AnswerBytes counts only the adopted answer. VisibleOutputBytes also
+	// includes handoff structure and is measured only on VisibleOutputRuns.
+	AnswerBytes        int     `json:"answer_bytes"`
+	VisibleOutputBytes int     `json:"visible_output_bytes"`
+	VisibleOutputRuns  int     `json:"visible_output_runs"`
+	MissingTokenRuns   int     `json:"missing_token_runs"`
+	AccountingError    string  `json:"accounting_error,omitempty"`
+	Input              int     `json:"input_tokens"`
+	Uncached           int     `json:"uncached_tokens"`
+	CacheRead          int     `json:"cache_read_tokens"`
+	CacheWrite         int     `json:"cache_write_tokens"`
+	Output             int     `json:"output_tokens"`
+	USD                float64 `json:"usd_reported"`
+	USDRuns            int     `json:"usd_runs"`
+	RunMs              int64   `json:"run_ms"`  // summed over the runs
+	WallMs             int64   `json:"wall_ms"` // elapsed, start to answer
+	Error              string  `json:"error,omitempty"`
 }
 
 // Trial appends msg as the next user message and answers it in one arm
@@ -66,30 +74,57 @@ func (e *Engine) Trial(ctx context.Context, msg, arm string) TrialResult {
 	o, err := e.respondAs(ctx, user, arm)
 	e.indexTurn(user, nil)
 	r.WallMs = time.Since(start).Milliseconds()
-	r.Answer, r.Author, r.Planned, r.Runs = o.Answer, o.Author, o.Planned, len(o.Runs)
+	r.Answer, r.Author, r.Planned, r.AnswerBytes = o.Answer, o.Author, o.Planned, len(o.Answer)
 	for _, it := range o.Supplied {
 		if strings.HasPrefix(it.ID, "unit-") && it.ID != "unit-comparison" {
 			r.Units++
 		}
 	}
-	for _, ri := range o.Runs {
-		if row, ok := e.S.RunRow(ri.ID); ok {
-			r.Input += row.InputTokens
-			r.CacheRead += row.CachedTokens
-			r.CacheWrite += row.CacheWriteTokens
-			r.Uncached += max(row.InputTokens-row.CachedTokens-row.CacheWriteTokens, 0)
-			r.Output += row.OutputTokens
-			r.USD += row.USDReported
-			if row.HasUSD {
-				r.USDRuns++
-			}
-			r.RunMs += row.WallMs
+	rows, lookupErr := e.S.RunsForFocus(user.ID)
+	if lookupErr != nil {
+		r.AccountingError = lookupErr.Error()
+	}
+	r.Runs = len(rows)
+	for _, row := range rows {
+		visible, complete := trialUsageCoverage(filepath.Join(e.RunsDir, row.ID, providers.FileUsage))
+		if !complete {
+			r.MissingTokenRuns++
 		}
+		if visible != nil {
+			r.VisibleOutputRuns++
+			r.VisibleOutputBytes += *visible
+		}
+		r.Input += row.InputTokens
+		r.CacheRead += row.CachedTokens
+		r.CacheWrite += row.CacheWriteTokens
+		r.Uncached += max(row.InputTokens-row.CachedTokens-row.CacheWriteTokens, 0)
+		r.Output += row.OutputTokens
+		r.USD += row.USDReported
+		if row.HasUSD {
+			r.USDRuns++
+		}
+		r.RunMs += row.WallMs
 	}
 	if err != nil {
 		r.Error = err.Error()
 	}
 	return r
+}
+
+// Historical usage files lacked a completeness marker and used numeric zero
+// for missing counts. Preserve available totals without asserting full coverage.
+func trialUsageCoverage(path string) (visible *int, complete bool) {
+	var meter struct {
+		Missing *bool `json:"token_counts_missing"`
+		Input   *int  `json:"input_tokens"`
+		Output  *int  `json:"output_tokens"`
+		Visible *int  `json:"visible_output_bytes"`
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || json.Unmarshal(b, &meter) != nil {
+		return nil, false
+	}
+	return meter.Visible, meter.Input != nil && meter.Output != nil && meter.Missing != nil && !*meter.Missing
 }
 
 // CopyWorkspace copies workspace from to a new workspace to, for a trial:
@@ -225,11 +260,12 @@ func WriteCompare(dir string, items []CompareItem) error {
 // CompareSummary totals each arm's cost over the messages.
 func CompareSummary(items []CompareItem) string {
 	type tot struct {
-		n, planned, units, runs, failed int
-		in, uncached, read, write, out  int
-		usd                             float64
-		usdRuns                         int
-		runMs, wallMs                   int64
+		n, planned, units, runs, failed                                           int
+		in, uncached, read, write, out                                            int
+		usd                                                                       float64
+		usdRuns                                                                   int
+		missingTokens, visibleRuns, visibleBytes, answerBytes, accountingFailures int
+		runMs, wallMs                                                             int64
 	}
 	by := map[string]*tot{}
 	var order []string
@@ -251,6 +287,13 @@ func CompareSummary(items []CompareItem) string {
 			x.usd += t.USD
 			x.usdRuns += t.USDRuns
 			x.out += t.Output
+			x.missingTokens += t.MissingTokenRuns
+			x.visibleRuns += t.VisibleOutputRuns
+			x.visibleBytes += t.VisibleOutputBytes
+			x.answerBytes += t.AnswerBytes
+			if t.AccountingError != "" {
+				x.accountingFailures++
+			}
 			x.runMs += t.RunMs
 			x.wallMs += t.WallMs
 			if t.Planned {
@@ -262,14 +305,14 @@ func CompareSummary(items []CompareItem) string {
 		}
 	}
 	var b strings.Builder
-	b.WriteString("| Arm | Messages | Planned | Units | Runs | Input tokens | Uncached | Cache read | Cache write | Output tokens | Reported USD (runs) | Run time (s) | Wall time (s) | Failed |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| Arm | Messages | Planned | Units | Runs | Input tokens | Uncached | Cache read | Cache write | Output tokens | Runs missing token counts | Visible output bytes (runs) | Answer bytes | USD (runs) | Run time (s) | Wall time (s) | Failed | Accounting errors |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, a := range order {
 		x := by[a]
-		fmt.Fprintf(&b, "| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %.4f (%d) | %.0f | %.0f | %d |\n", a, x.n, x.planned, x.units, x.runs, x.in,
-			x.uncached, x.read, x.write, x.out, x.usd, x.usdRuns,
-			float64(x.runMs)/1000, float64(x.wallMs)/1000, x.failed)
+		fmt.Fprintf(&b, "| %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d (%d) | %d | %.4f (%d) | %.0f | %.0f | %d | %d |\n", a, x.n, x.planned, x.units, x.runs, x.in,
+			x.uncached, x.read, x.write, x.out, x.missingTokens, x.visibleBytes, x.visibleRuns, x.answerBytes, x.usd, x.usdRuns,
+			float64(x.runMs)/1000, float64(x.wallMs)/1000, x.failed, x.accountingFailures)
 	}
-	b.WriteString("\nTokens are what the providers reported (0 where a CLI reports none). Planned counts trials the plan path actually fanned out.\n")
+	b.WriteString("\nTokens sum available counters across all attempts, including failed calls. Runs missing token counts had incomplete, absent or unverified historical token telemetry. Direct API dollar figures use profile rates, and CLI dollar figures use provider-reported cost. Visible bytes cover the indicated runs. Answer bytes count adopted answer text. Planned counts trials the plan path actually fanned out.\n")
 	return b.String()
 }
 

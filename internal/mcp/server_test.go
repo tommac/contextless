@@ -104,6 +104,9 @@ func TestMCPStdioServerFullLifecycle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"cx_pack_status","arguments":{"build":true,"verify":true}}}`,
 		`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"cx_key_view","arguments":{"key":"pool_size"}}}`,
 		`{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"cx_fork_workspace","arguments":{"target":"mcpfork","as_of_seq":2}}}`,
+		`{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"cx_atlas_map","arguments":{"query":"pool_size","include_uncovered":true}}}`,
+		`{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"cx_failure_notes","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":20,"method":"resources/read","params":{"uri":"cx://atlas"}}`,
 	}, "\n") + "\n"
 	out.Reset()
 	if err := srv.Serve(context.Background(), strings.NewReader(extraReqs), &out); err != nil {

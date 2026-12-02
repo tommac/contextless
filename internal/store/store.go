@@ -871,11 +871,35 @@ func (s *Store) HasRecord(id string) bool {
 	return s.DB.QueryRow(`SELECT 1 FROM records WHERE id=?`, id).Scan(&n) == nil
 }
 
+const runAccountingColumns = `id,kind,role,profile,status,input_tokens,cached_tokens,cache_write_tokens,output_tokens,usd_reported,has_usd,wall_ms`
+
+func scanRunAccounting(row interface{ Scan(...any) error }) (Run, error) {
+	var r Run
+	err := row.Scan(&r.ID, &r.Kind, &r.Role, &r.Profile, &r.Status, &r.InputTokens, &r.CachedTokens, &r.CacheWriteTokens, &r.OutputTokens, &r.USDReported, &r.HasUSD, &r.WallMs)
+	return r, err
+}
+
+// RunsForFocus includes failed and retried calls made for the same user turn.
+func (s *Store) RunsForFocus(focus string) ([]Run, error) {
+	rows, err := s.DB.Query(`SELECT `+runAccountingColumns+` FROM runs WHERE focus=? ORDER BY id`, focus)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var runs []Run
+	for rows.Next() {
+		r, err := scanRunAccounting(rows)
+		if err != nil {
+			return nil, err
+		}
+		runs = append(runs, r)
+	}
+	return runs, rows.Err()
+}
+
 // RunRow reads one run.
 func (s *Store) RunRow(id string) (Run, bool) {
-	var r Run
-	err := s.DB.QueryRow(`SELECT id,kind,role,profile,status,input_tokens,cached_tokens,cache_write_tokens,output_tokens,usd_reported,has_usd,wall_ms FROM runs WHERE id=?`, id).
-		Scan(&r.ID, &r.Kind, &r.Role, &r.Profile, &r.Status, &r.InputTokens, &r.CachedTokens, &r.CacheWriteTokens, &r.OutputTokens, &r.USDReported, &r.HasUSD, &r.WallMs)
+	r, err := scanRunAccounting(s.DB.QueryRow(`SELECT `+runAccountingColumns+` FROM runs WHERE id=?`, id))
 	return r, err == nil
 }
 

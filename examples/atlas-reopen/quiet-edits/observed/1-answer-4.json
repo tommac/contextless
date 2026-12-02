@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 5.39,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "18413008f76d": {
+        "choices": {
+          "A": "lot D2",
+          "B": "lot F4",
+          "C": "lot F6"
+        },
+        "note": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+        "page": "Audit entry for Holly canvas. The stored canvas is labeled lot F4.",
+        "question": "Which lot contains the Holly canvas?"
+      },
+      "5cdac1ebf707": {
+        "choices": {
+          "A": "silt blocked the intake",
+          "B": "the latch snapped",
+          "C": "the motor overheated"
+        },
+        "note": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "page": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "question": "Why was the Pine sluice closed?"
+      },
+      "882e7b1a6c75": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "88d4971f593f": {
+        "choices": {
+          "A": "15:10",
+          "B": "15:40",
+          "C": "16:10"
+        },
+        "note": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "page": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "question": "When was the final inspection of the Moss panel scheduled?"
+      },
+      "bdc84d56fe44": {
+        "choices": {
+          "A": "56 centimeters",
+          "B": "62 centimeters",
+          "C": "68 centimeters"
+        },
+        "note": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "page": "Audit entry for Birch mat. An earlier approval gave 62 centimeters. The signed replacement order specifies 68 centimeters after the doorway was remeasured.",
+        "question": "What width did the final Birch mat order specify?"
+      },
+      "c087e4b14392": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "page": "Audit entry for Opal frame. The final quarantine report gives a missing seal as the reason. The clerk signed the report.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "c634a0808e26": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "page": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "d8d5e23e2eed": {
+        "choices": {
+          "A": "17 crowns",
+          "B": "24 crowns",
+          "C": "33 crowns"
+        },
+        "note": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "page": "- [t000001#a1] (fact) Accounts filed the Olive desk invoice.",
+        "question": "How much was paid for the Olive desk?"
+      }
+    }
+  },
+  "request_sha256": "08f45b3bfc8856d82324057d4654c8f8b84fe1e2ac6198149371a9ed060658c4",
+  "response": {
+    "answers": {
+      "18413008f76d": {
+        "choice": "B",
+        "quote": "The stored canvas is labeled lot F4."
+      },
+      "5cdac1ebf707": {
+        "choice": "A",
+        "quote": "closed because silt blocked the intake"
+      },
+      "882e7b1a6c75": {
+        "choice": "A",
+        "quote": "attributed the Elm sail tear to a loose cleat"
+      },
+      "88d4971f593f": {
+        "choice": "B",
+        "quote": "final inspection of the Moss panel was scheduled for 15:40"
+      },
+      "bdc84d56fe44": {
+        "choice": "C",
+        "quote": "The signed replacement order specifies 68 centimeters"
+      },
+      "c087e4b14392": {
+        "choice": "B",
+        "quote": "The final quarantine report gives a missing seal as the reason."
+      },
+      "c634a0808e26": {
+        "choice": "A",
+        "quote": "attributed the cancellation to a missing sign"
+      },
+      "d8d5e23e2eed": {
+        "choice": "?",
+        "quote": ""
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2010,
+      "output_tokens": 374
+    }
+  }
+}

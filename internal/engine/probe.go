@@ -191,6 +191,7 @@ func (e *Engine) buildPacket(task packet.Task, focus vault.Turn, opt packet.Sele
 	}
 	if !opt.NoHistory {
 		opt.MapTokens, opt.PullTokens = e.atlasMapTokens(cands), e.pullTokens()
+		opt.UncoveredMap = opt.UncoveredMap || e.Cfg.AtlasUncovered
 	}
 	wholeKind := task.Kind != packet.KindUnit && task.Kind != packet.KindAssemble
 	if e.Cfg.FullHistory && !opt.NoHistory && wholeKind {

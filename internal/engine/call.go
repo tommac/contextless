@@ -408,6 +408,9 @@ func (e *Engine) execute(ctx context.Context, spec callSpec, task packet.Task, s
 // readHandoff returns the terminal handoff JSON from the file, from the
 // model's final text, or from stdout, in that order; nil when none.
 func (e *Engine) readHandoff(path string, out providers.RunOutcome) []byte {
+	if out.StreamInterrupted {
+		return nil
+	}
 	if b, err := os.ReadFile(path); err == nil {
 		if raw, err := packet.ExtractJSON(b); err == nil {
 			return raw

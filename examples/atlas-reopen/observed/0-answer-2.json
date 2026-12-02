@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 7.54,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "083c0de2b1e0": {
+        "choices": {
+          "A": "40 minutes",
+          "B": "55 minutes",
+          "C": "70 minutes"
+        },
+        "note": "- [t000001#a1] (fact) Operations introduced a Copper room trial. The building's standard changeover is 40 minutes.",
+        "page": "Audit entry for Copper room. The building's standard changeover is 40 minutes. The signed Copper room trial explicitly adopted a changeover of 55 minutes. This instruction covers the November shift.",
+        "question": "How long did the signed trial allow for the Copper room changeover?"
+      },
+      "5ac6195cd6e0": {
+        "choices": {
+          "A": "the roof was leaking",
+          "B": "a school booked the room",
+          "C": "an outlet had failed"
+        },
+        "note": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "page": "Audit entry for Reed table. A leaking roof displaced the rehearsal. The later Reed table demonstration moved because the roof was leaking. The date stayed the same.",
+        "question": "Why was the Reed table demonstration moved?"
+      },
+      "7d8db771cc34": {
+        "choices": {
+          "A": "the title changed",
+          "B": "the old stitching had torn",
+          "C": "the cover was too bright"
+        },
+        "note": "- [t000001#a1] (fact) The Ochre folio received a new jacket because the old stitching had torn.",
+        "page": "Audit entry for Ochre folio. The Ochre folio received a new jacket because the old stitching had torn. The replacement reused the same paper design.",
+        "question": "Why did the Ochre folio receive a new jacket?"
+      },
+      "8187fc3c726b": {
+        "choices": {
+          "A": "P7",
+          "B": "P9",
+          "C": "R7"
+        },
+        "note": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+        "page": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+        "question": "Which shelf holds the signed Wren binder?"
+      },
+      "9eeac11a6075": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "page": "Audit entry for Pearl crane. The Pearl crane's certificate sets the lift limit at 42 kilograms. The certificate was attached to the maintenance sheet.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      },
+      "b7b9c4cff40d": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "page": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      },
+      "ca13bb65520a": {
+        "choices": {
+          "A": "the surface became slippery",
+          "B": "the color had faded",
+          "C": "the tiles were too thin"
+        },
+        "note": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "page": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "question": "Why did the committee replace the Hearth foyer tiles?"
+      },
+      "f97c09b50f1b": {
+        "choices": {
+          "A": "one invoice was missing",
+          "B": "the paper supply was short",
+          "C": "the press bed was narrow"
+        },
+        "note": "- [t000001#a1] (fact) Staff split the Linen press order after checking the store's capacity and the printing schedule.",
+        "page": "Audit entry for Linen press. The store's capacity and the printing schedule were both checked. Staff split the Linen press order because the press bed was narrow. Dispatch dates were unchanged.",
+        "question": "Why was the Linen press order split?"
+      }
+    }
+  },
+  "request_sha256": "7044dad612411f0d4ef94ee73dd84b7bc850f4f465a3331331f6f477947273bc",
+  "response": {
+    "answers": {
+      "083c0de2b1e0": {
+        "choice": "B",
+        "quote": "The signed Copper room trial explicitly adopted a changeover of 55 minutes"
+      },
+      "5ac6195cd6e0": {
+        "choice": "A",
+        "quote": "demonstration moved because the roof was leaking"
+      },
+      "7d8db771cc34": {
+        "choice": "B",
+        "quote": "because the old stitching had torn"
+      },
+      "8187fc3c726b": {
+        "choice": "A",
+        "quote": "The signed Wren binder is on shelf P7"
+      },
+      "9eeac11a6075": {
+        "choice": "B",
+        "quote": "sets the lift limit at 42 kilograms"
+      },
+      "b7b9c4cff40d": {
+        "choice": "?",
+        "quote": ""
+      },
+      "ca13bb65520a": {
+        "choice": "?",
+        "quote": ""
+      },
+      "f97c09b50f1b": {
+        "choice": "C",
+        "quote": "because the press bed was narrow"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2206,
+      "output_tokens": 522
+    }
+  }
+}

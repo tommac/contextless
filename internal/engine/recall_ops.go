@@ -42,6 +42,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 	}
 
 	const maxOps = 6
+	revisionBudget := e.Cfg.AtlasMapTokens / 4
+	if pull := e.pullTokens(); pull > 0 {
+		revisionBudget = min(revisionBudget, pull)
+	}
 	for idx, op := range ops {
 		if idx >= maxOps {
 			notes = append(notes, fmt.Sprintf("Only %d recall_ops run at once; remaining operations were skipped.", maxOps))
@@ -67,10 +71,8 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 		case "notes":
 			// The map lines of the notes under a topic, or matching search
 			// words: how a reader opens what an overfull map folded away.
-			item, note := e.opNotes(target, op.Limit, maxSeq, idx)
-			if item != nil {
-				extras = append(extras, *item)
-			}
+			items, note := e.opNotes(target, op.Limit, maxSeq, idx, &revisionBudget)
+			extras = append(extras, items...)
 			notes = append(notes, note)
 
 		case "exchange":

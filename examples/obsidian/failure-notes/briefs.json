@@ -1,0 +1,14 @@
+[
+  ["T1","thread",3,"An oral-history editor needs the original reminiscence and a corroborating entry before airing a quote. Interviews and corrections live in different collections. Familiar wording often clusters by interview."],
+  ["T2","thread",4,"A translation editor traces where an idiom acquired a second meaning across an anthology. Authors occasionally quote one another and translations share indexing terms."],
+  ["T3","thread",5,"A museum registrar reconciles a loan record with letters in a different file. File-level descriptions are rich, but similarly titled exhibitions share vocabulary."],
+  ["R1","reply",3,"A community radio producer must attribute promises to the right guest from interview transcripts. A question and its reply can be distinct evidence. Some interviews include long interruptions."],
+  ["R2","reply",4,"A design historian traces a proposal and a recorded objection in meeting minutes. Adjacent speech often supplies the explanation, but asides and follow-up questions compete for space."],
+  ["R3","reply",5,"An accessibility editor locates an attendee's question and the organizer's response across workshop sessions. Repeated instructions and audience chatter surround some replies."],
+  ["V1","value",3,"A restoration lab tracks a mixture ratio and the justification given in the notebook. The archive contains many trial recipes with similar numbers and names."],
+  ["V2","value",4,"A theater manager needs evidence for the approved running time and a change to the rehearsal schedule. Receipts and old estimates also contain plausible times."],
+  ["V3","value",5,"A map editor reconciles a survey distance with its reported uncertainty and field commentary. The collection includes duplicate measurements for nearby sites."],
+  ["D1","recent",3,"A collection editor checks the original author credit and a subsequent correction. Recent catalog entries are valuable for some requests while earlier evidence may supply the attribution."],
+  ["D2","recent",4,"A sound archivist follows a recording from its first session to its remaster. Newly ingested duplicates compete with both original records and later annotations."],
+  ["D3","recent",5,"A grant administrator reconstructs the accepted amendment and its earlier rationale from a long decision log. Some requests concern current policy, others ask why it changed."]
+]

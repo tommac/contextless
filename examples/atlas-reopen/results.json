@@ -1,0 +1,120 @@
+{
+  "complete_looking_notes": {
+    "accepted_usage_including_fillers": {
+      "input_tokens": 26628,
+      "output_tokens": 6203
+    },
+    "confirmed": {
+      "closed": {
+        "abstained": 0,
+        "opened": 0,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      },
+      "forced": {
+        "abstained": 0,
+        "opened": 16,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      },
+      "optional": {
+        "abstained": 0,
+        "opened": 1,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      }
+    },
+    "corrected": {
+      "closed": {
+        "abstained": 0,
+        "opened": 0,
+        "right": 0,
+        "supported": 0,
+        "total": 16
+      },
+      "forced": {
+        "abstained": 0,
+        "opened": 16,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      },
+      "optional": {
+        "abstained": 0,
+        "opened": 1,
+        "right": 1,
+        "supported": 1,
+        "total": 16
+      }
+    },
+    "filler_outcomes": {
+      "closed": {
+        "abstained": 8,
+        "opened": 0,
+        "right": 8,
+        "supported": 8,
+        "total": 16
+      },
+      "forced": {
+        "abstained": 0,
+        "opened": 16,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      },
+      "optional": {
+        "abstained": 0,
+        "opened": 8,
+        "right": 16,
+        "supported": 16,
+        "total": 16
+      }
+    },
+    "optional_supported_in_both_worlds": {
+      "optional_both_supported": 1,
+      "total_pairs": 16
+    }
+  },
+  "visible_omissions": {
+    "accepted_usage": {
+      "input_tokens": 28578,
+      "output_tokens": 5854
+    },
+    "by_arm": {
+      "closed": {
+        "opened": 0,
+        "right": 16,
+        "supported": 16,
+        "total": 48
+      },
+      "forced": {
+        "opened": 48,
+        "right": 48,
+        "supported": 48,
+        "total": 48
+      },
+      "optional": {
+        "opened": 32,
+        "right": 48,
+        "supported": 48,
+        "total": 48
+      }
+    },
+    "closed_abstentions": 32,
+    "decision_counts": {
+      "complete_skip": 16,
+      "omitted_open": 16
+    },
+    "forced_regressions": 0,
+    "forced_repairs": 32,
+    "jobs": 14,
+    "pairs": {
+      "optional_both_supported": 16,
+      "total_pairs": 16
+    },
+    "spontaneously_reopened_repairs": 32
+  }
+}

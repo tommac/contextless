@@ -649,5 +649,73 @@ func (e *Engine) Reindex() error {
 			return err
 		}
 	}
+	if lastSeq, lerr := e.V.LastSeq(); lerr == nil {
+		_ = e.S.SetMeta("views_ver", viewsSchemaVersion)
+		_ = e.S.SetMeta("views_seq", fmt.Sprintf("%d", lastSeq))
+	}
+	return nil
+}
+
+const viewsSchemaVersion = "2"
+
+// EnsureViewsIndexed backfills key_history and rare_keys on workspaces created
+// before materialized views (or after extractor rule updates) so `cx views`
+// never falsely reports empty assertions on an existing workspace.
+func (e *Engine) EnsureViewsIndexed() error {
+	if e.S == nil || e.S.ReadOnly {
+		return nil
+	}
+	lastSeq, err := e.V.LastSeq()
+	if err != nil || lastSeq == 0 {
+		return err
+	}
+	curVer := e.S.Meta("views_ver")
+	var curSeq int
+	_, _ = fmt.Sscanf(e.S.Meta("views_seq"), "%d", &curSeq)
+	if curVer == viewsSchemaVersion && curSeq >= lastSeq {
+		return nil
+	}
+	turns, err := e.V.Turns()
+	if err != nil {
+		return err
+	}
+	startSeq := 1
+	if curVer != viewsSchemaVersion {
+		if err := e.S.ResetViews(); err != nil {
+			return err
+		}
+	} else if curSeq > 0 {
+		startSeq = curSeq + 1
+	}
+	var kvAssert []store.KeyAssertion
+	var rare []store.RareKeyRow
+	flush := func() error {
+		if len(kvAssert) == 0 && len(rare) == 0 {
+			return nil
+		}
+		err := e.S.ApplyTurnViews(kvAssert, rare)
+		kvAssert, rare = kvAssert[:0], rare[:0]
+		return err
+	}
+	for _, t := range turns {
+		if t.Seq < startSeq {
+			continue
+		}
+		for _, a := range packet.AtomsOf(t) {
+			txt := a.Text(t.Body)
+			kvAssert = append(kvAssert, store.ExtractKeyAssertions(t.Seq, a.K, txt)...)
+			rare = append(rare, store.ExtractRareTokens(t.Seq, a.K, txt)...)
+		}
+		if len(kvAssert)+len(rare) >= 2000 {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+	}
+	if err := flush(); err != nil {
+		return err
+	}
+	_ = e.S.SetMeta("views_ver", viewsSchemaVersion)
+	_ = e.S.SetMeta("views_seq", fmt.Sprintf("%d", lastSeq))
 	return nil
 }

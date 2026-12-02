@@ -1,0 +1,1293 @@
+{
+  "audit-00.json": {
+    "answers": {
+      "0f78893bfe3d9c": {
+        "answer_type": "abstains",
+        "reason": "The passages mention meeting the neighbor Anna and a yoga event in July, but nothing about a free gardening class on 16 September 2023, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "707dbf5029a6ee": {
+        "answer_type": "abstains",
+        "reason": "None of the passages state that John's top basketball goal is winning a championship; they only mention a buzzer-beater and general greetings, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "baa628347e1462": {
+        "answer_type": "abstains",
+        "reason": "The passages mention Jon loving performing and opening a studio, but none say when his group performs at a festival, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      },
+      "dc9ab226f107f9": {
+        "answer_type": "abstains",
+        "reason": "The passages mention patience, regular training and praise from September to November 2023, but none mention a May 2023 workshop or positive reinforcement training, so the answer 'unknown' is an abstention.",
+        "reference_supported": false,
+        "supporting_turns": []
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "bd1d798c834c176bc802805a6b301bd2eb4d0faa7576adae2dc5adaa9476678e",
+    "usage": {
+      "input_tokens": 2228,
+      "output_tokens": 600
+    }
+  },
+  "audit-01.json": {
+    "answers": {
+      "36c6287a11f856": {
+        "answer_type": "supported",
+        "reason": "On 17 September Deborah says that 'yesterday' (16 September) she and her neighbor ran a free gardening class that people of any age joined, which supports the answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D29:1"
+        ]
+      },
+      "9ea84055c8aaa6": {
+        "answer_type": "supported",
+        "reason": "On 11 May 2023 Audrey says she signed up for a pet-bonding workshop and describes it as a positive reinforcement training class, which matches the answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D6:2",
+          "D6:4"
+        ]
+      },
+      "fa7a6605cf0e6b": {
+        "answer_type": "supported",
+        "reason": "In D6:15 John says that winning a championship is his number one goal, which matches the reference and the proposed answer.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D6:15"
+        ]
+      },
+      "fdbaac73f64b46": {
+        "answer_type": "supported",
+        "reason": "On 20 January Jon says the festival performance is 'next month' (February 2023), and on 8 February he says it has already happened, so it was in February before the 8th.",
+        "reference_supported": true,
+        "supporting_turns": [
+          "D1:24",
+          "D5:2"
+        ]
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "3dbb07a0a6cd2d815481062b4959edac9a51e78bc851154fed515a83f6de09e5",
+    "usage": {
+      "input_tokens": 2427,
+      "output_tokens": 762
+    }
+  },
+  "judge-00.json": {
+    "answers": {
+      "87313fe67519fa": false,
+      "8800dda6c81954": true,
+      "db67c9224b883a": false,
+      "e31cf44810a507": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "8d96dfc051ab761efd86bb69ccea1b27b69abf8e06fd473f3964d4fd215b6026",
+    "usage": {
+      "input_tokens": 1047,
+      "output_tokens": 92
+    }
+  },
+  "judge-01.json": {
+    "answers": {
+      "5657da8a242f21": true,
+      "b396981c3791d7": true,
+      "dacbfd407e541b": true,
+      "f586b9f744f7db": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "74ee493cde6143d863cd046bc35b570ec68f385d29ae971919d819d5e2a41048",
+    "usage": {
+      "input_tokens": 1099,
+      "output_tokens": 53
+    }
+  },
+  "judge-02.json": {
+    "answers": {
+      "5699678c137625": false,
+      "9f866cca0bdf31": false,
+      "b3136468aab29d": true,
+      "ee35653d4f9044": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "3815f3b408c205ffd5fc13035eb7f0a7630ff6e01c3a5e38e0bc8e2e51dae955",
+    "usage": {
+      "input_tokens": 1035,
+      "output_tokens": 52
+    }
+  },
+  "judge-03.json": {
+    "answers": {
+      "7629c67c4858e0": false,
+      "8a3398b0974d88": false,
+      "a75b4854516d28": true,
+      "b38b87f1093692": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "ac3d19859af602fe0493828be268512539ae3bfad8476bc39331cc9f360ee3af",
+    "usage": {
+      "input_tokens": 1045,
+      "output_tokens": 53
+    }
+  },
+  "judge-04.json": {
+    "answers": {
+      "1d3b84ee2696c3": false,
+      "474c98c752d4ad": false,
+      "6b6cfd3582cd19": false,
+      "8df9620f52f298": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "109c5d09bb999ca55ef7cb31051ff3cd3ed0e4f163420a7f1f28188deecf0ad3",
+    "usage": {
+      "input_tokens": 1041,
+      "output_tokens": 58
+    }
+  },
+  "judge-05.json": {
+    "answers": {
+      "04c9c4ab0fdabc": true,
+      "19df50190e06af": true,
+      "34c993b9b38e0d": false,
+      "5beb374070ed71": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "44be36b734785484d6da17ed6200f94cc7b1dff9a1bbc0196d641979cd8681c8",
+    "usage": {
+      "input_tokens": 1042,
+      "output_tokens": 112
+    }
+  },
+  "judge-06.json": {
+    "answers": {
+      "36597c690b7ba2": true,
+      "a5552975ca7a47": true,
+      "a6d69086663f88": true,
+      "aec1d978109d56": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "45a731162571f95570bc87475a5223693e705b009c8c4d1895033122fc24bb25",
+    "usage": {
+      "input_tokens": 1060,
+      "output_tokens": 53
+    }
+  },
+  "judge-07.json": {
+    "answers": {
+      "9f694dd1bcb28e": true,
+      "d53c9330b97b98": true,
+      "f1a05084b9770a": false,
+      "f30812d7388d63": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4f0a8b59a2b65ca07bc281703a7d733505023a66d6303c45b60ab39b2de8a72f",
+    "usage": {
+      "input_tokens": 1040,
+      "output_tokens": 56
+    }
+  },
+  "judge-08.json": {
+    "answers": {
+      "286650a470bc25": false,
+      "9d7ddd33a642be": true,
+      "a9cfd215dcf303": true,
+      "ec04306b647cbb": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "568589d8b86cad838219a95b07b4ce247a88c0cbbcd6661317c21206d906da5d",
+    "usage": {
+      "input_tokens": 1051,
+      "output_tokens": 115
+    }
+  },
+  "judge-09.json": {
+    "answers": {
+      "6194cd05ae53ef": true,
+      "7d13ce5bab1785": false,
+      "9f562d0cda85f6": false,
+      "cf1b62a0955d2a": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "34aa56391354aea781844b674690c51574b42586a78c1019c6ff0cdfd311a987",
+    "usage": {
+      "input_tokens": 1057,
+      "output_tokens": 108
+    }
+  },
+  "judge-10.json": {
+    "answers": {
+      "41a27935e5fe95": true,
+      "7b9eac19d22400": true,
+      "952aa201202a36": true,
+      "d7381250e72f96": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e1940fcbd6ecf905f45fe51a3be2cec2557901ba3e7ce69489a8a71605990ad4",
+    "usage": {
+      "input_tokens": 1067,
+      "output_tokens": 52
+    }
+  },
+  "judge-11.json": {
+    "answers": {
+      "0ae47e660ceab2": false,
+      "41bddf3cd0e631": false,
+      "bd350f0745100a": false,
+      "cd00c320b35c6d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "46876a79d1018d7d6cb07f3347904b744657505310cee566b5a015da99985f75",
+    "usage": {
+      "input_tokens": 1031,
+      "output_tokens": 57
+    }
+  },
+  "judge-12.json": {
+    "answers": {
+      "06e2a33d66370a": false,
+      "09d6cb8e372e91": false,
+      "0eaee2cf25ca99": false,
+      "352cece4816745": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "ce24d9daf714f9bcd578e3d7c5079856903988bef1e1ba96d1332cfbd5c8da03",
+    "usage": {
+      "input_tokens": 1023,
+      "output_tokens": 55
+    }
+  },
+  "judge-13.json": {
+    "answers": {
+      "09141946816dcd": true,
+      "72b4dfefaab4c7": false,
+      "8e3fd6bb0288ea": false,
+      "ad3466bccd5803": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "ef85cb4a24b871a0ef6c34ccb7095e102995af09ad946cc87b92e6687e7ec8ff",
+    "usage": {
+      "input_tokens": 1027,
+      "output_tokens": 58
+    }
+  },
+  "judge-14.json": {
+    "answers": {
+      "3d08ac5ea6c2a8": true,
+      "cefd673c6cdbaf": true,
+      "deb2fc0471faf7": false,
+      "ee58bf4d79b55d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "ad6b04021b9c4555143bd30318e21049d9d9fbbf31d84a6dea97d48b572935f9",
+    "usage": {
+      "input_tokens": 1073,
+      "output_tokens": 197
+    }
+  },
+  "judge-15.json": {
+    "answers": {
+      "0b1d45ab4b341f": true,
+      "59c3d7bc50bc6e": true,
+      "78dc02066f09a4": true,
+      "d05d3f6a9832a6": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "3cd1861d3be89ea20f783bbebae75a89e383dcb69d50d2789806a1bbb0744c77",
+    "usage": {
+      "input_tokens": 1095,
+      "output_tokens": 62
+    }
+  },
+  "judge-16.json": {
+    "answers": {
+      "0e6110de1bd439": false,
+      "30fb6ae9397d0d": false,
+      "56433dde8ab2df": true,
+      "b917f769e61010": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "8972347593c7857c12aaac858071b9e53727e4185d2995b1c223e4fccf7e0e4e",
+    "usage": {
+      "input_tokens": 1076,
+      "output_tokens": 130
+    }
+  },
+  "judge-17.json": {
+    "answers": {
+      "6c9f50662a02f9": false,
+      "74adf5ab4599d7": true,
+      "d78fe1f6149be9": true,
+      "e6f84ffbd90dff": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "aa55db900ee1b991e46997332d9c3ea6c4a56b16d61c9a9bdfd528c5a8c5f6e6",
+    "usage": {
+      "input_tokens": 1120,
+      "output_tokens": 180
+    }
+  },
+  "judge-18.json": {
+    "answers": {
+      "223ad316f024f8": true,
+      "300692bbace80f": false,
+      "43f4cd8355fff0": false,
+      "727be03dd4795f": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "70c7d07520a15fd98f051ddc2d50feed59787fd67c7ce30a08b988a55ebcb627",
+    "usage": {
+      "input_tokens": 1054,
+      "output_tokens": 52
+    }
+  },
+  "judge-19.json": {
+    "answers": {
+      "3dac912cce3a12": true,
+      "7f9492f7eae1b7": true,
+      "87fd817326943f": false,
+      "d4a1013e4a4e54": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "97794902a5a90858ba570710f80fe0c957b4345138f718daddffb6c85c2e515d",
+    "usage": {
+      "input_tokens": 1085,
+      "output_tokens": 57
+    }
+  },
+  "judge-20.json": {
+    "answers": {
+      "79e04896e93ce7": true,
+      "a485660b90d560": false,
+      "e2245909194736": true,
+      "f0b2375c65d6ed": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "242556276ab36d540eaee967eb9bc1346c5465ccbcc4945b6e4fe4b31069e0b0",
+    "usage": {
+      "input_tokens": 1050,
+      "output_tokens": 52
+    }
+  },
+  "judge-21.json": {
+    "answers": {
+      "09b60fd08639ca": true,
+      "538da9e9837587": false,
+      "b1392da3179fba": false,
+      "ea8306281bc593": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4ade11bbffdf91e00d539308a3e60007d5eaf73286938646620a188036bb40b2",
+    "usage": {
+      "input_tokens": 1046,
+      "output_tokens": 185
+    }
+  },
+  "judge-22.json": {
+    "answers": {
+      "0baa6fd497a651": false,
+      "4b122a30f26348": false,
+      "aac7bce0469236": false,
+      "b2063f92462329": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "e5673020fb591854d23be7cdbe08301ca93a8d7a0bff6a8390bc7566bdfd6920",
+    "usage": {
+      "input_tokens": 1045,
+      "output_tokens": 51
+    }
+  },
+  "judge-23.json": {
+    "answers": {
+      "18637675f508f8": false,
+      "2c99e8ac955a16": true,
+      "5efed0c89c6db5": false,
+      "66f693b1024e8c": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "091e8a19c962f29bc8eada17b0d64dc2482f7453416ae7469444c1ce6458a2f8",
+    "usage": {
+      "input_tokens": 1033,
+      "output_tokens": 55
+    }
+  },
+  "judge-24.json": {
+    "answers": {
+      "0d8ad7bfbb8e17": false,
+      "7c889969cc5373": false,
+      "a3a69d818b9cf4": true,
+      "fa8ddad070ad70": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "7f11ee3050a47f1bf6a057284f28d4dfdcd719bcdb5261d47bf730104bccdc57",
+    "usage": {
+      "input_tokens": 1069,
+      "output_tokens": 120
+    }
+  },
+  "judge-25.json": {
+    "answers": {
+      "5db5606a5a1ba1": false,
+      "a8addd4906ffe8": true,
+      "c1cb4551430e04": false,
+      "de52fc9370e4d7": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "74eeb31343d37ec6f8f713c379136604ee766da7b8aa7f783ded2780480ab12b",
+    "usage": {
+      "input_tokens": 1046,
+      "output_tokens": 59
+    }
+  },
+  "judge-26.json": {
+    "answers": {
+      "017f8d347454cb": true,
+      "26e2726c16dc4f": false,
+      "5fdbf3f34685bb": false,
+      "69c1c38e6f5fbd": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "1dadf31e4a4907225bdc1389691f869ef0f6b78c7ba8bab71e6872ad47d499fd",
+    "usage": {
+      "input_tokens": 1080,
+      "output_tokens": 142
+    }
+  },
+  "judge-27.json": {
+    "answers": {
+      "258bbb621797c4": false,
+      "bce48b7fc0da66": false,
+      "becddd9e61f697": false,
+      "db6ddecb228a88": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "6c1404090d08ef804ef4d7c43595b930199af8450f7fa8e006710b1f4ae59c14",
+    "usage": {
+      "input_tokens": 1018,
+      "output_tokens": 104
+    }
+  },
+  "judge-28.json": {
+    "answers": {
+      "2a9f7651f1f33e": false,
+      "3edb6f39138bd7": true,
+      "4d2826845b1f24": false,
+      "adbd7fee99997b": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "6b8c616c0e1986a52e214b58099838aac8ae70d9d73857f43aa17a3eb9d6c9de",
+    "usage": {
+      "input_tokens": 1090,
+      "output_tokens": 192
+    }
+  },
+  "judge-29.json": {
+    "answers": {
+      "44909fa5c54858": false,
+      "50559c8a8f3a45": true,
+      "8b82d6440b90ea": false,
+      "f20eb4e4809dac": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4b96afb8d26fc87057f9f6e8aa8f946da50652559e903b04de0e4a03211f344a",
+    "usage": {
+      "input_tokens": 1119,
+      "output_tokens": 174
+    }
+  },
+  "judge-30.json": {
+    "answers": {
+      "76fa3082ad0ad1": false,
+      "a83177a4bce503": false,
+      "a9ae123bd56c87": false,
+      "e9686bf0c48a13": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "aebf7c0fc595f858795ab02422923966ed0d77f39cf155afb0f601808b69597c",
+    "usage": {
+      "input_tokens": 1056,
+      "output_tokens": 104
+    }
+  },
+  "judge-31.json": {
+    "answers": {
+      "2835acf4b97950": false,
+      "ac1a2eb4a69bcd": false,
+      "b34613f1e3d484": false,
+      "d27e8f4df3390a": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4770a02a1c914b7d0af6190a071d14f26e98877d73f78dfb78fb5fcaafca3eb2",
+    "usage": {
+      "input_tokens": 1071,
+      "output_tokens": 193
+    }
+  },
+  "judge-32.json": {
+    "answers": {
+      "7bc3a90ad4788d": true,
+      "8c65fffc0cbd02": false,
+      "b06f63ae874004": true,
+      "c10de0dc5711b4": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "6b8898df0051a5d794c9c43d91db1d49c7cf20f4b1113bc3d287b30fb44e506a",
+    "usage": {
+      "input_tokens": 1046,
+      "output_tokens": 59
+    }
+  },
+  "judge-33.json": {
+    "answers": {
+      "1b90c082c33fce": false,
+      "58091fc707ee95": false,
+      "7dcac3715bb554": true,
+      "d2678b0e04e46c": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "0b2dbe8649388497a5e3168268702fdb4b491a5b3f6d0f91c7c2ad7a644b396d",
+    "usage": {
+      "input_tokens": 1050,
+      "output_tokens": 55
+    }
+  },
+  "judge-34.json": {
+    "answers": {
+      "09e97d8c996c05": true,
+      "79e16313bdbc48": false,
+      "9a0b826df5ecbd": false,
+      "9f1e78632a76db": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "4c2790cfe268ef3970f0714bb854d48c78e3abcdee0fb529718cc5b97a670918",
+    "usage": {
+      "input_tokens": 1074,
+      "output_tokens": 138
+    }
+  },
+  "judge-35.json": {
+    "answers": {
+      "16e2e55f04c0aa": false,
+      "c3eb9362d07fe5": false,
+      "d7a875ea4d0bbe": true,
+      "df01d89d42799d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "3a13372a85008404c29e8a3a93a684b00c6159f4e067a676f9ee32080fd97dcb",
+    "usage": {
+      "input_tokens": 1066,
+      "output_tokens": 213
+    }
+  },
+  "judge-36.json": {
+    "answers": {
+      "3ee8aeb2dcd7cd": true,
+      "91739c319e1b69": false,
+      "d18b93857c303b": false,
+      "d2fcf58603fba5": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "60e1b628381a72023fa5d6ebfc284db8f53c7941a2a31a36dda6d688b07ece54",
+    "usage": {
+      "input_tokens": 1074,
+      "output_tokens": 136
+    }
+  },
+  "judge-37.json": {
+    "answers": {
+      "09fbb255468fb9": false,
+      "2b16c4f4381e17": true,
+      "3a42bb6c27a604": true,
+      "8f9b07c95499e7": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "553b53ecb96f6e11649de524707f363fe986c7cb79399c1da87190a56e8ef766",
+    "usage": {
+      "input_tokens": 1043,
+      "output_tokens": 292
+    }
+  },
+  "judge-38.json": {
+    "answers": {
+      "5c562d2fedcd37": false,
+      "851a7ec613d8f8": false,
+      "caee85d4659e4c": false,
+      "efd7d3ff418522": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "86fc744e3ba917ed1768b5712ff613befae421a9b0c96633e752ab7409404377",
+    "usage": {
+      "input_tokens": 1041,
+      "output_tokens": 334
+    }
+  },
+  "judge-39.json": {
+    "answers": {
+      "1ec17d824cf1e5": false,
+      "61d6138b493c1f": true,
+      "f91090cb6b145d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "0924bc44766dacf02c560802119abeadb0b841032f4c90727d05f6af5fa5ae68",
+    "usage": {
+      "input_tokens": 989,
+      "output_tokens": 44
+    }
+  },
+  "judge-40.json": {
+    "answers": {
+      "9c4bbc24ac3401": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "request_sha256": "261a0b7b55b022f1188e19b236fcacdd8e654f15156aaa76c9b961f1e29a3752",
+    "usage": {
+      "input_tokens": 835,
+      "output_tokens": 18
+    }
+  },
+  "reader-00.json": {
+    "answers": {
+      "5c92bbca15e251": "The weekend of June 25–26, 2022.",
+      "62e76feeebcb13": "unknown",
+      "79845d01c2a7af": "unknown",
+      "c8a6c1bacccb5b": "September 2022."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "74144ebaa77df6bb8f4acbfa5b7562fb7cd9f837dea226da6858a6961d95b968",
+    "usage": {
+      "input_tokens": 6936,
+      "output_tokens": 114
+    }
+  },
+  "reader-01.json": {
+    "answers": {
+      "3b36ed97f6fb1e": "A basketball signed by his favorite player.",
+      "867ad401781d91": "unknown",
+      "c08f4dc8dabe18": "19 October, 2022",
+      "f7b79e0d64a59b": "He digs deeper into his music to capture feelings inspired by people's struggles."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "dcbd90ffe2933c7376c6e095e4db0442e9852588eec915feae809bc41c959b4c",
+    "usage": {
+      "input_tokens": 7025,
+      "output_tokens": 89
+    }
+  },
+  "reader-02.json": {
+    "answers": {
+      "07d4081b39462d": "Winning a championship.",
+      "3f1b1f1e92c669": "unknown",
+      "c8d2ddbb593c11": "unknown",
+      "e2bd69871ca5dd": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "9cd1f8a7d59d39f4f736fb87a9dc10a2b92456c3402ea34e2655b36a81c7b25c",
+    "usage": {
+      "input_tokens": 6918,
+      "output_tokens": 56
+    }
+  },
+  "reader-03.json": {
+    "answers": {
+      "6fefdc8d44e8a5": "Freedom to dance without worrying what others think, follow her passions, and express herself.",
+      "805ae4169ea040": "Take them to a nearby park to have fun and get fresh air.",
+      "916796c4a722b4": "Her cousin had to leave her previous place and find a new home in a hurry.",
+      "93232b7de58ed0": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "6374ce70149c6f185dc34d2ad0d703a09b3058b2a62395d3dc678368b922363c",
+    "usage": {
+      "input_tokens": 6946,
+      "output_tokens": 105
+    }
+  },
+  "reader-04.json": {
+    "answers": {
+      "075bbe774e805a": "Swinging together.",
+      "1f270fac357992": "unknown",
+      "637332edd8234c": "unknown",
+      "868aa3e0f57032": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "569443b32cd0a6c33623e8f446ba2d3d0cfe19cd66adca3576e3baee6cec8bc4",
+    "usage": {
+      "input_tokens": 6804,
+      "output_tokens": 58
+    }
+  },
+  "reader-05.json": {
+    "answers": {
+      "55dbed2dd84360": "unknown",
+      "9ccfe430ba07b5": "He created his first mobile game, scheduled to launch in October 2022.",
+      "da3985e24ee127": "Communication and bonding.",
+      "dd98d0311396ad": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "450f086539b0e0b9cd6ab650419f98d8a61b6b7e08b3fd1779b60ba77c1d9b35",
+    "usage": {
+      "input_tokens": 6928,
+      "output_tokens": 75
+    }
+  },
+  "reader-06.json": {
+    "answers": {
+      "006a14bc9e884c": "Bring it on Home",
+      "26301cf4009763": "Helping veterans and their families.",
+      "596c218aab2423": "21 July, 2023",
+      "ae44553da41a3f": "Spending time together and getting fresh air."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "0d4d776083b556af56aff793908849f45d41a926af8a87048fc5e574fd3cd3c5",
+    "usage": {
+      "input_tokens": 7024,
+      "output_tokens": 78
+    }
+  },
+  "reader-07.json": {
+    "answers": {
+      "258b6872f1071f": "Positive reinforcement pet training.",
+      "61cac802c2b171": "unknown",
+      "7f6c4e1f5a3cad": "unknown",
+      "a51ca259042bd4": "Her cousin had to leave her previous place and find a new home in a hurry."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "cc8cf5625ce69ca12d812eb061b0ab297ae517d227490c4fa7be6c03b2fe9240",
+    "usage": {
+      "input_tokens": 6978,
+      "output_tokens": 82
+    }
+  },
+  "reader-08.json": {
+    "answers": {
+      "17d7d65993c69d": "unknown",
+      "8e43528fa2b3db": "unknown",
+      "a3c9057220094d": "unknown",
+      "d2f168b0f49b26": "Games, taking turns with each other."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "7c97b83d8a36edd1fba6bd38d43bb6f9b01fdea8a62a4f52e9f7d2cbe665874c",
+    "usage": {
+      "input_tokens": 6950,
+      "output_tokens": 59
+    }
+  },
+  "reader-09.json": {
+    "answers": {
+      "7e6919dce9cd85": "unknown",
+      "8620e9e0c5eec4": "unknown",
+      "96595b1a21630a": "unknown",
+      "a79320b6dd6c06": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "f9088a6e59e45728ae6a2a733ac88183466565371370ca93cec6e734efad5160",
+    "usage": {
+      "input_tokens": 6934,
+      "output_tokens": 54
+    }
+  },
+  "reader-10.json": {
+    "answers": {
+      "142376bf7f3316": "unknown",
+      "ae44313188eea9": "27 August, 2022",
+      "c1ff992bec0165": "unknown",
+      "c97cc2d5da5f03": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "73bea68c100fc1b573966fe33f3e9852ae11ba6c732bdfec17478f65711c1a39",
+    "usage": {
+      "input_tokens": 6984,
+      "output_tokens": 96
+    }
+  },
+  "reader-11.json": {
+    "answers": {
+      "1d7f4535f8fd9d": "unknown",
+      "6a79ad0bbb3b16": "unknown",
+      "8ffc4221591d9e": "unknown",
+      "d9346d909d1a0b": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "7b00c07ae2b84bf1d35a4c329b358138d313484273685f6f6bf8b144bd37aeca",
+    "usage": {
+      "input_tokens": 6966,
+      "output_tokens": 55
+    }
+  },
+  "reader-12.json": {
+    "answers": {
+      "278c6b882bfd49": "unknown",
+      "2dd004d07936f7": "24 August, 2023",
+      "5af8248d476959": "27 August, 2022",
+      "c1b35810873053": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "804ed3212e6e75a5952dc5a0ae504c65c4462ae1ab3537283b6254b7382d2819",
+    "usage": {
+      "input_tokens": 6948,
+      "output_tokens": 95
+    }
+  },
+  "reader-13.json": {
+    "answers": {
+      "7c160e25d08bc0": "2022.",
+      "c79bcebf549a35": "September 2022.",
+      "d83006aa15849f": "21 July 2023.",
+      "fd350fad265d3f": "24 August 2023."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "94cd3aaf9a43b747c7a55d25c2c734a1aeb26710dcb102c82473f713437cc02c",
+    "usage": {
+      "input_tokens": 6945,
+      "output_tokens": 73
+    }
+  },
+  "reader-14.json": {
+    "answers": {
+      "293a62be322333": "unknown",
+      "94132c2963f35f": "unknown",
+      "ccd821023b987a": "unknown",
+      "f5d2d7a1abe7b3": "A vibrant, welcoming rainbow sidewalk for Pride Month."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "ef0dd963cf1657cf9785bd24b52003d47c1711e505f2e7f4e42190706cc1b3a1",
+    "usage": {
+      "input_tokens": 6870,
+      "output_tokens": 57
+    }
+  },
+  "reader-15.json": {
+    "answers": {
+      "0b46737e1cebab": "A meditation retreat in Phuket.",
+      "519ce7c2328223": "He digs deeper into his music to capture feelings inspired by people's struggles.",
+      "654a7d3b95de4c": "In 2022.",
+      "d7b5ef29e676c1": "During the week of 23 August 2023."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "e127d3b1cc15820b70c4488b6ed85091046d45377db4c28b4b9cbc8f3a76f805",
+    "usage": {
+      "input_tokens": 7081,
+      "output_tokens": 93
+    }
+  },
+  "reader-16.json": {
+    "answers": {
+      "216dfec1597494": "unknown",
+      "67f2b4645959a4": "5 January, 2024",
+      "7b4d73b9363d46": "Sweden",
+      "979b2f1cb50e18": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "553f3949c046aa0b15d4580195f119290f23f176f36275b62b4d7aab8e7897d1",
+    "usage": {
+      "input_tokens": 6866,
+      "output_tokens": 70
+    }
+  },
+  "reader-17.json": {
+    "answers": {
+      "5a447cea9b3d2c": "unknown",
+      "b0831462f23d60": "unknown",
+      "d9faa1fb8a098d": "unknown",
+      "e68b8e3f81bd9b": "A meditation retreat in Phuket."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "6f74cb3a35002b6f4c49097f1d945d1cb7b7b97e0bb3e129ec5a2c5a0f074fb0",
+    "usage": {
+      "input_tokens": 7021,
+      "output_tokens": 72
+    }
+  },
+  "reader-18.json": {
+    "answers": {
+      "871ef9dcdff1f2": "A basketball signed by his favorite player.",
+      "9404d5c1e9e0db": "February 2023, before 8 February.",
+      "b7057f1ca6278b": "They used to play games, taking turns.",
+      "d668ba9b151c32": "Spending time together and getting fresh air."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "8127572d3d68f25f732a687e16fde23b40860785e8731b9db777af86f9e8230b",
+    "usage": {
+      "input_tokens": 7084,
+      "output_tokens": 95
+    }
+  },
+  "reader-19.json": {
+    "answers": {
+      "1d1662ef030505": "Unknown.",
+      "a1477bd61dfbf6": "San Francisco.",
+      "aaeed7faa1e132": "Unknown.",
+      "ddec612009f7d8": "A movie script that premiered on the big screen on Sunday, October 23, 2022."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "018dd338ea0feb12bcfd596168e46d7ed74710fde64742bf91388c5eb460eebc",
+    "usage": {
+      "input_tokens": 6980,
+      "output_tokens": 79
+    }
+  },
+  "reader-20.json": {
+    "answers": {
+      "3a7a931597a68f": "Watching his turtles slowly walk around makes him happy.",
+      "4e93de4bb3abf5": "unknown",
+      "d4dc04528484c4": "Max",
+      "fb1f463bbdb8b0": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "4a948e322a9ea0b1d42d8116ef028ade7d26500bcb1aedd4848346795ae2016e",
+    "usage": {
+      "input_tokens": 6808,
+      "output_tokens": 74
+    }
+  },
+  "reader-21.json": {
+    "answers": {
+      "3ed953541e8000": "Helping lost tourists is becoming a recurring theme in Evan's life.",
+      "52a655619952f9": "unknown",
+      "9e66f6033ece83": "unknown",
+      "cf1fd264a7a943": "Gina says the studio looks amazing."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "43935edbdcfd1e3406a9ad892f16448e163c364c5a02cb696f5c975fc61caab4",
+    "usage": {
+      "input_tokens": 6959,
+      "output_tokens": 180
+    }
+  },
+  "reader-22.json": {
+    "answers": {
+      "7a25dbeac8e0f7": "unknown",
+      "81867f79c9428d": "unknown",
+      "f1e0fe4a77dd97": "unknown",
+      "ff65e43196f9dc": "Repeated encounters helping lost tourists."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "cc36e7f5e5ccf20c6a4ba87b314d7e4482c1fd7eb7214eeb5d2729e87819352d",
+    "usage": {
+      "input_tokens": 7008,
+      "output_tokens": 71
+    }
+  },
+  "reader-23.json": {
+    "answers": {
+      "9ebf61f214c42b": "Unknown.",
+      "a85a8eb103c638": "Unknown; John had already started his new job by 6 August 2022.",
+      "cb3e23af6d8cb7": "Unknown.",
+      "f605a35fde4325": "Unknown."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "3d944a1b754c7509fc67949f52c3c9cc24c0f6a56e60be41883fc645386a991a",
+    "usage": {
+      "input_tokens": 6897,
+      "output_tokens": 67
+    }
+  },
+  "reader-24.json": {
+    "answers": {
+      "744b5301abfcc7": "unknown",
+      "a57c09b46896ce": "unknown",
+      "bfed5acad38cbb": "unknown",
+      "f51ae15bc5ae33": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "8c16c49afe7143f720b54b0a5e8f7ac8efe22c7001634360b0008d5bf2cb3e12",
+    "usage": {
+      "input_tokens": 6887,
+      "output_tokens": 76
+    }
+  },
+  "reader-25.json": {
+    "answers": {
+      "3917e204b202db": "Painting.",
+      "b18abf5d4bb176": "A movie script that premiered on the big screen on October 23, 2022.",
+      "f4b6e5ca013fef": "The week before July 7, 2023.",
+      "f63bb22ffceb56": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "da8f0ba3cc01db480d9620f966a69771c979adf2b876d22abb0bd815df0a5e26",
+    "usage": {
+      "input_tokens": 6997,
+      "output_tokens": 140
+    }
+  },
+  "reader-26.json": {
+    "answers": {
+      "2ca2690e484a7f": "2018",
+      "5a8be59049ddda": "unknown",
+      "a455affbbcd3af": "The news that he was getting married.",
+      "d7a9660f5e1bd2": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "9e4e83ca3e2e33f5af6da8e7223b6cfa192ee43b42d66f6e6bc87ddb2c2fa088",
+    "usage": {
+      "input_tokens": 6966,
+      "output_tokens": 72
+    }
+  },
+  "reader-27.json": {
+    "answers": {
+      "51f8723cac9480": "A service-focused online group.",
+      "a97e5ca729a17b": "The week before August 22, 2022.",
+      "b759715aa62947": "Unknown.",
+      "b7d020e76b72a4": "They volunteered at a pet shelter."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "0a6af0aa4fb19607f60480734ff1ae40e01999e25efa5294475b37fafb11d390",
+    "usage": {
+      "input_tokens": 7009,
+      "output_tokens": 123
+    }
+  },
+  "reader-28.json": {
+    "answers": {
+      "6e7605262aa676": "They bring him joy and peace, and watching them slowly walk around makes him happy.",
+      "7b2340f64f1ef8": "A virtual support group advocating for military service members.",
+      "a33b36d777bcdb": "A family outing or a special outing with Melanie to catch up and explore nature.",
+      "e044140e77397f": "Put a GPS sensor on his keys."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "e20c1fbd58ad4caac72c9f9f74025711fc0cd87c2c2f08f9b969dbdd0511ada1",
+    "usage": {
+      "input_tokens": 6925,
+      "output_tokens": 105
+    }
+  },
+  "reader-29.json": {
+    "answers": {
+      "5a40798406fff4": "unknown",
+      "a392d9e3ed50e3": "During the week of 23 August 2023.",
+      "a9f217b03a551f": "unknown",
+      "d34089b9098217": "Gina says the studio looks amazing."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "5c50cbfc90c36ffdb5469112dd52922f06cc79df2c8386397be9b4a467f97d57",
+    "usage": {
+      "input_tokens": 7053,
+      "output_tokens": 78
+    }
+  },
+  "reader-30.json": {
+    "answers": {
+      "2eff1909922644": "Unknown.",
+      "6ba59d0f53d508": "A Mediterranean-inspired chicken dish with garlic, lemon, and herbs; its name is unknown.",
+      "73872bc1289a86": "A vibrant rainbow sidewalk for Pride Month.",
+      "88ce64047fa415": "Unknown."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "e0cac014a22e12b4075ac9e857efbfcb9d712009ec0454954baf56e33af88e4e",
+    "usage": {
+      "input_tokens": 6999,
+      "output_tokens": 172
+    }
+  },
+  "reader-31.json": {
+    "answers": {
+      "011cf83ea1a66e": "The week before 9 July 2023.",
+      "6cc51d1d463ff6": "Put a GPS sensor on his keys.",
+      "7920b6ed9c2d84": "Communication and bonding.",
+      "a8cf16ec93a028": "19 October 2022."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "722b061c56f4832aaf8fd0364d9529a9bd2904c693609a1c53556c9d4963590a",
+    "usage": {
+      "input_tokens": 6963,
+      "output_tokens": 85
+    }
+  },
+  "reader-32.json": {
+    "answers": {
+      "0c078e207933fd": "unknown",
+      "89c6ec0a207678": "unknown",
+      "a84efcdf05fe38": "He wanted to tell his work friends he was getting married.",
+      "c6f0d941133a27": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "713254edfbd960e15f0b6158124b97abdae63e2a91198c668f4d19c75bef35fd",
+    "usage": {
+      "input_tokens": 6982,
+      "output_tokens": 71
+    }
+  },
+  "reader-33.json": {
+    "answers": {
+      "399349e2366b75": "unknown",
+      "806504b114d6c1": "5 January 2024",
+      "930a3b44a94ab0": "unknown",
+      "d37be18421472b": "San Francisco"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "d90b9642cda263c2576cf6efb556082dc37d7120139495d186e29a2f48293cc3",
+    "usage": {
+      "input_tokens": 6881,
+      "output_tokens": 66
+    }
+  },
+  "reader-34.json": {
+    "answers": {
+      "150f75b36501ae": "The week before 7 July 2023.",
+      "6a314842c00c58": "Bring it on Home.",
+      "ac28ae79dfde44": "John made his first mobile game, scheduled to launch in October 2022.",
+      "b06412b64e4a2c": "The week before 22 August 2022."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "7cc130cd80f6581c2e707cb0c4184b36c153f18f3966c25f898b7d761c0482dc",
+    "usage": {
+      "input_tokens": 6924,
+      "output_tokens": 95
+    }
+  },
+  "reader-35.json": {
+    "answers": {
+      "28b254a0111f3d": "unknown",
+      "8f795ac0cf8548": "She gained a new outlook on life.",
+      "948a581ffb7efe": "The weekend of June 25–26, 2022.",
+      "ecaac3b81a0f57": "Ed Sheeran, including his song \"Perfect\"."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "5ba5f754b11564f39a57f56dc45f0d688abe7c7051e06f452838f1e6782a5eea",
+    "usage": {
+      "input_tokens": 6909,
+      "output_tokens": 77
+    }
+  },
+  "reader-36.json": {
+    "answers": {
+      "302a371478edcc": "Use good form and technique, find a trainer to help prevent injuries, start small, increase intensity as strength improves, and maintain a consistent workout routine.",
+      "36eadda201d9d7": "unknown",
+      "895e8e0475c0dc": "unknown",
+      "aad86aff86a374": "A free community gardening class for people of all ages."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "691fd37d80d95b5ea0d82dbc58f4dad9b41caaa7abf87fd4e763e9054108581f",
+    "usage": {
+      "input_tokens": 7036,
+      "output_tokens": 96
+    }
+  },
+  "reader-37.json": {
+    "answers": {
+      "231c07ae38de38": "unknown",
+      "cd0b2a6a9c30e4": "Supporting veterans and their families.",
+      "d068f4e04f27ef": "unknown",
+      "ec44a0057be096": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "9273c54f8f6b18837aed50bdc4734467b2671f96775a36743c89ff24ffb98720",
+    "usage": {
+      "input_tokens": 6931,
+      "output_tokens": 86
+    }
+  },
+  "reader-38.json": {
+    "answers": {
+      "111118274d8cef": "unknown",
+      "6381c8635bdbc1": "Caroline proposed a family outing or a special outing with Melanie to catch up and explore nature.",
+      "7054603fe670ec": "Growth, improvement, and increased confidence.",
+      "b52e36cc469407": "The week before July 9, 2023."
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "f3ee2083d641a3a8a269770240df2176dd74cdb310623a886a6e4c57c7804eb3",
+    "usage": {
+      "input_tokens": 7005,
+      "output_tokens": 89
+    }
+  },
+  "reader-39.json": {
+    "answers": {
+      "3979d241fc3b8c": "Ed Sheeran",
+      "4557056ed9421f": "2022",
+      "ae4bee1f50c88b": "unknown",
+      "d9710cf96d736c": "unknown"
+    },
+    "family": "openai",
+    "model": "gpt-6.1-sol",
+    "request_sha256": "d08fede4123b712209a5631e90521fd5ee3bceffe4dd2eb44c7311a29c79de88",
+    "usage": {
+      "input_tokens": 6804,
+      "output_tokens": 66
+    }
+  }
+}

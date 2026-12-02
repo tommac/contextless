@@ -140,11 +140,13 @@ func newMux(e *engine.Engine) http.Handler {
 			"turn_count":     len(turns),
 			"fact_count":     len(e.V.Facts()),
 			"decision_count": len(e.V.Decisions()),
+			"note_count":     len(e.V.Notes()),
 			"thread_count":   len(e.V.Threads()),
 			"entity_count":   len(e.V.Entities()),
 			"receipt_counts": rcptCounts,
 			"snapshot_seq":   snapSeq,
 			"snapshot_root":  snapRoot,
+			"read_only":      e.S == nil || e.S.ReadOnly,
 			"signals":        sigs,
 			"stats":          stats,
 			"config": map[string]any{
@@ -152,6 +154,7 @@ func newMux(e *engine.Engine) http.Handler {
 				"whole_history_tokens":      e.Cfg.WholeHistoryTokens,
 				"recent_turns":              e.Cfg.RecentTurns,
 				"adaptive_pack":             e.Cfg.AdaptivePack,
+				"atlas_uncovered":           e.Cfg.AtlasUncovered,
 				"working_set_window":        e.Cfg.WorkingSetWindow,
 				"omitted_catalog_threshold": e.Cfg.OmittedCatalogThreshold,
 				"stable_workspace":          e.Cfg.StableWorkspace,
@@ -409,6 +412,7 @@ func newMux(e *engine.Engine) http.Handler {
 			writeJSON(w, http.StatusOK, map[string]any{"active_keys": []store.KeyStateRow{}})
 			return
 		}
+		_ = e.EnsureViewsIndexed()
 		key := strings.TrimSpace(r.URL.Query().Get("key"))
 		filter := strings.TrimSpace(r.URL.Query().Get("filter"))
 		asOf, _ := strconv.Atoi(r.URL.Query().Get("as_of"))
@@ -427,6 +431,150 @@ func newMux(e *engine.Engine) http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "active_keys": rows})
+	})
+
+	mux.HandleFunc("GET /api/atlas", func(w http.ResponseWriter, r *http.Request) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		uncRaw := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("uncovered")))
+		incUncovered := uncRaw == "1" || uncRaw == "true" || uncRaw == "yes"
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		if limit <= 0 || limit > 200 {
+			limit = 80
+		}
+		notes, facts, decs := e.V.AtlasRecords()
+		turns, _ := e.V.Turns()
+		lastSeq, _ := e.V.LastSeq()
+		usable, staleCount := packet.UsableNotes(notes, lastSeq+1, func(turn, sha string) bool {
+			t, err := e.V.Turn(turn)
+			return err == nil && t.BodySHA == sha
+		})
+		revs := packet.ReviewAtlas(usable, facts, decs, lastSeq+1, e.V.Turn)
+		revs.AttachDeltaGuard(usable, turns, lastSeq+1)
+		matched := usable
+		if q != "" {
+			matched = packet.MatchNotes(usable, q, limit)
+		} else if len(matched) > limit {
+			matched = matched[:limit]
+		}
+		lines := make([]string, 0, len(matched))
+		flaggedCount := 0
+		for _, n := range matched {
+			ln := revs.Line(n)
+			if strings.Contains(ln, "superseded note") || strings.Contains(ln, "newer update candidate") {
+				flaggedCount++
+			}
+			lines = append(lines, ln)
+		}
+		reopenedItems, _ := revs.Open(matched, 4000)
+		type reopenedEntry struct {
+			ID     string `json:"id"`
+			Header string `json:"header"`
+			Text   string `json:"text"`
+		}
+		reopened := make([]reopenedEntry, 0, len(reopenedItems))
+		for _, it := range reopenedItems {
+			reopened = append(reopened, reopenedEntry{ID: it.ID, Header: it.Header, Text: it.Text})
+		}
+		uncovered := []string{}
+		if incUncovered {
+			uItems, _ := packet.UncoveredTurnMapItems(usable, turns, nil, e.V.Cards(), q, lastSeq+1, lastSeq+1, 2000)
+			for _, it := range uItems {
+				uncovered = append(uncovered, it.Text)
+			}
+		}
+		qLow := strings.ToLower(q)
+		failureCues := []string{"fail", "bug", "regress", "reject", "revert", "avoid", "broke", "deadlock", "pitfall", "anti-pattern", "mistake", "wrong"}
+		hasFailureCue := func(kind, text string) bool {
+			kl := strings.ToLower(kind)
+			if kl == "failure" || kl == "pitfall" || kl == "warning" || kl == "caveat" || kl == "bug" {
+				return true
+			}
+			tl := strings.ToLower(text)
+			for _, cue := range failureCues {
+				if strings.Contains(tl, cue) {
+					return true
+				}
+			}
+			return false
+		}
+		matchesQ := func(text string) bool {
+			return qLow == "" || strings.Contains(strings.ToLower(text), qLow)
+		}
+		type failureRecord struct {
+			Kind    string   `json:"kind"`
+			ID      string   `json:"id"`
+			Sources []string `json:"sources,omitempty"`
+			Summary string   `json:"summary"`
+			Status  string   `json:"status,omitempty"`
+		}
+		failures := []failureRecord{}
+		for _, n := range notes {
+			if hasFailureCue(n.Kind, n.Title) && matchesQ(n.Title+" "+strings.Join(n.Topics, " ")) {
+				failures = append(failures, failureRecord{Kind: "atlas_note", ID: n.ID, Sources: n.Atoms(), Summary: n.Title, Status: n.Kind})
+			}
+		}
+		for _, d := range decs {
+			if (d.Status == "superseded" || d.Status == "retracted" || hasFailureCue("", d.Statement)) && matchesQ(d.Statement+" "+d.Quote) {
+				failures = append(failures, failureRecord{Kind: "decision", ID: d.ID, Sources: []string{d.Source}, Summary: d.Statement, Status: d.Status})
+			}
+		}
+		for _, f := range facts {
+			if (f.Status == "superseded" || f.Status == "retracted" || hasFailureCue("", f.Statement)) && matchesQ(f.Statement+" "+f.Quote) {
+				failures = append(failures, failureRecord{Kind: "fact", ID: f.ID, Sources: []string{f.Source}, Summary: f.Statement, Status: f.Status})
+			}
+		}
+		if len(failures) > 40 {
+			failures = failures[:40]
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"total_usable_notes":     len(usable),
+			"stale_notes":            staleCount,
+			"flagged_notes":          flaggedCount,
+			"lines":                  lines,
+			"reopened_updates":       reopened,
+			"uncovered_turns":        uncovered,
+			"failures_and_reversals": failures,
+		})
+	})
+
+	mux.HandleFunc("POST /api/append-turn", func(w http.ResponseWriter, r *http.Request) {
+		if e.S == nil || e.S.ReadOnly {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "workspace is opened read-only"})
+			return
+		}
+		var req struct {
+			Role   string `json:"role"`
+			Author string `json:"author"`
+			Body   string `json:"body"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		if strings.TrimSpace(req.Body) == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "body is required"})
+			return
+		}
+		role := vault.RoleUser
+		if strings.EqualFold(req.Role, "assistant") {
+			role = vault.RoleAssistant
+		}
+		explainMu.Lock()
+		t, err := e.V.AppendTurn(role, req.Author, "", "", req.Body)
+		if err == nil {
+			_ = e.Reindex()
+		}
+		var alerts []engine.StaleAlert
+		if err == nil {
+			alerts, _ = e.CheckStaleReceipts(t, nil, nil)
+			e.V.Commit("UI append " + t.ID)
+		}
+		explainMu.Unlock()
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"turn": t, "stale_alerts": alerts})
 	})
 
 	mux.HandleFunc("GET /api/stats", func(w http.ResponseWriter, r *http.Request) {
@@ -520,6 +668,10 @@ const indexHTML = `<!doctype html>
   .clickable { cursor: pointer; }
   .clickable:hover { background: rgba(56,189,248,.06); }
   label.check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  a.ref-link { color: var(--accent); text-decoration: none; font-family: var(--mono); border-bottom: 1px dashed rgba(56,189,248,.45); cursor: pointer; }
+  a.ref-link:hover { border-bottom-style: solid; }
+  pre.code.focus-atom { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,.35); background: rgba(56,189,248,.06); }
+  #cite-drawer { position: fixed; right: 20px; bottom: 20px; width: min(560px, calc(100vw - 40px)); max-height: 62vh; overflow-y: auto; z-index: 30; box-shadow: 0 16px 40px rgba(0,0,0,.55); border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -532,6 +684,7 @@ const indexHTML = `<!doctype html>
   </h1>
   <nav>
     <button class="active" data-tab="xray">Packet</button>
+    <button data-tab="atlas">Notes map <span id="atlas-badge"></span></button>
     <button data-tab="receipts">Receipts <span id="stale-badge"></span></button>
     <button data-tab="archive">Archive &amp; Recall Lab</button>
   </nav>
@@ -578,6 +731,37 @@ const indexHTML = `<!doctype html>
           <pre id="inspector-pre" class="code hidden"></pre>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="tab-atlas" class="grid hidden">
+    <div class="card">
+      <h2>Atlas Pointer Map &amp; Delta-Guard Silent-Correction Detector</h2>
+      <div class="row">
+        <input id="atlas-q" type="text" placeholder="Filter Atlas notes, silent updates, uncovered turns, and failure records…">
+        <label class="check"><input id="atlas-uncovered" type="checkbox" checked> Include Unmapped Turn Pointers</label>
+        <button class="primary" id="btn-atlas">Inspect Atlas</button>
+      </div>
+    </div>
+    <div class="grid grid-4" id="atlas-metrics"></div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>SHA-Checked Atlas Lines (Click Any Citation to Inspect)</h2>
+        <div id="atlas-lines" class="metric-sub">Loading Atlas pointer lines…</div>
+      </div>
+      <div class="card">
+        <h2>Auto-Reopened Verbatim Updates &amp; Unmapped Turns</h2>
+        <div id="atlas-reopened" class="metric-sub">No silent updates or superseded spans reopened yet.</div>
+        <h2 style="margin-top:16px">Unmapped Turn Fallback Pointers</h2>
+        <div id="atlas-uncovered-out" class="metric-sub">None.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Failures, Pitfalls &amp; Superseded Decisions Ledger</h2>
+      <table>
+        <thead><tr><th>Kind</th><th>ID</th><th>Status</th><th>Sources</th><th>Summary</th></tr></thead>
+        <tbody id="atlas-failures"></tbody>
+      </table>
     </div>
   </section>
 
@@ -642,27 +826,56 @@ const indexHTML = `<!doctype html>
       </div>
     </div>
   </section>
+  <div id="cite-drawer" class="card hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0" id="cite-title">Verbatim Citation Inspector</h2>
+      <button class="ghost" onclick="document.getElementById('cite-drawer').classList.add('hidden')">Close</button>
+    </div>
+    <div id="cite-body" class="metric-sub"></div>
+  </div>
 </main>
 
 <script>
 const COLORS = {
   session:'#38bdf8', decisions:'#a78bfa', recent:'#34d399', relevant:'#fbbf24',
   threads:'#fb7185', entities:'#f472b6', facts:'#2dd4bf', catalog:'#64748b',
-  recalled:'#f97316', extra:'#c084fc', focus:'#e2e8f0'
+  recalled:'#f97316', extra:'#c084fc', focus:'#e2e8f0', atlas:'#fbbf24', atlas_source:'#f97316'
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const linkRefs = s => esc(s).replace(/\b(t\d{6}(?:#a\d+(?:-\d+)?)?)\b/g, '<a class="ref-link" onclick="openRef(\'$1\')">$1</a>');
 
 document.querySelectorAll('nav button').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['xray','receipts','archive'].forEach(t => {
+    ['xray','atlas','receipts','archive'].forEach(t => {
       document.getElementById('tab-'+t).classList.toggle('hidden', t !== btn.dataset.tab);
     });
+    if (btn.dataset.tab === 'atlas') loadAtlas();
     if (btn.dataset.tab === 'receipts') loadReceipts();
     if (btn.dataset.tab === 'archive') loadTurns();
   };
 });
+
+async function openRef(ref) {
+  const res = await fetch('/api/turn/' + encodeURIComponent(ref));
+  const d = await res.json();
+  if (d.error) return;
+  const t = d.turn;
+  const focusAtom = d.focus_atom || 0;
+  document.getElementById('cite-title').textContent = 'Verbatim Citation · ' + ref + ' (' + t.Role + ')';
+  let html = '<div class="row" style="margin-bottom:8px"><span class="pill accent">'+esc(t.ID)+'</span><span class="pill">sha '+esc((t.BodySHA||'').slice(0,12))+'</span></div>';
+  html += (d.atoms || []).map(a =>
+    '<pre id="cite-atom-'+a.index+'" class="code'+(focusAtom === a.index ? ' focus-atom' : '')+'">['+esc(a.id)+' bytes '+a.start+':'+a.end+' · '+a.tokens+' tok]\n'+esc(a.text)+'</pre>'
+  ).join('');
+  document.getElementById('cite-body').innerHTML = html;
+  const dr = document.getElementById('cite-drawer');
+  dr.classList.remove('hidden');
+  if (focusAtom > 0) {
+    const el = document.getElementById('cite-atom-' + focusAtom);
+    if (el) el.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+}
 
 async function loadOverview() {
   const res = await fetch('/api/overview');
@@ -670,6 +883,9 @@ async function loadOverview() {
   document.getElementById('hdr-title').textContent = (d.session.title || 'Workspace') + ' · ' + d.turn_count + ' turns';
   document.getElementById('hdr-snap').textContent = 'snap #' + d.snapshot_seq + (d.snapshot_root ? ' · ' + d.snapshot_root.slice(0,10) : '');
   document.getElementById('adaptive-chk').checked = !!d.config.adaptive_pack;
+  if (d.note_count > 0) {
+    document.getElementById('atlas-badge').innerHTML = ' <span class="pill accent">' + d.note_count + '</span>';
+  }
   if (d.receipt_counts && d.receipt_counts.stale > 0) {
     document.getElementById('stale-badge').innerHTML = ' <span class="pill warn">' + d.receipt_counts.stale + ' stale</span>';
   }
@@ -677,6 +893,41 @@ async function loadOverview() {
   sb.innerHTML = (d.stats || []).length ? d.stats.map(s =>
     '<tr><td><code>'+esc(s.Profile)+'</code></td><td>'+esc(s.Kind)+'</td><td>'+s.Runs+'</td><td>'+Math.round(100*s.OK/Math.max(1,s.Runs))+'%</td><td>'+(s.MedianWall/1000).toFixed(1)+'s</td></tr>'
   ).join('') : '<tr><td colspan="5" class="metric-sub">No provider runs recorded yet.</td></tr>';
+}
+
+async function loadAtlas() {
+  const q = document.getElementById('atlas-q').value.trim();
+  const unc = document.getElementById('atlas-uncovered').checked ? '1' : '0';
+  const res = await fetch('/api/atlas?uncovered=' + unc + (q ? '&q=' + encodeURIComponent(q) : ''));
+  const d = await res.json();
+  const reopened = d.reopened_updates || [];
+  const failures = d.failures_and_reversals || [];
+  document.getElementById('atlas-metrics').innerHTML = [
+    ['Usable Notes', String(d.total_usable_notes || 0), (d.stale_notes || 0) + ' SHA-invalidated / hidden'],
+    ['Delta-Guard & Revisions', String(d.flagged_notes || 0), 'notes with newer silent or explicit updates'],
+    ['Auto-Reopened Spans', String(reopened.length), 'verbatim source atoms injected automatically'],
+    ['Failures & Reversals', String(failures.length), 'pitfalls, superseded, or retracted records']
+  ].map(([k,v,sub]) => '<div class="card"><h2>'+esc(k)+'</h2><div class="metric-val">'+esc(v)+'</div><div class="metric-sub">'+esc(sub)+'</div></div>').join('');
+
+  const lines = d.lines || [];
+  document.getElementById('atlas-lines').innerHTML = lines.length ? lines.map(ln => {
+    const flagged = ln.includes('newer update candidate') || ln.includes('superseded note');
+    const badge = flagged ? '<span class="pill warn" style="margin-right:6px">Delta-Guard</span>' : '<span class="pill ok" style="margin-right:6px">verified</span>';
+    return '<div style="padding:7px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px">' + badge + linkRefs(ln) + '</div>';
+  }).join('') : '<div class="metric-sub">No SHA-verified Atlas notes match yet.</div>';
+
+  document.getElementById('atlas-reopened').innerHTML = reopened.length
+    ? reopened.map(r => '<pre class="code">' + linkRefs('=== ' + r.header + ' ===\n' + r.text) + '</pre>').join('')
+    : 'No silent updates or superseded spans needed reopening.';
+
+  const uncList = d.uncovered_turns || [];
+  document.getElementById('atlas-uncovered-out').innerHTML = uncList.length
+    ? uncList.map(u => '<div style="padding:5px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px">' + linkRefs(u) + '</div>').join('')
+    : 'All prior turns are covered by Atlas notes (or unmapped pointers disabled).';
+
+  document.getElementById('atlas-failures').innerHTML = failures.length
+    ? failures.map(f => '<tr><td><code>'+esc(f.kind)+'</code></td><td><code>'+esc(f.id)+'</code></td><td><span class="pill warn">'+esc(f.status||'pitfall')+'</span></td><td>'+linkRefs((f.sources||[]).join(', '))+'</td><td>'+linkRefs(f.summary)+'</td></tr>').join('')
+    : '<tr><td colspan="5" class="metric-sub">No failure notes or superseded decisions recorded yet.</td></tr>';
 }
 
 async function runExplain() {
@@ -814,6 +1065,9 @@ async function loadTurn(id) {
 
 document.getElementById('btn-explain').onclick = runExplain;
 document.getElementById('q-input').addEventListener('keydown', e => { if (e.key === 'Enter') runExplain(); });
+document.getElementById('btn-atlas').onclick = loadAtlas;
+document.getElementById('atlas-q').addEventListener('keydown', e => { if (e.key === 'Enter') loadAtlas(); });
+document.getElementById('atlas-uncovered').onchange = loadAtlas;
 document.getElementById('btn-filter').onclick = loadTurns;
 document.getElementById('btn-recall').onclick = async () => {
   const op = document.getElementById('rec-op').value;

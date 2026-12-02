@@ -32,29 +32,18 @@ func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, erro
 		Schema:       packet.RespondSchema(true),
 	}
 	copt := e.compileOptions()
-	sized, err := e.buildPacket(task, focus, packet.SelectOptions{Compile: &copt}, cands, packet.OutputTokens[packet.KindRespond])
+	var dropSet map[string]bool
+	if len(dropIDs) > 0 {
+		dropSet = map[string]bool{}
+		for _, id := range dropIDs {
+			if clean := strings.TrimSpace(id); clean != "" {
+				dropSet[clean] = true
+			}
+		}
+	}
+	sized, err := e.buildPacket(task, focus, packet.SelectOptions{Compile: &copt, Exclude: dropSet}, cands, packet.OutputTokens[packet.KindRespond])
 	if err != nil {
 		return packet.ExplainPlan{}, err
-	}
-	if len(dropIDs) > 0 {
-		dropSet := map[string]bool{}
-		for _, id := range dropIDs {
-			dropSet[strings.TrimSpace(id)] = true
-		}
-		var kept []packet.Item
-		for _, it := range sized.Items {
-			ref, ok := vault.ParseRef(it.ID)
-			if dropSet[it.ID] || (ok && dropSet[ref.Turn]) {
-				sized.Dropped = append(sized.Dropped, it)
-				continue
-			}
-			kept = append(kept, it)
-		}
-		sized.Items = kept
-		task.NativeSchema = sized.Profile.NativeSchema
-		sized.Brief = packet.Render(task, sized.Items, sized.Dropped)
-		sized.Budget.Brief = packet.Tokens(sized.Profile, len(sized.Brief))
-		sized.Budget.Planned = sized.Profile.SysOverhead + sized.Budget.Brief + sized.Budget.Output
 	}
 
 	// Section costs

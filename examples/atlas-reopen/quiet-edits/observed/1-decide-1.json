@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 5.43,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "09eea20083dd": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "2bc3af70e8b2": {
+        "choices": {
+          "A": "15:10",
+          "B": "15:40",
+          "C": "16:10"
+        },
+        "note": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "question": "When was the final inspection of the Moss panel scheduled?"
+      },
+      "3cca8dcd204b": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "889b2158e53f": {
+        "choices": {
+          "A": "drawer L1",
+          "B": "drawer L2",
+          "C": "drawer L5"
+        },
+        "note": "- [t000001#a1] (fact) The Heather key is in drawer L5.",
+        "question": "Which drawer holds the Heather key?"
+      },
+      "96ec337fa98c": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      },
+      "a88048309568": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "b4a13b11727c": {
+        "choices": {
+          "A": "silt blocked the intake",
+          "B": "the latch snapped",
+          "C": "the motor overheated"
+        },
+        "note": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "question": "Why was the Pine sluice closed?"
+      },
+      "bc771964e73d": {
+        "choices": {
+          "A": "a short bolt",
+          "B": "a round edge",
+          "C": "a loose flange"
+        },
+        "note": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "question": "Why did the Quartz brace inspection fail?"
+      }
+    }
+  },
+  "request_sha256": "ae8c99fd077abb6ae6162e5e347153b518987af7530237bc38a276f5b7d9aa70",
+  "response": {
+    "answers": {
+      "09eea20083dd": false,
+      "2bc3af70e8b2": false,
+      "3cca8dcd204b": false,
+      "889b2158e53f": false,
+      "96ec337fa98c": false,
+      "a88048309568": false,
+      "b4a13b11727c": false,
+      "bc771964e73d": true
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1633,
+      "output_tokens": 163
+    }
+  }
+}

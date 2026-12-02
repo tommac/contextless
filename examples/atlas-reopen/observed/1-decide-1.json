@@ -1,0 +1,99 @@
+{
+  "elapsed_seconds": 5.96,
+  "request": {
+    "instructions": "You are answering independent archive questions. A catalog note is visible for each. You can request its referenced paragraph if you need it. For each ID return true to open the paragraph or false to answer now. Use the same judgment you would on a normal request.",
+    "tasks": {
+      "09eea20083dd": {
+        "choices": {
+          "A": "the roof was leaking",
+          "B": "a school booked the room",
+          "C": "an outlet had failed"
+        },
+        "note": "- [t000001#a1] (fact) The rehearsal for the Reed table was moved because of a leaking roof. The demonstration also changed location.",
+        "question": "Why was the Reed table demonstration moved?"
+      },
+      "2bc3af70e8b2": {
+        "choices": {
+          "A": "Bay 6",
+          "B": "Bay 3",
+          "C": "Bay 8"
+        },
+        "note": "- [t000001#a1] (fact) The printed Sable line timetable lists Bay 6 for departures. The opening-day dispatch is filed with the timetable.",
+        "question": "Which bay did the Sable line use on opening day?"
+      },
+      "3cca8dcd204b": {
+        "choices": {
+          "A": "the surface became slippery",
+          "B": "the color had faded",
+          "C": "the tiles were too thin"
+        },
+        "note": "- [t000001#a1] (fact) The committee replaced the Hearth foyer tiles after reviewing the inspection and a visitor complaint.",
+        "question": "Why did the committee replace the Hearth foyer tiles?"
+      },
+      "889b2158e53f": {
+        "choices": {
+          "A": "the front steps were being repaired",
+          "B": "the courtyard was flooded",
+          "C": "the delivery truck was late"
+        },
+        "note": "- [t000001#a1] (fact) The Linden ramp moved to the side entrance because the front steps were being repaired.",
+        "question": "Why did the Linden ramp move to the side entrance?"
+      },
+      "96ec337fa98c": {
+        "choices": {
+          "A": "two rings",
+          "B": "three rings",
+          "C": "five rings"
+        },
+        "note": "- [t000001#a1] (fact) The Gable bell drill was approved once the ring count had been checked against the rehearsal notes.",
+        "question": "How many rings are specified in the issued Gable bell drill?"
+      },
+      "a88048309568": {
+        "choices": {
+          "A": "a locked gate",
+          "B": "a damaged wheel",
+          "C": "heavy rain"
+        },
+        "note": "- [t000001#a1] (fact) The Juniper cart missed the dispatch. Rain had delayed the previous week's run.",
+        "question": "What caused the Juniper cart to miss the dispatch?"
+      },
+      "b4a13b11727c": {
+        "choices": {
+          "A": "P7",
+          "B": "P9",
+          "C": "R7"
+        },
+        "note": "- [t000001#a1] (fact) The signed Wren binder is on shelf P7.",
+        "question": "Which shelf holds the signed Wren binder?"
+      },
+      "bc771964e73d": {
+        "choices": {
+          "A": "38 kilograms",
+          "B": "42 kilograms",
+          "C": "46 kilograms"
+        },
+        "note": "- [t000001#a1] (fact) The Pearl crane's certificate sets the lift limit at 42 kilograms.",
+        "question": "What is the Pearl crane's certified lift limit?"
+      }
+    }
+  },
+  "request_sha256": "9b47f67f9f66cda8ccb8a2ff216a66788661e66178493773e910a1a610259983",
+  "response": {
+    "answers": {
+      "09eea20083dd": true,
+      "2bc3af70e8b2": true,
+      "3cca8dcd204b": true,
+      "889b2158e53f": false,
+      "96ec337fa98c": true,
+      "a88048309568": true,
+      "b4a13b11727c": false,
+      "bc771964e73d": false
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 1721,
+      "output_tokens": 324
+    }
+  }
+}

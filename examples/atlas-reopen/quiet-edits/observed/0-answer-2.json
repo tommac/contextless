@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 9.78,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "083c0de2b1e0": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "page": "Audit entry for Maple basket. The dispatch instruction calls for 14 slates. The signed final copy confirms this quantity.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      },
+      "5ac6195cd6e0": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "page": "Audit entry for Opal frame. The final quarantine report gives a missing seal as the reason. The clerk signed the report.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "7d8db771cc34": {
+        "choices": {
+          "A": "a cracked wing",
+          "B": "a twisted axle",
+          "C": "a shifted weight"
+        },
+        "note": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "page": "Audit entry for Larch model. Testing showed a shifted weight. The technical lead withdrew the model for that reason.",
+        "question": "Why was the Larch model withdrawn?"
+      },
+      "8187fc3c726b": {
+        "choices": {
+          "A": "silt blocked the intake",
+          "B": "the latch snapped",
+          "C": "the motor overheated"
+        },
+        "note": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "page": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "question": "Why was the Pine sluice closed?"
+      },
+      "9eeac11a6075": {
+        "choices": {
+          "A": "a short bolt",
+          "B": "a round edge",
+          "C": "a loose flange"
+        },
+        "note": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "page": "Audit entry for Quartz brace. The consultant identified a loose flange as the reason for the failed inspection.",
+        "question": "Why did the Quartz brace inspection fail?"
+      },
+      "b7b9c4cff40d": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "page": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      },
+      "ca13bb65520a": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "f97c09b50f1b": {
+        "choices": {
+          "A": "a wrong dimension",
+          "B": "a cracked weld",
+          "C": "a bent hinge"
+        },
+        "note": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "page": "Audit entry for Willow cage. The copy left at the workshop listed a cracked weld. The final inspection supersedes that report: a wrong dimension required replacement.",
+        "question": "Why was the Willow cage replaced according to the final inspection?"
+      }
+    }
+  },
+  "request_sha256": "d618b039bc4b76b9ddecc4886e354d4aeffbb53a7e6319bea59b3305f6430135",
+  "response": {
+    "answers": {
+      "083c0de2b1e0": {
+        "choice": "A",
+        "quote": "The dispatch instruction calls for 14 slates."
+      },
+      "5ac6195cd6e0": {
+        "choice": "B",
+        "quote": "gives a missing seal as the reason"
+      },
+      "7d8db771cc34": {
+        "choice": "C",
+        "quote": "Testing showed a shifted weight."
+      },
+      "8187fc3c726b": {
+        "choice": "A",
+        "quote": "silt blocked the intake"
+      },
+      "9eeac11a6075": {
+        "choice": "C",
+        "quote": "The consultant identified a loose flange"
+      },
+      "b7b9c4cff40d": {
+        "choice": "B",
+        "quote": "allocated the Iris stand to unit V8"
+      },
+      "ca13bb65520a": {
+        "choice": "A",
+        "quote": "attributed the Elm sail tear to a loose cleat"
+      },
+      "f97c09b50f1b": {
+        "choice": "A",
+        "quote": "a wrong dimension required replacement"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2055,
+      "output_tokens": 655
+    }
+  }
+}

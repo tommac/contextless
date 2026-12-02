@@ -161,6 +161,29 @@ func derivePredicates(e *Engine, question, answerText string, evidence []store.R
 	return out
 }
 
+// isPureInterrogativeTurn reports whether t is a user question with no
+// declarative assertion lines, so re-asking a watched receipt's own question
+// never self-invalidates the receipt.
+func isPureInterrogativeTurn(t vault.Turn) bool {
+	if t.Role != vault.RoleUser {
+		return false
+	}
+	lines := strings.Split(strings.TrimSpace(t.Body), "\n")
+	sawQuestion := false
+	for _, ln := range lines {
+		s := strings.TrimSpace(ln)
+		if s == "" {
+			continue
+		}
+		if strings.HasSuffix(s, "?") {
+			sawQuestion = true
+			continue
+		}
+		return false
+	}
+	return sawQuestion
+}
+
 // CheckStaleReceipts runs reactive invalidation when a new turn arrives or
 // when existing facts/decisions are superseded. Historical-cutoff receipts
 // (AsOfSeq > 0) are never marked stale.
@@ -168,10 +191,22 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 	if e.S == nil || e.S.ReadOnly {
 		return nil, nil
 	}
+	pureQuestion := isPureInterrogativeTurn(newTurn)
 	var pairs [][2]string
 	turnWords := packet.ContentWords(newTurn.Body)
-	for w := range turnWords {
-		pairs = append(pairs, [2]string{"term", w})
+	turnVals := packet.Values(newTurn.Body)
+	if !pureQuestion {
+		for w := range turnWords {
+			pairs = append(pairs, [2]string{"term", w})
+		}
+		for _, v := range turnVals {
+			pairs = append(pairs, [2]string{"value", strings.ToLower(v)})
+		}
+		for _, en := range e.V.Entities() {
+			if strings.Contains(strings.ToLower(newTurn.Body), strings.ToLower(en.Name)) {
+				pairs = append(pairs, [2]string{"entity", strings.ToLower(en.ID)})
+			}
+		}
 	}
 	for _, fid := range supersededFacts {
 		pairs = append(pairs, [2]string{"fact", fid})
@@ -192,7 +227,18 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 	for _, d := range supersededDecisions {
 		supDecSet[strings.ToLower(d)] = true
 	}
-	turnVals := packet.Values(newTurn.Body)
+	turnValSet := map[string]bool{}
+	for _, v := range turnVals {
+		turnValSet[strings.ToLower(v)] = true
+	}
+	mentionedEntities := map[string]bool{}
+	if !pureQuestion {
+		for _, en := range e.V.Entities() {
+			if strings.Contains(strings.ToLower(newTurn.Body), strings.ToLower(en.Name)) {
+				mentionedEntities[strings.ToLower(en.ID)] = true
+			}
+		}
+	}
 
 	var alerts []StaleAlert
 
@@ -205,6 +251,8 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 		var matchedKeys []string
 		matchedTerms := 0
 		totalTerms := 0
+		watchedValues := map[string]bool{}
+		hasEntityMatch := false
 		for _, p := range r.Predicates {
 			switch p.Kind {
 			case "fact":
@@ -217,7 +265,22 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 					reasons = append(reasons, fmt.Sprintf("watched decision %s was superseded by %s", p.Key, newTurn.ID))
 					matchedKeys = append(matchedKeys, "decision:"+p.Key)
 				}
+			case "source_turn":
+				if t, terr := e.V.Turn(p.Key); terr != nil || (p.Value != "" && t.BodySHA != p.Value) {
+					reasons = append(reasons, fmt.Sprintf("cited source turn %s digest changed or missing", p.Key))
+					matchedKeys = append(matchedKeys, "source_turn:"+p.Key)
+				}
+			case "entity":
+				if mentionedEntities[p.Key] && len(turnVals) > 0 {
+					hasEntityMatch = true
+					matchedKeys = append(matchedKeys, "entity:"+p.Key)
+				}
+			case "value":
+				watchedValues[p.Key] = true
 			case "absence":
+				if pureQuestion {
+					continue
+				}
 				req := strings.Fields(p.Key)
 				hit := 0
 				for _, w := range req {
@@ -231,20 +294,32 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 				}
 			case "term":
 				totalTerms++
-				if turnWords[p.Key] {
+				if !pureQuestion && turnWords[p.Key] {
 					matchedTerms++
 					matchedKeys = append(matchedKeys, "term:"+p.Key)
 				}
 			}
 		}
-		// Require meaningful topical overlap (>=2 watched stems, or all watched stems
-		// when the query had only 1 stem alongside a concrete value) so unrelated
-		// chatter never false-triggers staleness.
-		if len(reasons) == 0 && totalTerms > 0 {
-			needTerms := min(2, totalTerms)
-			if matchedTerms >= needTerms && (matchedTerms >= 2 || len(turnVals) > 0) {
-				reasons = append(reasons, fmt.Sprintf("new turn %s matches %d/%d watched terms (values: %s)",
-					newTurn.ID, matchedTerms, totalTerms, strings.Join(turnVals[:min(4, len(turnVals))], ", ")))
+		// Require meaningful declarative topical overlap (or entity + new value)
+		// and ignore pure re-confirmations that introduce no new/changed values
+		// when watched values exist.
+		if !pureQuestion && len(reasons) == 0 {
+			hasNewValue := len(watchedValues) == 0
+			for tv := range turnValSet {
+				if !watchedValues[tv] {
+					hasNewValue = true
+					break
+				}
+			}
+			if hasEntityMatch && hasNewValue {
+				reasons = append(reasons, fmt.Sprintf("new turn %s updates watched entity with values (%s)",
+					newTurn.ID, strings.Join(turnVals[:min(4, len(turnVals))], ", ")))
+			} else if totalTerms > 0 && hasNewValue {
+				needTerms := min(2, totalTerms)
+				if matchedTerms >= needTerms && (matchedTerms >= 2 || len(turnVals) > 0) {
+					reasons = append(reasons, fmt.Sprintf("new turn %s matches %d/%d watched terms (values: %s)",
+						newTurn.ID, matchedTerms, totalTerms, strings.Join(turnVals[:min(4, len(turnVals))], ", ")))
+				}
 			}
 		}
 		if len(reasons) == 0 {

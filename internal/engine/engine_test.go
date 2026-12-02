@@ -105,7 +105,11 @@ type harness struct {
 // small window), beta and gamma (large windows). window sets alpha's.
 func newHarness(t *testing.T, alphaWindow int, reply func(c call) any) *harness {
 	t.Helper()
-	root := t.TempDir()
+	return newHarnessAt(t, t.TempDir(), alphaWindow, reply)
+}
+
+func newHarnessAt(t *testing.T, root string, alphaWindow int, reply func(c call) any) *harness {
+	t.Helper()
 	cfg := config.Default()
 	cfg.Root = root
 	cfg.Sandbox = false

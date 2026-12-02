@@ -64,7 +64,7 @@ func pinQuote(t vault.Turn, quote string) (vault.NoteEvidence, bool) {
 	if len(q) < 3 {
 		return vault.NoteEvidence{}, false
 	}
-	text, at := normIndex(t.Body, 0)
+	text, at := vault.NormalizeWithOffsets(t.Body, 0)
 	i := strings.Index(text, q)
 	if i < 0 {
 		return vault.NoteEvidence{}, false
@@ -192,7 +192,9 @@ func (e *Engine) ImportNotes(notes []IdeaNote, tm *TopicMap) (NotePut, error) {
 	for _, t := range turns {
 		byID[t.ID] = t
 	}
+	e.V.Lock()
 	res, stored := e.putNotes(notes, func(id string) (vault.Turn, bool) { t, ok := byID[id]; return t, ok }, tm, "")
+	e.V.Unlock()
 	if len(stored) > 0 {
 		e.V.Commit(fmt.Sprintf("Import %d idea notes", len(stored)))
 	}
@@ -343,14 +345,15 @@ func (e *Engine) noteTopicsListing(limit int) string {
 
 // opNotes answers a notes recall op: the lines of the notes filed under a
 // topic, or matching search words, as a supplied record.
-func (e *Engine) opNotes(target string, limit, maxSeq, idx int) (*packet.Item, string) {
+func (e *Engine) opNotes(target string, limit, maxSeq, idx int, revisionBudget *int) ([]packet.Item, string) {
 	if e.Cfg.Atlas == config.AtlasOff {
 		return nil, "notes: this workspace shows no map of the conversation."
 	}
 	if limit <= 0 || limit > 80 {
 		limit = 40
 	}
-	usable, _ := packet.UsableNotes(e.V.Notes(), maxSeq+1, func(turn, sha string) bool {
+	notes, facts, decisions := e.V.AtlasRecords()
+	usable, _ := packet.UsableNotes(notes, maxSeq+1, func(turn, sha string) bool {
 		t, err := e.V.Turn(turn)
 		return err == nil && t.BodySHA == sha
 	})
@@ -365,19 +368,47 @@ func (e *Engine) opNotes(target string, limit, maxSeq, idx int) (*packet.Item, s
 	if more {
 		hits = hits[:limit]
 	}
+	revisions := packet.ReviewAtlas(hits, facts, decisions, maxSeq+1, e.V.Turn)
+	reopened, spent := revisions.Open(hits, *revisionBudget)
+	*revisionBudget -= spent
 	sort.SliceStable(hits, func(i, j int) bool { return hits[i].Seq < hits[j].Seq })
 	var b strings.Builder
 	for _, n := range hits {
-		b.WriteString("- " + packet.MapLine(n) + "\n")
+		b.WriteString("- " + revisions.Line(n) + "\n")
 	}
-	item := &packet.Item{
+	item := packet.Item{
 		Key: packet.KeyExtra, ID: fmt.Sprintf("recall-notes-%d", idx+1), Seq: 94 + idx,
-		Header: fmt.Sprintf("Notes for %q (pointers into the conversation, oldest first; recall their paragraphs by id)", target),
+		Header: fmt.Sprintf("Notes for %q (oldest first; for superseded notes use the updated source)", target),
 		Text:   strings.TrimSpace(b.String()),
 	}
 	note := fmt.Sprintf("notes(%q) listed %d note(s).", target, len(hits))
 	if more {
 		note += " More match; narrow the words to see others."
 	}
-	return item, note
+	return append([]packet.Item{item}, reopened...), note
+}
+
+// AtlasNoteLines lists pointers using the latest ledger snapshot.
+func (e *Engine) AtlasNoteLines(target string, limit int) ([]string, error) {
+	last, err := e.V.LastSeq()
+	if err != nil {
+		return nil, err
+	}
+	notes, facts, decisions := e.V.AtlasRecords()
+	notes, _ = packet.UsableNotes(notes, last+1, func(id, sha string) bool {
+		t, err := e.V.Turn(id)
+		return err == nil && t.BodySHA == sha
+	})
+	if strings.TrimSpace(target) != "" {
+		notes = packet.MatchNotes(notes, target, len(notes))
+	}
+	if limit > 0 && len(notes) > limit {
+		notes = notes[:limit]
+	}
+	revisions := packet.ReviewAtlas(notes, facts, decisions, last+1, e.V.Turn)
+	lines := make([]string, 0, len(notes))
+	for _, n := range notes {
+		lines = append(lines, revisions.Line(n))
+	}
+	return lines, nil
 }

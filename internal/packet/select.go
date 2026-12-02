@@ -66,6 +66,31 @@ func protect(tier int) int {
 	return tier
 }
 
+type ledgerAt struct {
+	before           int
+	ended, endsLater map[string]bool
+}
+
+func (l ledgerAt) visible(source string) bool {
+	seq, _ := vault.TurnSeq(source)
+	return l.before <= 0 || seq < l.before
+}
+
+func (l ledgerAt) supersedes(source string, ids []string) {
+	ended := l.ended
+	if !l.visible(source) {
+		ended = l.endsLater
+	}
+	for _, id := range ids {
+		ended[id] = true
+	}
+}
+
+func (l ledgerAt) active(id, source, status string) bool {
+	return l.visible(source) && !l.ended[id] &&
+		(status == "" || status == "active" || status == "superseded" && l.endsLater[id])
+}
+
 // SelectOptions tunes selection.
 type SelectOptions struct {
 	Recent int // the last N turns before the focus
@@ -100,20 +125,41 @@ type SelectOptions struct {
 	// Compile carries per-call ranking and layout options (lanes, weights,
 	// working set, adaptive packing). Nil snapshots DefaultCompileOptions().
 	Compile *CompileOptions
-	// MapTokens is the budget for the map of the conversation: one line
-	// per checked idea note, naming the paragraphs it points at. Zero or
-	// less sends no map. A packet that holds every turn has none either.
+	// MapTokens covers the note lines and bounded automatic source reopening.
+	// Zero or less sends neither. A packet that holds every turn has no map.
 	MapTokens int
 	// PullTokens is how many tokens of paragraphs one recall request
 	// brings back, told to the reader of the map.
 	PullTokens int
+	// Exclude omits specific turn or atom IDs (e.g. t000001, t000001#a2) from
+	// active selection so `cx explain -drop` performs genuine counterfactual
+	// re-selection (allowing lower-ranked candidates to take the freed budget).
+	Exclude map[string]bool
+	// UncoveredMap emits compact deterministic fallback pointer lines in the
+	// Atlas map for turns before Recent that have zero checked Atlas notes.
+	UncoveredMap bool
 }
 
 // Select builds the candidate items for a focus turn. Order of the result
 // is not meaningful; Render orders by key and sequence.
 func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions) ([]Item, error) {
+	isExcluded := func(id string) bool {
+		if len(opt.Exclude) == 0 {
+			return false
+		}
+		if opt.Exclude[id] {
+			return true
+		}
+		if ref, ok := vault.ParseRef(id); ok && opt.Exclude[ref.Turn] {
+			return true
+		}
+		return false
+	}
 	byID := map[string]Item{}
 	add := func(it Item) {
+		if it.Key != KeySession && it.Key != KeyFocus && it.Key != KeyCatalog && isExcluded(it.ID) {
+			return
+		}
 		it.Bytes = len(it.Text) + len(it.Header) + 8
 		if old, ok := byID[it.ID]; ok && protect(old.Tier) >= protect(it.Tier) {
 			if it.Score > old.Score {
@@ -286,18 +332,33 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		return fmt.Sprintf("(source %s: \"%s\")", at, quote)
 	}
 
-	decisions := v.Decisions()
+	var notes []vault.Note
+	var facts []vault.Fact
+	var decisions []vault.Decision
+	if opt.MapTokens > 0 && !opt.AllTurns && !opt.NoHistory && focus.Seq > 1 {
+		notes, facts, decisions = v.AtlasRecords()
+	} else {
+		decisions = v.Decisions()
+		if !opt.NoHistory {
+			facts = v.Facts()
+		}
+	}
 	allDecisions := map[string]vault.Decision{}
+	ledger := ledgerAt{before: focus.Seq, ended: map[string]bool{}, endsLater: map[string]bool{}}
 	for _, d := range decisions {
 		allDecisions[d.ID] = d
+		ledger.supersedes(d.Source, d.Supersedes)
+	}
+	for _, f := range facts {
+		ledger.supersedes(f.Source, f.Supersedes)
 	}
 	for _, d := range decisions {
-		if d.Status != "" && d.Status != "active" {
+		if !ledger.active(d.ID, d.Source, d.Status) {
 			continue
 		}
 		txt := d.Statement + "\n" + source(d.Source, d.Quote)
 		for _, old := range d.Supersedes {
-			if od, ok := allDecisions[old]; ok {
+			if od, ok := allDecisions[old]; ok && ledger.visible(od.Source) {
 				txt += fmt.Sprintf("\nReplaces %s: %s %s", od.ID, od.Statement, source(od.Source, ""))
 			}
 		}
@@ -314,17 +375,44 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 	// map: the checked idea notes whose evidence lies before the focus, as
 	// pointers to paragraphs. Evidence counts only while its turn still has
 	// the body the quote was found in.
-	if opt.MapTokens > 0 && !opt.AllTurns && !opt.NoHistory && focus.Seq > 1 {
-		if notes := v.Notes(); len(notes) > 0 {
-			current := func(turn, sha string) bool {
-				if m, ok := metaByID[turn]; ok {
-					return m.BodySHA == sha
-				}
-				t, ok := turnByID[turn]
-				return ok && t.BodySHA == sha
+	if len(notes) > 0 {
+		current := func(turn, sha string) bool {
+			if t, ok := turnByID[turn]; ok {
+				return t.BodySHA == sha
 			}
-			items, _ := BuildMap(notes, current, focus.Seq, focus.Body, opt.MapTokens, opt.PullTokens)
-			for _, it := range items {
+			if m, ok := metaByID[turn]; ok {
+				return m.BodySHA == sha
+			}
+			return false
+		}
+		deltaTurns := turns
+		if lazyMode && len(metas) <= 1024 {
+			if allT, terr := v.Turns(); terr == nil {
+				deltaTurns = allT
+			}
+		}
+		items, mapSt := buildMap(notes, current, focus.Seq, focus.Body, opt.MapTokens, opt.PullTokens, func(usable []vault.Note) AtlasRevisions {
+			revs := ReviewAtlas(usable, facts, decisions, focus.Seq, func(id string) (vault.Turn, error) {
+				if t, ok := turnByID[id]; ok {
+					return t, nil
+				}
+				return v.Turn(id)
+			})
+			revs.AttachDeltaGuard(usable, deltaTurns, focus.Seq)
+			return revs
+		})
+		for _, it := range items {
+			add(it)
+		}
+		if opt.UncoveredMap && opt.MapTokens > mapSt.Tokens {
+			usableNotes, _ := UsableNotes(notes, focus.Seq, current)
+			recentStart := focus.Seq - opt.Recent
+			if recentStart < 1 {
+				recentStart = 1
+			}
+			uncovBudget := min(opt.MapTokens-mapSt.Tokens, max(400, opt.MapTokens/4))
+			uncovItems, _ := UncoveredTurnMapItems(usableNotes, turns, metas, v.Cards(), focus.Body, recentStart, focus.Seq, uncovBudget)
+			for _, it := range uncovItems {
 				add(it)
 			}
 		}
@@ -418,6 +506,21 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 	// records every atom a recalled excerpt or part already holds.
 	held := map[string]map[int]bool{}
 	asked := map[string]map[int]bool{}
+	for _, it := range byID {
+		if it.Key != KeyAtlasSource {
+			continue
+		}
+		ref, ok := vault.ParseRef(it.ID)
+		if !ok || ref.Atom == 0 {
+			continue
+		}
+		if held[ref.Turn] == nil {
+			held[ref.Turn] = map[int]bool{}
+		}
+		for k := ref.Atom; k <= ref.AtomEnd; k++ {
+			held[ref.Turn][k] = true
+		}
+	}
 	var askedOrder []string
 	for _, id := range append(append([]string{}, opt.Pinned...), opt.IncludeTurns...) {
 		ref, ok := vault.ParseRef(id)
@@ -595,13 +698,12 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 	for _, h := range s.Search(focus.Body, 8, vault.TypeFact) {
 		factHits[h.ID] = true
 	}
-	facts := v.Facts()
 	allFacts := map[string]vault.Fact{}
 	for _, f := range facts {
 		allFacts[f.ID] = f
 	}
 	for _, f := range facts {
-		if f.Status != "" && f.Status != "active" {
+		if !ledger.active(f.ID, f.Source, f.Status) {
 			continue
 		}
 		linked := factHits[f.ID]
@@ -619,7 +721,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		// presented as current (LongMemEval's knowledge updates)
 		txt := f.Statement + "\n" + source(f.Source, f.Quote)
 		for _, old := range f.Supersedes {
-			if of, ok := allFacts[old]; ok {
+			if of, ok := allFacts[old]; ok && ledger.visible(of.Source) {
 				txt += fmt.Sprintf("\nReplaces %s: %s %s", of.ID, of.Statement, source(of.Source, of.Quote))
 			}
 		}
@@ -636,9 +738,12 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		// every earlier turn is in whole, or this is the recency baseline
 	} else if opt.RelevantTokens > 0 {
 		if copt.SessionRoute && len(copt.EpisodeTurns) == 0 {
-			copt.EpisodeTurns = RouteEpisodeTurns(turns, metas, cards, focus.Body, focus.Seq, 3, 12)
+			copt.EpisodeTurns = RouteEpisodeTurns(turns, metas, cards, focus.Body, focus.Seq, 3, 24)
 		}
 		have := func(turn string, k int) bool {
+			if len(opt.Exclude) > 0 && (opt.Exclude[turn] || opt.Exclude[vault.AtomID(turn, k)]) {
+				return true
+			}
 			if _, ok := byID[turn]; ok {
 				return true
 			}
@@ -647,20 +752,45 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		var runs []AtomRun
 		var hit map[string]float64
 		if copt.AdaptivePack {
-			runs, hit = PickAtomsAdaptive(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
-		} else {
-			runs, hit = pickAtomsWith(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
-		}
-		for id, score := range hit {
-			if byID[id].Key == KeyThread {
-				it := turnItem(turnByID[id], KeyRelevant, 3)
-				it.Score = score
+			var subSels []SubAtomSelection
+			subSels, runs, hit = SelectSubAtomsAdaptive(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
+			for id, score := range hit {
+				if byID[id].Key == KeyThread {
+					it := turnItem(turnByID[id], KeyRelevant, 3)
+					it.Score = score
+					add(it)
+				}
+			}
+			for _, sel := range subSels {
+				it, ok := atomItem(sel.Turn, sel.A, sel.B, KeyRelevant, 3, sel.Score)
+				if !ok {
+					continue
+				}
+				if !sel.FullAtoms && sel.Start >= 0 && sel.End > sel.Start && sel.End <= len(sel.Turn.Body) {
+					if it.ID == sel.Turn.ID {
+						it.ID = vault.AtomRangeID(sel.Turn.ID, sel.A, sel.B)
+					}
+					it.Text = vault.SpanText(sel.Turn.Body[sel.Start:sel.End])
+					it.SHA = vault.SHA(it.Text)
+					it.Sub = 1 + sel.Start
+					it.Header += fmt.Sprintf(" · sub-span bytes %d:%d", sel.Start, sel.End)
+					it.Card = fmt.Sprintf("%s@%d:%d (excerpt of %s): %s", it.ID, sel.Start, sel.End, sel.Turn.ID, oneLine(it.Text, 100))
+				}
 				add(it)
 			}
-		}
-		for _, r := range runs {
-			if it, ok := atomItem(r.Turn, r.A, r.B, KeyRelevant, 3, r.Score); ok {
-				add(it)
+		} else {
+			runs, hit = pickAtomsWith(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
+			for id, score := range hit {
+				if byID[id].Key == KeyThread {
+					it := turnItem(turnByID[id], KeyRelevant, 3)
+					it.Score = score
+					add(it)
+				}
+			}
+			for _, r := range runs {
+				if it, ok := atomItem(r.Turn, r.A, r.B, KeyRelevant, 3, r.Score); ok {
+					add(it)
+				}
 			}
 		}
 		// AutoReplyWindow: when a top-ranked selected turn ends with an
@@ -770,6 +900,9 @@ func dedupeParts(byID map[string]Item) map[string]Item {
 			continue
 		}
 		if protect(it.Tier) > protect(whole.Tier) {
+			if it.Key == KeyAtlasSource {
+				continue // the bounded revision excerpt must not promote a whole turn
+			}
 			whole.Tier = it.Tier
 			byID[ref.Turn] = whole
 		}

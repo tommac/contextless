@@ -156,6 +156,7 @@ func (MuseAdapter) FinalUsage(stdout []byte, events []Event) (Usage, error) {
 			continue
 		}
 		found = true
+		u.TokenCountsMissing = u.TokenCountsMissing || missingTokenCounters(b)
 		u.InputTokens += inum(b, "input_tokens")
 		u.CachedTokens += inum(b, "cached_tokens")
 		u.OutputTokens += inum(b, "output_tokens")
@@ -200,9 +201,10 @@ func museEnvelopeUsage(stdout []byte) (Usage, bool) {
 			continue
 		}
 		found = true
-		u = Usage{Turns: inum(p, "calls")}
+		u = Usage{Turns: inum(p, "calls"), TokenCountsMissing: len(list(p, "models")) == 0}
 		for _, mm := range list(p, "models") {
 			b, _ := mm.(map[string]any)
+			u.TokenCountsMissing = u.TokenCountsMissing || missingTokenCounters(b)
 			u.InputTokens += inum(b, "input_tokens")
 			u.CachedTokens += inum(b, "cached_tokens")
 			u.OutputTokens += inum(b, "output_tokens")

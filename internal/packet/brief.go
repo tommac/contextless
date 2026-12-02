@@ -111,7 +111,7 @@ func Render(t Task, items []Item, dropped []Item) string {
 			// left the fence open, emit a matching closing fence outside the
 			// verbatim span so subsequent sections (Facts, Task, Focus) are
 			// never swallowed into a code block by Markdown parsers or readers.
-			if it.Key == KeyRelevant || it.Key == KeyRecall || it.Key == KeyRecent || it.Key == KeyThread || it.Key == KeyFocus {
+			if it.Key == KeyRelevant || it.Key == KeyRecall || it.Key == KeyAtlasSource || it.Key == KeyRecent || it.Key == KeyThread || it.Key == KeyFocus {
 				if marker, open := vault.UnclosedFence(it.Text); open {
 					fmt.Fprintf(&b, "\n%s\n<!-- contextless: closing fence inserted outside verbatim record %s -->\n", marker, it.ID)
 				}
@@ -121,8 +121,8 @@ func Render(t Task, items []Item, dropped []Item) string {
 	section("Session", group[KeySession])
 	section("Decisions in force", group[KeyDecision])
 	if m := group[KeyMap]; len(m) > 0 {
-		// after what never changes and before everything chosen for this
-		// message: notes are only ever added, so the section grows at its end
+		// Before the message-specific evidence. Notes keep their ordering
+		// as new notes and corrections arrive.
 		b.WriteString("\n## Map of the conversation (checked notes; each points at paragraphs, recall them by id)\n\n")
 		for _, it := range m {
 			if it.ID == MapIntroID {
@@ -134,7 +134,7 @@ func Render(t Task, items []Item, dropped []Item) string {
 	}
 
 	var chosen []Item
-	for _, k := range []string{KeyRecall, KeyRelevant, KeyThread} {
+	for _, k := range []string{KeyRecall, KeyAtlasSource, KeyRelevant, KeyThread} {
 		chosen = append(chosen, group[k]...)
 	}
 	order(chosen)

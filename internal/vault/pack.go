@@ -231,7 +231,9 @@ func BuildBodyPack(v *Vault, packPath string, blockBytes int) (PackStats, error)
 	}, nil
 }
 
-// OpenBodyPack opens and verifies the directory digest of a BodyPack file.
+const maxPackAllocBytes = 64 << 20 // 64 MiB defensive cap against crafted headers
+
+// OpenBodyPack opens and verifies the directory digest and structural bounds of a BodyPack file.
 func OpenBodyPack(packPath string) (*BodyPack, error) {
 	f, err := os.Open(packPath)
 	if err != nil {
@@ -243,6 +245,14 @@ func OpenBodyPack(packPath string) (*BodyPack, error) {
 			f.Close()
 		}
 	}()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, fmt.Errorf("vault pack stat: %w", err)
+	}
+	fileSize := fi.Size()
+	if fileSize < packHeaderBytes {
+		return nil, fmt.Errorf("vault pack: truncated file (%d bytes)", fileSize)
+	}
 	var hdr [packHeaderBytes]byte
 	if _, err := f.ReadAt(hdr[:], 0); err != nil {
 		return nil, fmt.Errorf("vault pack header: %w", err)
@@ -250,8 +260,13 @@ func OpenBodyPack(packPath string) (*BodyPack, error) {
 	if string(hdr[0:8]) != packMagic {
 		return nil, fmt.Errorf("vault pack: invalid magic")
 	}
-	dirOffset := int64(binary.LittleEndian.Uint64(hdr[12:20]))
-	dirLen := int(binary.LittleEndian.Uint32(hdr[20:24]))
+	rawDirOff := binary.LittleEndian.Uint64(hdr[12:20])
+	rawDirLen := binary.LittleEndian.Uint32(hdr[20:24])
+	if rawDirOff < packHeaderBytes || rawDirLen < 2 || rawDirLen > maxPackAllocBytes || rawDirOff > uint64(fileSize) || uint64(rawDirLen) > uint64(fileSize)-rawDirOff {
+		return nil, fmt.Errorf("vault pack: out-of-bounds directory header (offset=%d len=%d size=%d)", rawDirOff, rawDirLen, fileSize)
+	}
+	dirOffset := int64(rawDirOff)
+	dirLen := int(rawDirLen)
 	dirBytes := make([]byte, dirLen)
 	if _, err := f.ReadAt(dirBytes, dirOffset); err != nil {
 		return nil, fmt.Errorf("vault pack directory read: %w", err)
@@ -264,11 +279,20 @@ func OpenBodyPack(packPath string) (*BodyPack, error) {
 	if err := json.Unmarshal(dirBytes, &dir); err != nil {
 		return nil, fmt.Errorf("vault pack directory decode: %w", err)
 	}
-	if dir.BlockBytes <= 0 {
-		return nil, fmt.Errorf("vault pack: invalid block_bytes %d", dir.BlockBytes)
+	if dir.BlockBytes <= 0 || dir.BlockBytes > maxPackAllocBytes || dir.TotalRaw < 0 {
+		return nil, fmt.Errorf("vault pack: invalid directory geometry (block_bytes=%d total_raw=%d)", dir.BlockBytes, dir.TotalRaw)
+	}
+	for i, blk := range dir.Blocks {
+		if blk.Offset < packHeaderBytes || blk.CompLen < 0 || blk.CompLen > maxPackAllocBytes ||
+			blk.RawLen < 0 || blk.RawLen > maxPackAllocBytes || blk.Offset+int64(blk.CompLen) > dirOffset {
+			return nil, fmt.Errorf("vault pack: invalid block %d bounds", i)
+		}
 	}
 	byID := make(map[string]packTurnMeta, len(dir.Turns))
 	for _, tm := range dir.Turns {
+		if tm.RawOffset < 0 || tm.RawLen < 0 || tm.RawOffset+int64(tm.RawLen) > dir.TotalRaw {
+			return nil, fmt.Errorf("vault pack: invalid turn %q bounds", tm.ID)
+		}
 		byID[tm.ID] = tm
 	}
 	ok = true

@@ -1,0 +1,60 @@
+{
+  "question_id": "synthetic-resume",
+  "arm": "summary",
+  "request_model": "gpt-4o-2024-08-06",
+  "overflow": true,
+  "calls": [
+    {
+      "model": "gpt-4o-2024-08-06",
+      "usage": {
+        "input_tokens": 2077,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 31,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2108
+      },
+      "request_sha256": "cad27da732fe170452b7c712dd458cd4d3dc7ac01ee5acf1cc4bd5f7a3cc4ddf",
+      "seconds": 2.098,
+      "stage": "compress"
+    },
+    {
+      "model": "gpt-4o-2024-08-06",
+      "usage": {
+        "input_tokens": 79,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 90
+      },
+      "request_sha256": "1dbc6d679074a892bc8ad1fa8d4028c2562a5920ebf3b1c8ef85745468e250a3",
+      "seconds": 0.963,
+      "stage": "answer"
+    }
+  ],
+  "candidate_sha256": "1e2d71d2a613505789b87241edeb61bd73b3b535149ef0a6c027b1455f62723a",
+  "retained_summary_bytes": 130,
+  "reader_bytes": 130,
+  "reader_evidence": "On Tuesday, Exhibit C was moved to room Érable. There is no mention of any change on Wednesday, so its location remains the same.",
+  "reader_evidence_sha256": "2a2fca36ccb0f59c7ad30a1f15c7f9450da2fd34029a51ee8c7efd608b9b2a86",
+  "hypothesis": "Exhibit C is in room Érable.",
+  "fixture": "test_usage.synthetic_case",
+  "max_output_tokens_per_request": 128
+}

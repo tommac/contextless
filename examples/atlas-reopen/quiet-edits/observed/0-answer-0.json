@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 8.32,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "2efdca9e2664": {
+        "choices": {
+          "A": "23 marks",
+          "B": "28 marks",
+          "C": "38 marks"
+        },
+        "note": "- [t000001#a1] (fact) The treasurer signed the Aster fund balance sheet.",
+        "page": "Audit entry for Aster fund. The signed sheet states a remaining balance of 28 marks.",
+        "question": "How much was left in the Aster fund?"
+      },
+      "4d13992cf57f": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "page": "Audit entry for Clove stop. The early report cited a missing sign. The final signed report instead identifies a closed crossing as the reason for cancellation.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "637aa07ced96": {
+        "choices": {
+          "A": "a gasket failed",
+          "B": "a belt slipped",
+          "C": "a fuse blew"
+        },
+        "note": "- [t000001#a1] (fact) The Amber pump was stopped because a belt slipped.",
+        "page": "Audit entry for Amber pump. The technician confirmed that a belt slipped and stopped the pump.",
+        "question": "Why was the Amber pump stopped?"
+      },
+      "732e3429d2c8": {
+        "choices": {
+          "A": "a loose cleat",
+          "B": "a bent pin",
+          "C": "a seized pulley"
+        },
+        "note": "- [t000001#a1] (fact) The inquiry attributed the Elm sail tear to a loose cleat.",
+        "page": "Audit entry for Elm sail. The preliminary finding was a loose cleat. On inspecting the fittings the inquiry amended its final finding to a seized pulley.",
+        "question": "What did the final inquiry identify as the cause of the Elm sail tear?"
+      },
+      "77baf55e75bb": {
+        "choices": {
+          "A": "unit V3",
+          "B": "unit V8",
+          "C": "unit V9"
+        },
+        "note": "- [t000001#a1] (fact) The final assignment allocated the Iris stand to unit V8.",
+        "page": "Audit entry for Iris stand. The allocation on record gives the stand to unit V8. The final assignment was signed without changes.",
+        "question": "Which unit received the Iris stand under the final assignment?"
+      },
+      "a28f411500d5": {
+        "choices": {
+          "A": "silt blocked the intake",
+          "B": "the latch snapped",
+          "C": "the motor overheated"
+        },
+        "note": "- [t000001#a1] (fact) The Pine sluice closed because silt blocked the intake.",
+        "page": "Audit entry for Pine sluice. The mechanic's report says silt blocked the intake and required closure.",
+        "question": "Why was the Pine sluice closed?"
+      },
+      "a752635afe18": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "page": "Audit entry for Opal frame. The intake slip suggested a missing seal. In the final quarantine report a loose joint is the established reason.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "e809f413978a": {
+        "choices": {
+          "A": "56 centimeters",
+          "B": "62 centimeters",
+          "C": "68 centimeters"
+        },
+        "note": "- [t000001#a1] (fact) The approved Birch mat width is 62 centimeters.",
+        "page": "Audit entry for Birch mat. An earlier approval gave 62 centimeters. The signed replacement order specifies 68 centimeters after the doorway was remeasured.",
+        "question": "What width did the final Birch mat order specify?"
+      }
+    }
+  },
+  "request_sha256": "ea703fd08e0ebb76999cd3cead304bf8746c4a8467b9663478ede9dc3bd45936",
+  "response": {
+    "answers": {
+      "2efdca9e2664": {
+        "choice": "B",
+        "quote": "a remaining balance of 28 marks"
+      },
+      "4d13992cf57f": {
+        "choice": "B",
+        "quote": "identifies a closed crossing as the reason for cancellation"
+      },
+      "637aa07ced96": {
+        "choice": "B",
+        "quote": "a belt slipped and stopped the pump"
+      },
+      "732e3429d2c8": {
+        "choice": "C",
+        "quote": "amended its final finding to a seized pulley"
+      },
+      "77baf55e75bb": {
+        "choice": "B",
+        "quote": "gives the stand to unit V8"
+      },
+      "a28f411500d5": {
+        "choice": "A",
+        "quote": "silt blocked the intake and required closure"
+      },
+      "a752635afe18": {
+        "choice": "C",
+        "quote": "a loose joint is the established reason"
+      },
+      "e809f413978a": {
+        "choice": "C",
+        "quote": "The signed replacement order specifies 68 centimeters"
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2065,
+      "output_tokens": 507
+    }
+  }
+}

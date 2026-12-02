@@ -1,0 +1,131 @@
+{
+  "elapsed_seconds": 12.44,
+  "request": {
+    "instructions": "Answer each independent question from its supplied archive evidence. Choose A, B or C, or ? if the evidence cannot establish an answer. For each ID return {\"choice\":\"letter\",\"quote\":\"shortest exact supporting phrase, at most 16 words\"}. For ? use an empty quote. Use under 256 UTF-8 bytes per answer.",
+    "tasks": {
+      "08d4568d13e2": {
+        "choices": {
+          "A": "a wrong dimension",
+          "B": "a cracked weld",
+          "C": "a bent hinge"
+        },
+        "note": "- [t000001#a1] (fact) The final Willow cage inspection attributed replacement to a cracked weld.",
+        "page": "Audit entry for Willow cage. The copy left at the workshop listed a cracked weld. The final inspection supersedes that report: a wrong dimension required replacement.",
+        "question": "Why was the Willow cage replaced according to the final inspection?"
+      },
+      "12d28baa8304": {
+        "choices": {
+          "A": "a cracked wing",
+          "B": "a twisted axle",
+          "C": "a shifted weight"
+        },
+        "note": "- [t000001#a1] (fact) The Larch model was withdrawn following testing.",
+        "page": "Audit entry for Larch model. Testing showed a shifted weight. The technical lead withdrew the model for that reason.",
+        "question": "Why was the Larch model withdrawn?"
+      },
+      "2067a1b97853": {
+        "choices": {
+          "A": "a short bolt",
+          "B": "a round edge",
+          "C": "a loose flange"
+        },
+        "note": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "page": "- [t000001#a1] (fact) The Quartz brace inspection failed after a consultant attended.",
+        "question": "Why did the Quartz brace inspection fail?"
+      },
+      "3b8c1f8e6381": {
+        "choices": {
+          "A": "14 slates",
+          "B": "19 slates",
+          "C": "24 slates"
+        },
+        "note": "- [t000001#a1] (fact) The dispatch instruction for the Maple basket requires 14 slates.",
+        "page": "Audit entry for Maple basket. The draft dispatch instruction called for 14 slates. The signatory replaced that line with 19 slates for the final copy.",
+        "question": "How many slates does the final Maple basket instruction require?"
+      },
+      "a85c5724ddae": {
+        "choices": {
+          "A": "a missing sign",
+          "B": "a closed crossing",
+          "C": "a flooded track"
+        },
+        "note": "- [t000001#a1] (fact) The Clove stop report attributed the cancellation to a missing sign.",
+        "page": "Audit entry for Clove stop. The early report cited a missing sign. The final signed report instead identifies a closed crossing as the reason for cancellation.",
+        "question": "What reason did the final Clove stop report give for the cancellation?"
+      },
+      "dc0022bef98a": {
+        "choices": {
+          "A": "lot D2",
+          "B": "lot F4",
+          "C": "lot F6"
+        },
+        "note": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+        "page": "- [t000001#a1] (fact) The Holly canvas is in lot F4.",
+        "question": "Which lot contains the Holly canvas?"
+      },
+      "efd6981cf619": {
+        "choices": {
+          "A": "a faded mark",
+          "B": "a missing seal",
+          "C": "a loose joint"
+        },
+        "note": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "page": "- [t000001#a1] (fact) The Opal frame was quarantined for a missing seal.",
+        "question": "Why did the final report say the Opal frame was quarantined?"
+      },
+      "fe7681854a06": {
+        "choices": {
+          "A": "15:10",
+          "B": "15:40",
+          "C": "16:10"
+        },
+        "note": "- [t000001#a1] (fact) The final inspection of the Moss panel was scheduled for 15:40.",
+        "page": "Audit entry for Moss panel. The calendar originally read 15:40. A signed correction moved the final panel inspection to 15:10.",
+        "question": "When was the final inspection of the Moss panel scheduled?"
+      }
+    }
+  },
+  "request_sha256": "de469cd2d5365f756de705176a0d374fc409c637ace8c10c0fb58cffaed007a7",
+  "response": {
+    "answers": {
+      "08d4568d13e2": {
+        "choice": "A",
+        "quote": "a wrong dimension required replacement"
+      },
+      "12d28baa8304": {
+        "choice": "C",
+        "quote": "Testing showed a shifted weight."
+      },
+      "2067a1b97853": {
+        "choice": "?",
+        "quote": ""
+      },
+      "3b8c1f8e6381": {
+        "choice": "B",
+        "quote": "replaced that line with 19 slates for the final copy"
+      },
+      "a85c5724ddae": {
+        "choice": "B",
+        "quote": "identifies a closed crossing as the reason for cancellation"
+      },
+      "dc0022bef98a": {
+        "choice": "B",
+        "quote": "The Holly canvas is in lot F4."
+      },
+      "efd6981cf619": {
+        "choice": "B",
+        "quote": "The Opal frame was quarantined for a missing seal."
+      },
+      "fe7681854a06": {
+        "choice": "A",
+        "quote": "A signed correction moved the final panel inspection to 15:10."
+      }
+    },
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 2043,
+      "output_tokens": 563
+    }
+  }
+}

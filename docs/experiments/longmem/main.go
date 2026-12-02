@@ -133,7 +133,16 @@ func run(path, only string) error {
 func main() {
 	path := flag.String("data", "", "pinned longmemeval_s_cleaned.json")
 	only := flag.String("id", "", "rank just one public question")
+	evalPack := flag.Bool("eval-pack", false, "evaluate pure-Go routed + query-grown excerpt packing across all 470 answerable cases")
+	verifyCases := flag.String("verify-cases", "", "optional frozen excerpt-cases.json(.gz) to verify 470x6 per-case parity")
 	flag.Parse()
+	if *evalPack {
+		if err := evalPackGo(*path, *verifyCases); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(*path, *only); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
