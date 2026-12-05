@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "5f8a69508902b3": "unknown",
+    "6659a1fc5bd394": "unknown",
+    "92131ef7bd78d6": "A meditation retreat in Phuket.",
+    "e2e3c80f12a434": "Ed Sheeran."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "cbb44e153dcbee92620ce41ed8e45a8083483be0b07671d76a7ddb8adbc5aced",
+  "usage": {
+    "input_tokens": 11046,
+    "output_tokens": 113
+  }
+}

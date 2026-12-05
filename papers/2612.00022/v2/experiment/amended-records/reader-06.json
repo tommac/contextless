@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "359421c9690265": "unknown",
+    "48d07839db52b1": "Ed Sheeran.",
+    "974fb449aa66ab": "The first jersey he wore in a league game.",
+    "fb6752d7a43ebc": "A movie script first shown on the big screen on October 23, 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "c5ea00291e3019518cdca7cb779dff442d3d4abb7c98ed0097a2c4b78d927d46",
+  "usage": {
+    "input_tokens": 11241,
+    "output_tokens": 159
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "1129f9064ddf75": "Ed Sheeran.",
+    "30d46a5ba2fbe1": "January 5, 2024.",
+    "b4785765df2db5": "Veterans and their families.",
+    "e268f0b787243e": "A movie script shown on the big screen on October 23, 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "5f6c7131adc8a85ac7e79cec053d68c26d3611fe006c5640ffaf672ad4456f15",
+  "usage": {
+    "input_tokens": 11138,
+    "output_tokens": 141
+  }
+}

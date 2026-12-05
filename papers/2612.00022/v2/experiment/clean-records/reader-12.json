@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "9ebf61f214c42b": "unknown",
+    "a57c09b46896ce": "unknown",
+    "b18abf5d4bb176": "A movie script that premiered on the big screen on October 23, 2022.",
+    "f4b6e5ca013fef": "The week before July 7, 2023."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "baba4917405091a755071a4ce0db7b16a04d932b46cbbfa22258d94979840917",
+  "usage": {
+    "input_tokens": 11011,
+    "output_tokens": 140
+  }
+}

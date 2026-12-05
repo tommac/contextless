@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "399349e2366b75": "unknown",
+    "6ba59d0f53d508": "A Mediterranean-style chicken dish with garlic, lemon, and herbs.",
+    "6cc51d1d463ff6": "Put a GPS sensor on his keys.",
+    "7920b6ed9c2d84": "Communication and bonding."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "b567b6879691a4c01a1cb3e0168d2d0c794329b7d06590c3039c9a88f2511de6",
+  "usage": {
+    "input_tokens": 10899,
+    "output_tokens": 181
+  }
+}

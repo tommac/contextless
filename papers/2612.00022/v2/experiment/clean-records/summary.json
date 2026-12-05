@@ -1,0 +1,694 @@
+{
+  "archived_rejudged_correct": {
+    "conv-26:128": true,
+    "conv-26:131": true,
+    "conv-26:31": false,
+    "conv-26:53": true,
+    "conv-26:58": true,
+    "conv-26:85": false,
+    "conv-26:86": false,
+    "conv-26:92": true,
+    "conv-30:34": true,
+    "conv-30:36": true,
+    "conv-30:47": false,
+    "conv-30:51": false,
+    "conv-30:55": true,
+    "conv-30:6": false,
+    "conv-30:67": false,
+    "conv-30:71": true,
+    "conv-41:10": false,
+    "conv-41:113": false,
+    "conv-41:116": true,
+    "conv-41:140": true,
+    "conv-41:150": false,
+    "conv-41:43": true,
+    "conv-41:5": false,
+    "conv-41:71": true,
+    "conv-42:106": false,
+    "conv-42:107": true,
+    "conv-42:119": false,
+    "conv-42:122": false,
+    "conv-42:176": true,
+    "conv-42:177": false,
+    "conv-42:29": true,
+    "conv-42:36": true,
+    "conv-43:119": false,
+    "conv-43:12": true,
+    "conv-43:122": false,
+    "conv-43:131": true,
+    "conv-43:158": true,
+    "conv-43:160": false,
+    "conv-43:54": true,
+    "conv-43:89": true,
+    "conv-44:111": false,
+    "conv-44:121": true,
+    "conv-44:4": false,
+    "conv-44:61": false,
+    "conv-44:70": true,
+    "conv-44:80": false,
+    "conv-44:81": true,
+    "conv-44:82": true,
+    "conv-47:111": false,
+    "conv-47:132": true,
+    "conv-47:23": false,
+    "conv-47:43": true,
+    "conv-47:46": true,
+    "conv-47:57": true,
+    "conv-47:86": false,
+    "conv-47:97": false,
+    "conv-48:151": false,
+    "conv-48:172": false,
+    "conv-48:175": true,
+    "conv-48:178": false,
+    "conv-48:179": false,
+    "conv-48:184": false,
+    "conv-48:2": false,
+    "conv-48:68": false,
+    "conv-49:120": true,
+    "conv-49:123": true,
+    "conv-49:135": true,
+    "conv-49:139": true,
+    "conv-49:143": true,
+    "conv-49:24": false,
+    "conv-49:75": true,
+    "conv-49:85": false,
+    "conv-50:106": true,
+    "conv-50:132": false,
+    "conv-50:156": false,
+    "conv-50:2": false,
+    "conv-50:50": false,
+    "conv-50:73": false,
+    "conv-50:86": false,
+    "conv-50:88": false
+  },
+  "common_judge_paired_difference_ppt_dialogue_bootstrap_95": [
+    0.0,
+    0.0
+  ],
+  "distinct_judge_items": 105,
+  "fresh_answers": {
+    "conv-26:128": "A vibrant rainbow sidewalk for Pride Month.",
+    "conv-26:131": "Ed Sheeran.",
+    "conv-26:31": "unknown",
+    "conv-26:53": "During the week of 23 August 2023.",
+    "conv-26:58": "24 August, 2023",
+    "conv-26:85": "A family outing or a special outing with Melanie to catch up and explore nature.",
+    "conv-26:86": "unknown",
+    "conv-26:92": "Sweden",
+    "conv-30:34": "The week before July 9, 2023.",
+    "conv-30:36": "21 July 2023.",
+    "conv-30:47": "unknown",
+    "conv-30:51": "unknown",
+    "conv-30:55": "Freedom to dance without worrying what others think, follow her passions, and express herself.",
+    "conv-30:6": "February 2023, before 8 February.",
+    "conv-30:67": "Unknown.",
+    "conv-30:71": "Gina says the studio looks amazing.",
+    "conv-41:10": "unknown",
+    "conv-41:113": "unknown",
+    "conv-41:116": "Her cousin had to leave her previous place and find a new home in a hurry, which was stressful.",
+    "conv-41:140": "Veterans and their families.",
+    "conv-41:150": "unknown",
+    "conv-41:43": "The week before July 7, 2023.",
+    "conv-41:5": "unknown",
+    "conv-41:71": "A service-focused online group.",
+    "conv-42:106": "unknown",
+    "conv-42:107": "Watching his turtles slowly walk around makes him happy.",
+    "conv-42:119": "unknown",
+    "conv-42:122": "unknown",
+    "conv-42:176": "A movie script that premiered on the big screen on October 23, 2022.",
+    "conv-42:177": "unknown",
+    "conv-42:29": "The weekend of 25–26 June 2022.",
+    "conv-42:36": "The week before 22 August 2022.",
+    "conv-43:119": "unknown",
+    "conv-43:12": "2018.",
+    "conv-43:122": "Growth, improvement, and greater confidence through mentoring.",
+    "conv-43:131": "A basketball signed by his favorite player.",
+    "conv-43:158": "Communication and bonding.",
+    "conv-43:160": "unknown",
+    "conv-43:54": "2022",
+    "conv-43:89": "Winning a championship.",
+    "conv-44:111": "Spending time together and getting fresh air.",
+    "conv-44:121": "Take them to a nearby park to have fun and get fresh air.",
+    "conv-44:4": "unknown",
+    "conv-44:61": "unknown",
+    "conv-44:70": "Positive reinforcement pet training.",
+    "conv-44:80": "A Mediterranean-style chicken dish with garlic, lemon, and herbs.",
+    "conv-44:81": "They volunteered at a pet shelter and spent time with the animals.",
+    "conv-44:82": "Max",
+    "conv-47:111": "unknown",
+    "conv-47:132": "He created his first mobile game, scheduled to launch in October 2022.",
+    "conv-47:23": "unknown",
+    "conv-47:43": "September 2022.",
+    "conv-47:46": "27 August 2022.",
+    "conv-47:57": "19 October, 2022.",
+    "conv-47:86": "unknown",
+    "conv-47:97": "unknown",
+    "conv-48:151": "Games, taking turns.",
+    "conv-48:172": "unknown",
+    "conv-48:175": "A meditation retreat in Phuket.",
+    "conv-48:178": "She gained a new outlook on life.",
+    "conv-48:179": "unknown",
+    "conv-48:184": "unknown",
+    "conv-48:2": "2022",
+    "conv-48:68": "unknown",
+    "conv-49:120": "Start with good form and technique, find a trainer to help prevent injuries, begin with light weights, gradually increase intensity, and stay consistent.",
+    "conv-49:123": "Helping lost tourists is becoming a recurring theme in Evan's life.",
+    "conv-49:135": "Bring it on Home",
+    "conv-49:139": "Put a GPS sensor on his keys.",
+    "conv-49:143": "The news that he was getting married.",
+    "conv-49:24": "unknown",
+    "conv-49:75": "5 January 2024.",
+    "conv-49:85": "Painting.",
+    "conv-50:106": "San Francisco.",
+    "conv-50:132": "He digs deeper into his music to capture feelings inspired by people's struggles.",
+    "conv-50:156": "unknown",
+    "conv-50:2": "Unknown.",
+    "conv-50:50": "unknown",
+    "conv-50:73": "unknown",
+    "conv-50:86": "unknown",
+    "conv-50:88": "unknown"
+  },
+  "fresh_common_judge": 38,
+  "fresh_correct": {
+    "conv-26:128": true,
+    "conv-26:131": true,
+    "conv-26:31": false,
+    "conv-26:53": true,
+    "conv-26:58": true,
+    "conv-26:85": false,
+    "conv-26:86": false,
+    "conv-26:92": true,
+    "conv-30:34": true,
+    "conv-30:36": true,
+    "conv-30:47": false,
+    "conv-30:51": false,
+    "conv-30:55": true,
+    "conv-30:6": false,
+    "conv-30:67": false,
+    "conv-30:71": true,
+    "conv-41:10": false,
+    "conv-41:113": false,
+    "conv-41:116": true,
+    "conv-41:140": true,
+    "conv-41:150": false,
+    "conv-41:43": true,
+    "conv-41:5": false,
+    "conv-41:71": true,
+    "conv-42:106": false,
+    "conv-42:107": true,
+    "conv-42:119": false,
+    "conv-42:122": false,
+    "conv-42:176": true,
+    "conv-42:177": false,
+    "conv-42:29": true,
+    "conv-42:36": true,
+    "conv-43:119": false,
+    "conv-43:12": true,
+    "conv-43:122": false,
+    "conv-43:131": true,
+    "conv-43:158": true,
+    "conv-43:160": false,
+    "conv-43:54": true,
+    "conv-43:89": true,
+    "conv-44:111": false,
+    "conv-44:121": true,
+    "conv-44:4": false,
+    "conv-44:61": false,
+    "conv-44:70": true,
+    "conv-44:80": false,
+    "conv-44:81": true,
+    "conv-44:82": true,
+    "conv-47:111": false,
+    "conv-47:132": true,
+    "conv-47:23": false,
+    "conv-47:43": true,
+    "conv-47:46": true,
+    "conv-47:57": true,
+    "conv-47:86": false,
+    "conv-47:97": false,
+    "conv-48:151": false,
+    "conv-48:172": false,
+    "conv-48:175": true,
+    "conv-48:178": false,
+    "conv-48:179": false,
+    "conv-48:184": false,
+    "conv-48:2": false,
+    "conv-48:68": false,
+    "conv-49:120": true,
+    "conv-49:123": true,
+    "conv-49:135": true,
+    "conv-49:139": true,
+    "conv-49:143": true,
+    "conv-49:24": false,
+    "conv-49:75": true,
+    "conv-49:85": false,
+    "conv-50:106": true,
+    "conv-50:132": false,
+    "conv-50:156": false,
+    "conv-50:2": false,
+    "conv-50:50": false,
+    "conv-50:73": false,
+    "conv-50:86": false,
+    "conv-50:88": false
+  },
+  "judge": "gpt-6.2-astra",
+  "judge_item_id": {
+    "conv-26:128": {
+      "fresh": "df7b34ccf37f0e",
+      "recorded": "df7b34ccf37f0e"
+    },
+    "conv-26:131": {
+      "fresh": "574c0471eb95f2",
+      "recorded": "eb041c6ab4319d"
+    },
+    "conv-26:31": {
+      "fresh": "7dc36bfdd0e3c7",
+      "recorded": "7dc36bfdd0e3c7"
+    },
+    "conv-26:53": {
+      "fresh": "ad2f9637fad670",
+      "recorded": "ad2f9637fad670"
+    },
+    "conv-26:58": {
+      "fresh": "2b4e602e29e9a2",
+      "recorded": "2b4e602e29e9a2"
+    },
+    "conv-26:85": {
+      "fresh": "744cebb5db2c5a",
+      "recorded": "6f82bf42e902c6"
+    },
+    "conv-26:86": {
+      "fresh": "8b5674fb198943",
+      "recorded": "8b5674fb198943"
+    },
+    "conv-26:92": {
+      "fresh": "ddbcb4b14d6693",
+      "recorded": "ddbcb4b14d6693"
+    },
+    "conv-30:34": {
+      "fresh": "b63b58de91c344",
+      "recorded": "f7f572b2f34ff3"
+    },
+    "conv-30:36": {
+      "fresh": "b412393e40bf2c",
+      "recorded": "b412393e40bf2c"
+    },
+    "conv-30:47": {
+      "fresh": "843c0c02068a37",
+      "recorded": "c1088bac19abb6"
+    },
+    "conv-30:51": {
+      "fresh": "326fbbf8fa424c",
+      "recorded": "326fbbf8fa424c"
+    },
+    "conv-30:55": {
+      "fresh": "5b171a3999060b",
+      "recorded": "5b171a3999060b"
+    },
+    "conv-30:6": {
+      "fresh": "3a0c78e22098c2",
+      "recorded": "3a0c78e22098c2"
+    },
+    "conv-30:67": {
+      "fresh": "0b638d5affaf43",
+      "recorded": "b23d3ab82bf8e5"
+    },
+    "conv-30:71": {
+      "fresh": "38a76ed0e98b24",
+      "recorded": "38a76ed0e98b24"
+    },
+    "conv-41:10": {
+      "fresh": "18371cb7f81011",
+      "recorded": "18371cb7f81011"
+    },
+    "conv-41:113": {
+      "fresh": "cab335c6b6e636",
+      "recorded": "cab335c6b6e636"
+    },
+    "conv-41:116": {
+      "fresh": "d9b3241a4fe833",
+      "recorded": "5f1012b9479a75"
+    },
+    "conv-41:140": {
+      "fresh": "f6382436fbfeab",
+      "recorded": "32f79b03e1c44d"
+    },
+    "conv-41:150": {
+      "fresh": "e45fdd08437955",
+      "recorded": "095aed2b67691d"
+    },
+    "conv-41:43": {
+      "fresh": "c02c4682fb72b5",
+      "recorded": "c02c4682fb72b5"
+    },
+    "conv-41:5": {
+      "fresh": "673f0270435fe2",
+      "recorded": "673f0270435fe2"
+    },
+    "conv-41:71": {
+      "fresh": "b230e83b9afc3e",
+      "recorded": "b230e83b9afc3e"
+    },
+    "conv-42:106": {
+      "fresh": "4af3586ebe74be",
+      "recorded": "4af3586ebe74be"
+    },
+    "conv-42:107": {
+      "fresh": "59a7fd66a70488",
+      "recorded": "59a7fd66a70488"
+    },
+    "conv-42:119": {
+      "fresh": "cb7bb5beead0df",
+      "recorded": "cb7bb5beead0df"
+    },
+    "conv-42:122": {
+      "fresh": "ab8c2a3bcca3d2",
+      "recorded": "ab8c2a3bcca3d2"
+    },
+    "conv-42:176": {
+      "fresh": "e96fc7d1fc447f",
+      "recorded": "e96fc7d1fc447f"
+    },
+    "conv-42:177": {
+      "fresh": "e16ec55020741d",
+      "recorded": "e16ec55020741d"
+    },
+    "conv-42:29": {
+      "fresh": "3479002d018080",
+      "recorded": "035ed8e5fc4127"
+    },
+    "conv-42:36": {
+      "fresh": "5ebcbb9fbb225a",
+      "recorded": "c11bdc125157dc"
+    },
+    "conv-43:119": {
+      "fresh": "a58447e0699977",
+      "recorded": "a58447e0699977"
+    },
+    "conv-43:12": {
+      "fresh": "3f68fc984bfb72",
+      "recorded": "6972492c81d9f5"
+    },
+    "conv-43:122": {
+      "fresh": "d7573d1b7a8dc9",
+      "recorded": "2f296575ba4e0c"
+    },
+    "conv-43:131": {
+      "fresh": "c4945b87178c21",
+      "recorded": "c4945b87178c21"
+    },
+    "conv-43:158": {
+      "fresh": "694452d255dcec",
+      "recorded": "694452d255dcec"
+    },
+    "conv-43:160": {
+      "fresh": "102e396d5d0956",
+      "recorded": "bda24b04ebdd23"
+    },
+    "conv-43:54": {
+      "fresh": "e19c1ae03609eb",
+      "recorded": "b0e1af0e34139a"
+    },
+    "conv-43:89": {
+      "fresh": "23ce670b19eff6",
+      "recorded": "23ce670b19eff6"
+    },
+    "conv-44:111": {
+      "fresh": "918859517fbdec",
+      "recorded": "918859517fbdec"
+    },
+    "conv-44:121": {
+      "fresh": "93a135e0a123f0",
+      "recorded": "cd6551733ef7fa"
+    },
+    "conv-44:4": {
+      "fresh": "368a0264274243",
+      "recorded": "368a0264274243"
+    },
+    "conv-44:61": {
+      "fresh": "3b65ce9a1c1e54",
+      "recorded": "3b65ce9a1c1e54"
+    },
+    "conv-44:70": {
+      "fresh": "3c6d053a75dedd",
+      "recorded": "3c6d053a75dedd"
+    },
+    "conv-44:80": {
+      "fresh": "4a01ddebf96258",
+      "recorded": "520340de4b3837"
+    },
+    "conv-44:81": {
+      "fresh": "9213353eb29e7f",
+      "recorded": "1c80a9567505f9"
+    },
+    "conv-44:82": {
+      "fresh": "77a851818812c1",
+      "recorded": "77a851818812c1"
+    },
+    "conv-47:111": {
+      "fresh": "ee774b1b84f069",
+      "recorded": "ee774b1b84f069"
+    },
+    "conv-47:132": {
+      "fresh": "d4ad09a725ec1a",
+      "recorded": "d4ad09a725ec1a"
+    },
+    "conv-47:23": {
+      "fresh": "50b731b89d6639",
+      "recorded": "50b731b89d6639"
+    },
+    "conv-47:43": {
+      "fresh": "3d82b62832aae6",
+      "recorded": "3d82b62832aae6"
+    },
+    "conv-47:46": {
+      "fresh": "72245571159a64",
+      "recorded": "dab0a87fc1cf8c"
+    },
+    "conv-47:57": {
+      "fresh": "f67bf26c25f715",
+      "recorded": "b6816993d68a12"
+    },
+    "conv-47:86": {
+      "fresh": "dbdea3b2a69e33",
+      "recorded": "dbdea3b2a69e33"
+    },
+    "conv-47:97": {
+      "fresh": "bd06bc901b61ff",
+      "recorded": "bd06bc901b61ff"
+    },
+    "conv-48:151": {
+      "fresh": "a0505c089da79e",
+      "recorded": "8062dce7e0a5a2"
+    },
+    "conv-48:172": {
+      "fresh": "8a72d63eb4d370",
+      "recorded": "8a72d63eb4d370"
+    },
+    "conv-48:175": {
+      "fresh": "7cb9220c99dadf",
+      "recorded": "7cb9220c99dadf"
+    },
+    "conv-48:178": {
+      "fresh": "d99216a87704e0",
+      "recorded": "d99216a87704e0"
+    },
+    "conv-48:179": {
+      "fresh": "02a00db076376d",
+      "recorded": "02a00db076376d"
+    },
+    "conv-48:184": {
+      "fresh": "2ffbafd77c7702",
+      "recorded": "2ffbafd77c7702"
+    },
+    "conv-48:2": {
+      "fresh": "770cdd9afd4899",
+      "recorded": "770cdd9afd4899"
+    },
+    "conv-48:68": {
+      "fresh": "64396bb536bb2a",
+      "recorded": "64396bb536bb2a"
+    },
+    "conv-49:120": {
+      "fresh": "9689fd0352abff",
+      "recorded": "fed1f63ab4e261"
+    },
+    "conv-49:123": {
+      "fresh": "9166355ccd5608",
+      "recorded": "9166355ccd5608"
+    },
+    "conv-49:135": {
+      "fresh": "844cca23e7c9fb",
+      "recorded": "f0da52c905fe1d"
+    },
+    "conv-49:139": {
+      "fresh": "24bb3c3ad69f10",
+      "recorded": "24bb3c3ad69f10"
+    },
+    "conv-49:143": {
+      "fresh": "7d89122bf3d985",
+      "recorded": "7d89122bf3d985"
+    },
+    "conv-49:24": {
+      "fresh": "132175f2d7a89b",
+      "recorded": "132175f2d7a89b"
+    },
+    "conv-49:75": {
+      "fresh": "42c710d5037cab",
+      "recorded": "1ddc7862794b61"
+    },
+    "conv-49:85": {
+      "fresh": "213e4903248c55",
+      "recorded": "213e4903248c55"
+    },
+    "conv-50:106": {
+      "fresh": "39c67abf2b6848",
+      "recorded": "608812419c6c8b"
+    },
+    "conv-50:132": {
+      "fresh": "96ba7fdf1afa18",
+      "recorded": "96ba7fdf1afa18"
+    },
+    "conv-50:156": {
+      "fresh": "fa248e00a578e3",
+      "recorded": "fa248e00a578e3"
+    },
+    "conv-50:2": {
+      "fresh": "9c07eec2fbb727",
+      "recorded": "ca535b57163efb"
+    },
+    "conv-50:50": {
+      "fresh": "a0798e0d54cc6f",
+      "recorded": "a0798e0d54cc6f"
+    },
+    "conv-50:73": {
+      "fresh": "a4028dad519b60",
+      "recorded": "a4028dad519b60"
+    },
+    "conv-50:86": {
+      "fresh": "b8979741e7073a",
+      "recorded": "b8979741e7073a"
+    },
+    "conv-50:88": {
+      "fresh": "9f1cbd921f617d",
+      "recorded": "9f1cbd921f617d"
+    }
+  },
+  "matched_common_judge": {
+    "counts": {
+      "both_correct": 38,
+      "both_wrong": 42,
+      "left_only": 0,
+      "right_only": 0
+    },
+    "left_correct": 38,
+    "left_only": [],
+    "n": 80,
+    "right_correct": 38,
+    "right_only": []
+  },
+  "matched_grader_on_archived_answers": {
+    "counts": {
+      "both_correct": 38,
+      "both_wrong": 41,
+      "left_only": 1,
+      "right_only": 0
+    },
+    "left_correct": 39,
+    "left_only": [
+      "conv-30:6"
+    ],
+    "n": 80,
+    "right_correct": 38,
+    "right_only": []
+  },
+  "original_judge_correct": {
+    "conv-26:128": true,
+    "conv-26:131": true,
+    "conv-26:31": false,
+    "conv-26:53": true,
+    "conv-26:58": true,
+    "conv-26:85": false,
+    "conv-26:86": false,
+    "conv-26:92": true,
+    "conv-30:34": true,
+    "conv-30:36": true,
+    "conv-30:47": false,
+    "conv-30:51": false,
+    "conv-30:55": true,
+    "conv-30:6": true,
+    "conv-30:67": false,
+    "conv-30:71": true,
+    "conv-41:10": false,
+    "conv-41:113": false,
+    "conv-41:116": true,
+    "conv-41:140": true,
+    "conv-41:150": false,
+    "conv-41:43": true,
+    "conv-41:5": false,
+    "conv-41:71": true,
+    "conv-42:106": false,
+    "conv-42:107": true,
+    "conv-42:119": false,
+    "conv-42:122": false,
+    "conv-42:176": true,
+    "conv-42:177": false,
+    "conv-42:29": true,
+    "conv-42:36": true,
+    "conv-43:119": false,
+    "conv-43:12": true,
+    "conv-43:122": false,
+    "conv-43:131": true,
+    "conv-43:158": true,
+    "conv-43:160": false,
+    "conv-43:54": true,
+    "conv-43:89": true,
+    "conv-44:111": false,
+    "conv-44:121": true,
+    "conv-44:4": false,
+    "conv-44:61": false,
+    "conv-44:70": true,
+    "conv-44:80": false,
+    "conv-44:81": true,
+    "conv-44:82": true,
+    "conv-47:111": false,
+    "conv-47:132": true,
+    "conv-47:23": false,
+    "conv-47:43": true,
+    "conv-47:46": true,
+    "conv-47:57": true,
+    "conv-47:86": false,
+    "conv-47:97": false,
+    "conv-48:151": false,
+    "conv-48:172": false,
+    "conv-48:175": true,
+    "conv-48:178": false,
+    "conv-48:179": false,
+    "conv-48:184": false,
+    "conv-48:2": false,
+    "conv-48:68": false,
+    "conv-49:120": true,
+    "conv-49:123": true,
+    "conv-49:135": true,
+    "conv-49:139": true,
+    "conv-49:143": true,
+    "conv-49:24": false,
+    "conv-49:75": true,
+    "conv-49:85": false,
+    "conv-50:106": true,
+    "conv-50:132": false,
+    "conv-50:156": false,
+    "conv-50:2": false,
+    "conv-50:50": false,
+    "conv-50:73": false,
+    "conv-50:86": false,
+    "conv-50:88": false
+  },
+  "paper_common_judge": 38,
+  "paper_original_judge": 39,
+  "protocol_digests": {
+    "base-protocol.md": "c72247a1350072c86191c43de5399b6d07779cf4e149f4482d48ec8f85e20d0a",
+    "judge-amendment.md": "8cee3d3d3cfa2ac798a889349fb6c33f4676de08fe83f571520d6f1d05b77230"
+  },
+  "total": 80
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "0e6a22a8af024a": "A meditation retreat in Phuket.",
+    "22b29e1e9ed42a": "September 2022.",
+    "328d8acb426267": "A basketball signed by his favorite player.",
+    "4fce33ecbc566f": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "7414398e5c827d430fe338cd3901efc573f889ab6f8efccd32e238af674c5d3f",
+  "usage": {
+    "input_tokens": 11170,
+    "output_tokens": 206
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "5af8248d476959": "27 August 2022.",
+    "ccd821023b987a": "unknown",
+    "d7b5ef29e676c1": "During the week of 23 August 2023.",
+    "d83006aa15849f": "21 July 2023."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "975b12741304bf4c66704ca491e46c525fde7ec99ab4d7d2662f229b12e22e64",
+  "usage": {
+    "input_tokens": 10965,
+    "output_tokens": 127
+  }
+}

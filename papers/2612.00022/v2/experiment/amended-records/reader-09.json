@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "237364a028fa36": "The week before July 7, 2023.",
+    "5d194cc6101c20": "September 2022.",
+    "603896a1815bca": "San Francisco.",
+    "86d4dca6387556": "Painting."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "fda73e6328367183beaa93d0c9f6c1d3fcbd226155a06defc9b3321c0254344f",
+  "usage": {
+    "input_tokens": 11084,
+    "output_tokens": 150
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "2276c9c522cebd": "He made his first mobile game, scheduled to launch in October 2022.",
+    "426c44aa11d84a": "April 2023.",
+    "c8b950e3116086": "unknown",
+    "e76daa5166eae5": "Chiang Mai."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "4f6a653256a80c731684fe5821383999b45bd616a4c8bebb80eca3e16dc4e703",
+  "usage": {
+    "input_tokens": 11059,
+    "output_tokens": 131
+  }
+}

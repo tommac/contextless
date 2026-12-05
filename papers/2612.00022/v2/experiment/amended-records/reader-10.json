@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "1904993f4fcca8": "A movie script that premiered on the big screen on October 23, 2022.",
+    "b2c02591ef0e15": "Earn a college basketball scholarship.",
+    "b9f7ab5e295ba8": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+    "f4a0a9177d2a86": "February 2, 2024."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "efb02c1ec0610a74c95995862767127d5b6a3a2d2884a2d5c75be4b2cf428904",
+  "usage": {
+    "input_tokens": 11135,
+    "output_tokens": 179
+  }
+}

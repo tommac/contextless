@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "258b6872f1071f": "Positive reinforcement pet training.",
+    "61cac802c2b171": "Unknown.",
+    "9ccfe430ba07b5": "He created his first mobile game, scheduled to launch in October 2022.",
+    "e2bd69871ca5dd": "Unknown."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "694ce89ec8e321a1c78e0e0b4434c939412ec70c9d402549cb1f65780655fec1",
+  "usage": {
+    "input_tokens": 10938,
+    "output_tokens": 141
+  }
+}

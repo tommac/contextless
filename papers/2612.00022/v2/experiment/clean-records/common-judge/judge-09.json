@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "035ed8e5fc4127": true,
+    "96ba7fdf1afa18": false,
+    "c1088bac19abb6": false,
+    "cd6551733ef7fa": true
+  },
+  "family": "openai",
+  "model": "gpt-6.2-astra",
+  "request_sha256": "aff9781acb3f61c33b7ff07faa844fda57101cbae2f04d323bbd7ca4504e5ab4",
+  "usage": {
+    "input_tokens": 11594,
+    "output_tokens": 70
+  }
+}

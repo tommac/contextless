@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "144b76588de353": "The week of August 21, 2023.",
+    "1f5b54a3d9ef0c": "The week of June 26, 2023.",
+    "2dab739db232be": "January 5, 2024.",
+    "752211e7d41d5c": "By July 9, 2023."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "a637c18c4f76cb50f3605d5fb60d423c4c6d38ca856032ae8d3dd99ef25481e6",
+  "usage": {
+    "input_tokens": 11113,
+    "output_tokens": 248
+  }
+}

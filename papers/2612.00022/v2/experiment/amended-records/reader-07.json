@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "8b19cd17a8559f": "Detroit.",
+    "bcd2b8a3b5d91d": "A meditation retreat in Phuket.",
+    "d98ebd90fa84de": "Take them to a nearby park to have fun and get fresh air.",
+    "eb40a048ab08d7": "Hozier."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "afbc3993aadaebdbee82a5d802b766732d2430e69e70033644b772b1dba252f7",
+  "usage": {
+    "input_tokens": 11039,
+    "output_tokens": 112
+  }
+}

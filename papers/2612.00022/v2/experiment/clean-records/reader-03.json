@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "26301cf4009763": "Veterans and their families.",
+    "8e43528fa2b3db": "unknown",
+    "93232b7de58ed0": "unknown",
+    "d2f168b0f49b26": "Games, taking turns."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "4f1ff22489d1bc48ceac24276fba5cf7799c69d3c1f6e90f46ee68d699c14a28",
+  "usage": {
+    "input_tokens": 11001,
+    "output_tokens": 94
+  }
+}

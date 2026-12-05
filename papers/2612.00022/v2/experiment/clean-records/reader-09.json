@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "979b2f1cb50e18": "unknown",
+    "b0831462f23d60": "unknown",
+    "d668ba9b151c32": "Spending time together and getting fresh air.",
+    "e68b8e3f81bd9b": "A meditation retreat in Phuket."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "d3a819c5a7f42006c6bd31d6e29a55ae912b047f53f731298ebeca6c446b3583",
+  "usage": {
+    "input_tokens": 10863,
+    "output_tokens": 116
+  }
+}

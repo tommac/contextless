@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "3a7a931597a68f": "Watching his turtles slowly walk around makes him happy.",
+    "9404d5c1e9e0db": "February 2023, before 8 February.",
+    "d4dc04528484c4": "Max",
+    "fb1f463bbdb8b0": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "c8cee467fb788793c55d886fc17e4d1585b10785d1fc1c9b8c1d35870190b1cb",
+  "usage": {
+    "input_tokens": 10913,
+    "output_tokens": 121
+  }
+}

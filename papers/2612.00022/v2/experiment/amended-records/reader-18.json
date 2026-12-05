@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "2428fcda642730": "San Francisco.",
+    "909d8e25606947": "He made his first mobile game, scheduled to launch in October 2022.",
+    "99e6610261140c": "They went kayaking together.",
+    "a38714b1fbef02": "They played games together, taking turns; the specific game is unknown."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "406648c91d62746372aaaca3fd7728778f5e7a4ae6dc95f5b17c5aa2b01368cb",
+  "usage": {
+    "input_tokens": 11114,
+    "output_tokens": 174
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "11a50262e4d9d9": "During the week of September 11, 2023",
+    "8f26ecb635a745": "February 2023",
+    "d982571b9b0c2c": "January 5, 2024",
+    "da0a47d44af796": "Winning a championship"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "389c9ed2d1227f3d067f87984624d88a2e554470867e6a9449ac6356458b599c",
+  "usage": {
+    "input_tokens": 11051,
+    "output_tokens": 123
+  }
+}

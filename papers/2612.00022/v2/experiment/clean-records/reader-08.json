@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "216dfec1597494": "unknown",
+    "293a62be322333": "unknown",
+    "654a7d3b95de4c": "2022",
+    "7b4d73b9363d46": "Sweden"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "bb28eda041b3efebb38d2f2f3e469a87260b825d5e2a9a8ce2704c956d106ea0",
+  "usage": {
+    "input_tokens": 10912,
+    "output_tokens": 91
+  }
+}

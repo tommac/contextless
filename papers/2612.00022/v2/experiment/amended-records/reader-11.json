@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "79d6838e0bea0e": "During the week of August 23, 2023.",
+    "ccff9a5ec17ff9": "Wood carving.",
+    "cd9b53a4933d13": "They volunteered at a pet shelter.",
+    "d188468f2cc1d8": "San Francisco."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "d0b5845fb035f8e18d33973bd56dab8683d2263ab34bc23dd4ffb412fed9f39b",
+  "usage": {
+    "input_tokens": 11183,
+    "output_tokens": 168
+  }
+}

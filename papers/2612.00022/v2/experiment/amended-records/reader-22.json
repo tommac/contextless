@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "3569295d6065be": "Winning a championship.",
+    "4994a0f8fe45dc": "Helping veterans and their families.",
+    "5daad3dc872139": "unknown",
+    "9e78dbc87e5049": "November 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "b6fd1a9133dab5ac6345bd82a5b44047a9eb3f26cabdde18652413df9da735bb",
+  "usage": {
+    "input_tokens": 11098,
+    "output_tokens": 110
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "2ca2690e484a7f": "2018.",
+    "3917e204b202db": "Painting.",
+    "5a8be59049ddda": "unknown",
+    "d7a9660f5e1bd2": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "5da9e0a3ad3762319f725aa670683947b2598864899d43fbd0766ee839cdab71",
+  "usage": {
+    "input_tokens": 10932,
+    "output_tokens": 150
+  }
+}

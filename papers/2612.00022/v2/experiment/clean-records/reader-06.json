@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "278c6b882bfd49": "unknown",
+    "2dd004d07936f7": "24 August, 2023",
+    "8ffc4221591d9e": "unknown",
+    "c1b35810873053": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "a114d8fca9dc1beddbfc060c47c97b5173fe74b60fe4aec92239e33a2849dddb",
+  "usage": {
+    "input_tokens": 11002,
+    "output_tokens": 100
+  }
+}

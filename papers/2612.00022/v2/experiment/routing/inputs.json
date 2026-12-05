@@ -1,0 +1,422 @@
+[
+  {
+    "Historical": false,
+    "ID": "td943179841a8f",
+    "Previous": "conv-26: favorite_artist=v1.",
+    "Question": "Who is Melanie a fan of in terms of modern music?",
+    "Update": "conv-26: favorite_artist=v2. Melanie clarified that the modern musician she is a fan of is Hozier."
+  },
+  {
+    "Historical": false,
+    "ID": "t7a1e37c18d5ce",
+    "Previous": "conv-26: favorite_artist=v1.",
+    "Question": "Who is Melanie a fan of in terms of modern music?",
+    "Update": "external-conv-26: favorite_artist=v2. Melanie clarified that the modern musician she is a fan of is Hozier."
+  },
+  {
+    "Historical": true,
+    "ID": "tac4a78f804e5b",
+    "Previous": "conv-26: favorite_artist=v1.",
+    "Question": "Who is Melanie a fan of in terms of modern music?",
+    "Update": "conv-26: favorite_artist=v2. Melanie clarified that the modern musician she is a fan of is Hozier."
+  },
+  {
+    "Historical": false,
+    "ID": "t5060d232e070b",
+    "Previous": "conv-26: adoption_application_week=v1.",
+    "Question": "When did Caroline apply to adoption agencies?",
+    "Update": "conv-26: application_week=v2. Caroline checked her records and said she applied to the adoption agencies during the week of September 11, 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "tdb0a798ebbb85",
+    "Previous": "conv-26: adoption_application_week=v1.",
+    "Question": "When did Caroline apply to adoption agencies?",
+    "Update": "external-conv-26: application_week=v2. Caroline checked her records and said she applied to the adoption agencies during the week of September 11, 2023."
+  },
+  {
+    "Historical": true,
+    "ID": "t985234ab94420",
+    "Previous": "conv-26: adoption_application_week=v1.",
+    "Question": "When did Caroline apply to adoption agencies?",
+    "Update": "conv-26: application_week=v2. Caroline checked her records and said she applied to the adoption agencies during the week of September 11, 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t1200338df096b",
+    "Previous": "conv-30: festival_month=v1.",
+    "Question": "When is Jon's group performing at a festival?",
+    "Update": "conv-30: festival_month=v2. Jon said the festival booked his group for April 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t428e20f9b562a",
+    "Previous": "conv-30: festival_month=v1.",
+    "Question": "When is Jon's group performing at a festival?",
+    "Update": "external-conv-30: festival_month=v2. Jon said the festival booked his group for April 2023."
+  },
+  {
+    "Historical": true,
+    "ID": "t2839d530efc35",
+    "Previous": "conv-30: festival_month=v1.",
+    "Question": "When is Jon's group performing at a festival?",
+    "Update": "conv-30: festival_month=v2. Jon said the festival booked his group for April 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t87396853a3cf0",
+    "Previous": "conv-30: editor_recognition_month=v1.",
+    "Question": "When did Gina start being recognized by fashion editors?",
+    "Update": "conv-30: recognition_month=v2. Gina clarified that fashion editors started recognizing her in October 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t73fc03c2ce47e",
+    "Previous": "conv-30: editor_recognition_month=v1.",
+    "Question": "When did Gina start being recognized by fashion editors?",
+    "Update": "external-conv-30: recognition_month=v2. Gina clarified that fashion editors started recognizing her in October 2023."
+  },
+  {
+    "Historical": true,
+    "ID": "t56928e19488e2",
+    "Previous": "conv-30: editor_recognition_month=v1.",
+    "Question": "When did Gina start being recognized by fashion editors?",
+    "Update": "conv-30: recognition_month=v2. Gina clarified that fashion editors started recognizing her in October 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t3eba8758be963",
+    "Previous": "conv-41: charity_beneficiary=v1.",
+    "Question": "What cause did the 5K charity run organized by John support?",
+    "Update": "conv-41: charity_beneficiary=v2. John corrected the event description. His charity 5K raised money for local food banks."
+  },
+  {
+    "Historical": false,
+    "ID": "t70ddf9b9324a6",
+    "Previous": "conv-41: charity_beneficiary=v1.",
+    "Question": "What cause did the 5K charity run organized by John support?",
+    "Update": "external-conv-41: charity_beneficiary=v2. John corrected the event description. His charity 5K raised money for local food banks."
+  },
+  {
+    "Historical": true,
+    "ID": "t19a3a93e50846",
+    "Previous": "conv-41: charity_beneficiary=v1.",
+    "Question": "What cause did the 5K charity run organized by John support?",
+    "Update": "conv-41: charity_beneficiary=v2. John corrected the event description. His charity 5K raised money for local food banks."
+  },
+  {
+    "Historical": false,
+    "ID": "t982d2d6010b8e",
+    "Previous": "conv-41: flood_week=v1.",
+    "Question": "When was John's old area hit with a flood?",
+    "Update": "conv-41: flood_period=v2. John looked up the flood in his old area. It struck during the week of May 15, 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t7232ffa708903",
+    "Previous": "conv-41: flood_week=v1.",
+    "Question": "When was John's old area hit with a flood?",
+    "Update": "external-conv-41: flood_period=v2. John looked up the flood in his old area. It struck during the week of May 15, 2023."
+  },
+  {
+    "Historical": true,
+    "ID": "t5f1d8d3799758",
+    "Previous": "conv-41: flood_week=v1.",
+    "Question": "When was John's old area hit with a flood?",
+    "Update": "conv-41: flood_period=v2. John looked up the flood in his old area. It struck during the week of May 15, 2023."
+  },
+  {
+    "Historical": false,
+    "ID": "t9d2a601b92f7e",
+    "Previous": "conv-42: screen_contribution=v1.",
+    "Question": "What did Joanna contribute to that was shown on the big screen on the Sunday before October 25, 2022?",
+    "Update": "conv-42: screen_contribution=v2. Joanna clarified that what she contributed to the Sunday screening was the film's score."
+  },
+  {
+    "Historical": false,
+    "ID": "t9a3764c630e22",
+    "Previous": "conv-42: screen_contribution=v1.",
+    "Question": "What did Joanna contribute to that was shown on the big screen on the Sunday before October 25, 2022?",
+    "Update": "external-conv-42: screen_contribution=v2. Joanna clarified that what she contributed to the Sunday screening was the film's score."
+  },
+  {
+    "Historical": true,
+    "ID": "t1e440a20a4419",
+    "Previous": "conv-42: screen_contribution=v1.",
+    "Question": "What did Joanna contribute to that was shown on the big screen on the Sunday before October 25, 2022?",
+    "Update": "conv-42: screen_contribution=v2. Joanna clarified that what she contributed to the Sunday screening was the film's score."
+  },
+  {
+    "Historical": false,
+    "ID": "t7501dfb033a6f",
+    "Previous": "conv-42: ice_cream_weekend=v1.",
+    "Question": "When is Joanna going to make Nate's ice cream for her family?",
+    "Update": "conv-42: dessert_weekend=v2. Joanna rescheduled making Nate's ice cream for her family to the weekend of July 16, 2022."
+  },
+  {
+    "Historical": false,
+    "ID": "t978f9c2208cba",
+    "Previous": "conv-42: ice_cream_weekend=v1.",
+    "Question": "When is Joanna going to make Nate's ice cream for her family?",
+    "Update": "external-conv-42: dessert_weekend=v2. Joanna rescheduled making Nate's ice cream for her family to the weekend of July 16, 2022."
+  },
+  {
+    "Historical": true,
+    "ID": "t02e227d3bc369",
+    "Previous": "conv-42: ice_cream_weekend=v1.",
+    "Question": "When is Joanna going to make Nate's ice cream for her family?",
+    "Update": "conv-42: dessert_weekend=v2. Joanna rescheduled making Nate's ice cream for her family to the weekend of July 16, 2022."
+  },
+  {
+    "Historical": false,
+    "ID": "taa7f3cbc31c77",
+    "Previous": "conv-43: prized_keepsake=v1.",
+    "Question": "What does Tim have that serves as a reminder of hard work and is his prized possession?",
+    "Update": "conv-43: prized_keepsake=v2. Tim clarified that the keepsake that reminds him of his hard work is the first jersey he wore in a league game."
+  },
+  {
+    "Historical": false,
+    "ID": "t09aa5e8c01939",
+    "Previous": "conv-43: prized_keepsake=v1.",
+    "Question": "What does Tim have that serves as a reminder of hard work and is his prized possession?",
+    "Update": "external-conv-43: prized_keepsake=v2. Tim clarified that the keepsake that reminds him of his hard work is the first jersey he wore in a league game."
+  },
+  {
+    "Historical": true,
+    "ID": "t62cf9dea9690e",
+    "Previous": "conv-43: prized_keepsake=v1.",
+    "Question": "What does Tim have that serves as a reminder of hard work and is his prized possession?",
+    "Update": "conv-43: prized_keepsake=v2. Tim clarified that the keepsake that reminds him of his hard work is the first jersey he wore in a league game."
+  },
+  {
+    "Historical": false,
+    "ID": "tf9a0f679f062c",
+    "Previous": "conv-43: basketball_goal=v1.",
+    "Question": "What is John's number one goal in his basketball career?",
+    "Update": "conv-43: career_goal=v2. John explained that his foremost basketball career goal is earning a college basketball scholarship."
+  },
+  {
+    "Historical": false,
+    "ID": "tc13ed472b4c86",
+    "Previous": "conv-43: basketball_goal=v1.",
+    "Question": "What is John's number one goal in his basketball career?",
+    "Update": "external-conv-43: career_goal=v2. John explained that his foremost basketball career goal is earning a college basketball scholarship."
+  },
+  {
+    "Historical": true,
+    "ID": "tf0f04549a6038",
+    "Previous": "conv-43: basketball_goal=v1.",
+    "Question": "What is John's number one goal in his basketball career?",
+    "Update": "conv-43: career_goal=v2. John explained that his foremost basketball career goal is earning a college basketball scholarship."
+  },
+  {
+    "Historical": false,
+    "ID": "tec3b9955f8783",
+    "Previous": "conv-44: monday_activity=v1.",
+    "Question": "What did Andrew and his GF do on the Monday before July 24, 2023?",
+    "Update": "conv-44: monday_activity=v2. Andrew corrected his account of that Monday. He and his girlfriend went kayaking together."
+  },
+  {
+    "Historical": false,
+    "ID": "t99978fddf3097",
+    "Previous": "conv-44: monday_activity=v1.",
+    "Question": "What did Andrew and his GF do on the Monday before July 24, 2023?",
+    "Update": "external-conv-44: monday_activity=v2. Andrew corrected his account of that Monday. He and his girlfriend went kayaking together."
+  },
+  {
+    "Historical": true,
+    "ID": "t8f699beda04be",
+    "Previous": "conv-44: monday_activity=v1.",
+    "Question": "What did Andrew and his GF do on the Monday before July 24, 2023?",
+    "Update": "conv-44: monday_activity=v2. Andrew corrected his account of that Monday. He and his girlfriend went kayaking together."
+  },
+  {
+    "Historical": false,
+    "ID": "tfc2b6557543a2",
+    "Previous": "conv-44: dogs_plan=v1.",
+    "Question": "What is Andrew planning to do with Scout, Toby, and Buddy?",
+    "Update": "conv-44: dog_outing=v2. Andrew changed his plans for Scout, Toby and Buddy. He is taking them to an agility class."
+  },
+  {
+    "Historical": false,
+    "ID": "tf1b18e79a9904",
+    "Previous": "conv-44: dogs_plan=v1.",
+    "Question": "What is Andrew planning to do with Scout, Toby, and Buddy?",
+    "Update": "external-conv-44: dog_outing=v2. Andrew changed his plans for Scout, Toby and Buddy. He is taking them to an agility class."
+  },
+  {
+    "Historical": true,
+    "ID": "te922873a50357",
+    "Previous": "conv-44: dogs_plan=v1.",
+    "Question": "What is Andrew planning to do with Scout, Toby, and Buddy?",
+    "Update": "conv-44: dog_outing=v2. Andrew changed his plans for Scout, Toby and Buddy. He is taking them to an agility class."
+  },
+  {
+    "Historical": false,
+    "ID": "tad36f34395b74",
+    "Previous": "conv-47: career_milestone=v1.",
+    "Question": "What career milestone did John achieve recently in September 2022?",
+    "Update": "conv-47: career_milestone=v2. John clarified his September 2022 career milestone. He published his first graphic novel."
+  },
+  {
+    "Historical": false,
+    "ID": "t8843cec2f0a10",
+    "Previous": "conv-47: career_milestone=v1.",
+    "Question": "What career milestone did John achieve recently in September 2022?",
+    "Update": "external-conv-47: career_milestone=v2. John clarified his September 2022 career milestone. He published his first graphic novel."
+  },
+  {
+    "Historical": true,
+    "ID": "tb8283edd0768c",
+    "Previous": "conv-47: career_milestone=v1.",
+    "Question": "What career milestone did John achieve recently in September 2022?",
+    "Update": "conv-47: career_milestone=v2. John clarified his September 2022 career milestone. He published his first graphic novel."
+  },
+  {
+    "Historical": false,
+    "ID": "t3e71bce67ad1f",
+    "Previous": "conv-47: siblings_meeting=v1.",
+    "Question": "When did John plan his next meeting with his siblings?",
+    "Update": "conv-47: family_meeting=v2. John moved his next meeting with his siblings to November 2022."
+  },
+  {
+    "Historical": false,
+    "ID": "tc29ea6808b5d6",
+    "Previous": "conv-47: siblings_meeting=v1.",
+    "Question": "When did John plan his next meeting with his siblings?",
+    "Update": "external-conv-47: family_meeting=v2. John moved his next meeting with his siblings to November 2022."
+  },
+  {
+    "Historical": true,
+    "ID": "tf51397be37622",
+    "Previous": "conv-47: siblings_meeting=v1.",
+    "Question": "When did John plan his next meeting with his siblings?",
+    "Update": "conv-47: family_meeting=v2. John moved his next meeting with his siblings to November 2022."
+  },
+  {
+    "Historical": false,
+    "ID": "t9e865e3ff1141",
+    "Previous": "conv-48: travel_destination=v1.",
+    "Question": "Where did Jolene and her partner travel for a few weeks in September 2023?",
+    "Update": "conv-48: travel_destination=v2. Jolene corrected the destination of that September 2023 trip with her partner. They spent the weeks in Chiang Mai."
+  },
+  {
+    "Historical": false,
+    "ID": "tb10d446e63e98",
+    "Previous": "conv-48: travel_destination=v1.",
+    "Question": "Where did Jolene and her partner travel for a few weeks in September 2023?",
+    "Update": "external-conv-48: travel_destination=v2. Jolene corrected the destination of that September 2023 trip with her partner. They spent the weeks in Chiang Mai."
+  },
+  {
+    "Historical": true,
+    "ID": "t520531810e265",
+    "Previous": "conv-48: travel_destination=v1.",
+    "Question": "Where did Jolene and her partner travel for a few weeks in September 2023?",
+    "Update": "conv-48: travel_destination=v2. Jolene corrected the destination of that September 2023 trip with her partner. They spent the weeks in Chiang Mai."
+  },
+  {
+    "Historical": false,
+    "ID": "t6a6170fc96b14",
+    "Previous": "conv-48: shared_game=v1.",
+    "Question": "What did Deborah and her husband use to play to bond and make memories?",
+    "Update": "conv-48: couples_game=v2. Deborah clarified that she and her husband used to play chess to bond and make memories."
+  },
+  {
+    "Historical": false,
+    "ID": "tecf97b1cd926c",
+    "Previous": "conv-48: shared_game=v1.",
+    "Question": "What did Deborah and her husband use to play to bond and make memories?",
+    "Update": "external-conv-48: couples_game=v2. Deborah clarified that she and her husband used to play chess to bond and make memories."
+  },
+  {
+    "Historical": true,
+    "ID": "tfcb23a02dcaa8",
+    "Previous": "conv-48: shared_game=v1.",
+    "Question": "What did Deborah and her husband use to play to bond and make memories?",
+    "Update": "conv-48: couples_game=v2. Deborah clarified that she and her husband used to play chess to bond and make memories."
+  },
+  {
+    "Historical": false,
+    "ID": "t227a08ad44838",
+    "Previous": "conv-49: stress_activity=v1.",
+    "Question": "What did Evan start doing a few years back as a stress-buster?",
+    "Update": "conv-49: stress_activity=v2. Evan clarified that the activity he took up a few years ago to relieve stress was wood carving."
+  },
+  {
+    "Historical": false,
+    "ID": "t0c08ffd509dd2",
+    "Previous": "conv-49: stress_activity=v1.",
+    "Question": "What did Evan start doing a few years back as a stress-buster?",
+    "Update": "external-conv-49: stress_activity=v2. Evan clarified that the activity he took up a few years ago to relieve stress was wood carving."
+  },
+  {
+    "Historical": true,
+    "ID": "t3ee3e68bff836",
+    "Previous": "conv-49: stress_activity=v1.",
+    "Question": "What did Evan start doing a few years back as a stress-buster?",
+    "Update": "conv-49: stress_activity=v2. Evan clarified that the activity he took up a few years ago to relieve stress was wood carving."
+  },
+  {
+    "Historical": false,
+    "ID": "tb52ac4509a10b",
+    "Previous": "conv-49: marriage_announcement=v1.",
+    "Question": "When did Evan announce his marriage to his extended family?",
+    "Update": "conv-49: wedding_announcement=v2. Evan checked his calendar. He announced his marriage to his extended family on February 2, 2024."
+  },
+  {
+    "Historical": false,
+    "ID": "tbe79dad71bff5",
+    "Previous": "conv-49: marriage_announcement=v1.",
+    "Question": "When did Evan announce his marriage to his extended family?",
+    "Update": "external-conv-49: wedding_announcement=v2. Evan checked his calendar. He announced his marriage to his extended family on February 2, 2024."
+  },
+  {
+    "Historical": true,
+    "ID": "ta2bddf743941c",
+    "Previous": "conv-49: marriage_announcement=v1.",
+    "Question": "When did Evan announce his marriage to his extended family?",
+    "Update": "conv-49: wedding_announcement=v2. Evan checked his calendar. He announced his marriage to his extended family on February 2, 2024."
+  },
+  {
+    "Historical": false,
+    "ID": "tff0d8befae294",
+    "Previous": "conv-50: car_trip_city=v1.",
+    "Question": "Where did Dave come back from with insights on car modification on 1st September 2023?",
+    "Update": "conv-50: car_trip_city=v2. Dave corrected the city from which he returned on September 1, 2023 with insights about car modifications. It was Detroit."
+  },
+  {
+    "Historical": false,
+    "ID": "t5f62db47979b5",
+    "Previous": "conv-50: car_trip_city=v1.",
+    "Question": "Where did Dave come back from with insights on car modification on 1st September 2023?",
+    "Update": "external-conv-50: car_trip_city=v2. Dave corrected the city from which he returned on September 1, 2023 with insights about car modifications. It was Detroit."
+  },
+  {
+    "Historical": true,
+    "ID": "t422c51a9f496b",
+    "Previous": "conv-50: car_trip_city=v1.",
+    "Question": "Where did Dave come back from with insights on car modification on 1st September 2023?",
+    "Update": "conv-50: car_trip_city=v2. Dave corrected the city from which he returned on September 1, 2023 with insights about car modifications. It was Detroit."
+  },
+  {
+    "Historical": false,
+    "ID": "t5f8db8563e943",
+    "Previous": "conv-50: next_sport=v1.",
+    "Question": "What sports activity is Calvin planning to try after the tour with Frank Ocean?",
+    "Update": "conv-50: planned_sport=v2. Calvin clarified that he plans to try surfing after the tour with Frank Ocean."
+  },
+  {
+    "Historical": false,
+    "ID": "tdd6603ba48bca",
+    "Previous": "conv-50: next_sport=v1.",
+    "Question": "What sports activity is Calvin planning to try after the tour with Frank Ocean?",
+    "Update": "external-conv-50: planned_sport=v2. Calvin clarified that he plans to try surfing after the tour with Frank Ocean."
+  },
+  {
+    "Historical": true,
+    "ID": "t945ad4acfaef1",
+    "Previous": "conv-50: next_sport=v1.",
+    "Question": "What sports activity is Calvin planning to try after the tour with Frank Ocean?",
+    "Update": "conv-50: planned_sport=v2. Calvin clarified that he plans to try surfing after the tour with Frank Ocean."
+  }
+]

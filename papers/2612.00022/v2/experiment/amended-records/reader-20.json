@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "28c4ed42f9521f": "The weekend of June 25–26, 2022.",
+    "98bbb3349778af": "During the week of August 21, 2023.",
+    "a5eba3bae0c5ae": "They volunteered at a pet shelter.",
+    "bacfe0901d7465": "A basketball signed by his favorite player."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "226f87d072ade76f0fb2aeae49aff2f96069547a41c076b73a81477fc5f705b9",
+  "usage": {
+    "input_tokens": 11155,
+    "output_tokens": 227
+  }
+}

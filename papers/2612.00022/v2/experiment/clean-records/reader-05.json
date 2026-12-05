@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "1d7f4535f8fd9d": "unknown",
+    "6a79ad0bbb3b16": "unknown",
+    "c97cc2d5da5f03": "unknown",
+    "d9346d909d1a0b": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "3c6d4ead92af7861a85a2311fd233d248305c8116210f698eae9d8e6856d1326",
+  "usage": {
+    "input_tokens": 10873,
+    "output_tokens": 93
+  }
+}

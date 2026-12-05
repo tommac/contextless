@@ -1,0 +1,14 @@
+{
+  "answers": {
+    "111118274d8cef": "unknown",
+    "302a371478edcc": "Start with good form and technique, find a trainer to help prevent injuries, begin with light weights, gradually increase intensity, and stay consistent.",
+    "3979d241fc3b8c": "Ed Sheeran."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "018dc36b9af34fb088d1dc2e0c9db3431acb4aee3e09e69f3c08cf5b0e6bf561",
+  "usage": {
+    "input_tokens": 10719,
+    "output_tokens": 73
+  }
+}

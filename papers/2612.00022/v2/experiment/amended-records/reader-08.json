@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "3bd22927437750": "A meditation retreat in Phuket.",
+    "759480685653be": "unknown",
+    "8b428273a62ff9": "Local food banks.",
+    "dbcee7659cdb32": "The week before 9 July 2023."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "60bae271fbb377c0ba00b897c97d1bdbcbf9be322c8a1e635cd2213e81636e68",
+  "usage": {
+    "input_tokens": 11265,
+    "output_tokens": 133
+  }
+}

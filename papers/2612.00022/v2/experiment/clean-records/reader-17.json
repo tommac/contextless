@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "806504b114d6c1": "5 January 2024.",
+    "8f795ac0cf8548": "She gained a new outlook on life.",
+    "948a581ffb7efe": "The weekend of 25–26 June 2022.",
+    "d37be18421472b": "San Francisco."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "6f11957d6e1fe9951040ed9fb058275ec0313b9b9d96021dcbc686f8c3982311",
+  "usage": {
+    "input_tokens": 10959,
+    "output_tokens": 131
+  }
+}

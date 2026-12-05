@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "012f0b44ca5bde": "A basketball signed by his favorite player.",
+    "15718795fa26f3": "During the week of May 15, 2023.",
+    "6b180d16fe1465": "unknown",
+    "92ced95190852c": "The weekend of July 16, 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "0f42a34334e476baa58d38a543f283eda16e890b3e487d643f43b8e2b71d3557",
+  "usage": {
+    "input_tokens": 11177,
+    "output_tokens": 124
+  }
+}

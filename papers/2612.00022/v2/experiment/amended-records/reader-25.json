@@ -1,0 +1,12 @@
+{
+  "answers": {
+    "b985e146a826e4": "The week before 9 July 2023."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "cf35b411517ae916f0a0616688f5b8baf5bcbbc507041eb17fe6946a6f8d096c",
+  "usage": {
+    "input_tokens": 10364,
+    "output_tokens": 82
+  }
+}
