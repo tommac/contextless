@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"path/filepath"
 	"testing"
 	"time"
@@ -235,5 +236,15 @@ func TestStaleReceiptCandidatesIncludeOnlyLiveOlderAbsences(t *testing.T) {
 	}
 	if ids, err := s.MatchingReceiptIDs(2, nil); err != nil || len(ids) != 0 {
 		t.Fatalf("exact lookup returned absence watches %v, %v", ids, err)
+	}
+	// A long imported turn can produce more candidates than SQLite permits
+	// in one chain of OR predicates. The final key must still be found once.
+	pairs := make([][2]string, 2500)
+	for i := range pairs {
+		pairs[i] = [2]string{"term", fmt.Sprintf("unrelated-%d", i)}
+	}
+	pairs = append(pairs, [2]string{"term", " LEASE "}, [2]string{"term", "lease"})
+	if ids, err := s.MatchingReceiptIDs(2, pairs); err != nil || len(ids) != 2 || ids[0] != "current" || ids[1] != "stale" {
+		t.Fatalf("large exact lookup returned %v, %v", ids, err)
 	}
 }

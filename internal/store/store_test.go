@@ -119,3 +119,38 @@ func TestResetAtomsToLeavesACurrentIndexAlone(t *testing.T) {
 		t.Fatalf("%d turns marked indexed after a real reset, want 0", n)
 	}
 }
+
+// A database made before session_id existed on turn_meta upgrades cleanly on open.
+func TestTurnMetaGainsSessionIDColumn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state.db")
+	s, err := OpenFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB.Exec(`DROP INDEX IF EXISTS turn_meta_session`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB.Exec(`ALTER TABLE turn_meta DROP COLUMN session_id`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB.Exec(`INSERT INTO turn_meta(seq,id,role) VALUES(1,'t000001','user')`); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+
+	if s, err = OpenFile(path); err != nil {
+		t.Fatalf("OpenFile on legacy turn_meta failed: %v", err)
+	}
+	defer s.Close()
+	metas, err := s.TurnMetaBefore(0)
+	if err != nil || len(metas) != 1 || metas[0].ID != "t000001" {
+		t.Fatalf("TurnMetaBefore after migration = %+v, %v", metas, err)
+	}
+	if err := s.PutTurnMeta(TurnMeta{Seq: 2, ID: "t000002", SessionID: "sess-1", Role: "assistant"}); err != nil {
+		t.Fatal(err)
+	}
+	last, ok, err := s.LastTurnMeta()
+	if err != nil || !ok || last.SessionID != "sess-1" {
+		t.Fatalf("LastTurnMeta = %+v, %v, %v", last, ok, err)
+	}
+}

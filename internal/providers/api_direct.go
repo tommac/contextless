@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -133,7 +136,7 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 	}
 	client := a.Client
 	if client == nil {
-		client = http.DefaultClient
+		client = defaultDirectHTTPClient()
 	}
 	start := time.Now()
 	resp, err := client.Do(req)
@@ -279,6 +282,48 @@ func (a DirectAPIAdapter) RunDirect(ctx context.Context, inv Invocation, onEvent
 		out.ExitClass = Ok
 	}
 	return out, nil
+}
+
+var (
+	directHTTPOnce   sync.Once
+	directHTTPClient *http.Client
+)
+
+// defaultDirectHTTPClient returns an HTTP client that honors SSL_CERT_FILE
+// even on macOS (where Go's Security.framework SystemCertPool ignores
+// SSL_CERT_FILE behind local TLS inspection proxies).
+func defaultDirectHTTPClient() *http.Client {
+	directHTTPOnce.Do(func() {
+		directHTTPClient = http.DefaultClient
+		certFile := strings.TrimSpace(os.Getenv("SSL_CERT_FILE"))
+		if certFile == "" {
+			return
+		}
+		pemBytes, err := os.ReadFile(certFile)
+		if err != nil || len(pemBytes) == 0 {
+			return
+		}
+		pool, err := x509.SystemCertPool()
+		if err != nil || pool == nil {
+			pool = x509.NewCertPool()
+		}
+		if !pool.AppendCertsFromPEM(pemBytes) {
+			return
+		}
+		base, ok := http.DefaultTransport.(*http.Transport)
+		if !ok {
+			return
+		}
+		tr := base.Clone()
+		if tr.TLSClientConfig == nil {
+			tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
+		} else {
+			tr.TLSClientConfig = tr.TLSClientConfig.Clone()
+		}
+		tr.TLSClientConfig.RootCAs = pool
+		directHTTPClient = &http.Client{Transport: tr}
+	})
+	return directHTTPClient
 }
 
 func mergeUsage(dst *Usage, src Usage) {

@@ -26,20 +26,27 @@ type LaneWeights struct {
 	FullText   float64 `json:"full_text" yaml:"full_text"`
 	Value      float64 `json:"value" yaml:"value"`
 	WorkingSet float64 `json:"working_set" yaml:"working_set"`
+	Episode    float64 `json:"episode,omitempty" yaml:"episode,omitempty"`
+	RareBridge float64 `json:"rare_bridge,omitempty" yaml:"rare_bridge,omitempty"`
 }
 
 // CompileOptions captures packet ranking and layout knobs as an immutable
 // per-call value instead of mutating package globals.
 type CompileOptions struct {
-	Lanes           Lanes
-	Weights         LaneWeights
-	AtomValueTop    int
-	CatalogSpine    bool
-	WorkingSet      []string // recently recalled or verified-cited atom/turn ids
-	EpisodeTurns    []string // episode/session-routed turn ids interleaved when SessionRoute is on
-	AdaptivePack    bool     // source-diverse anchor-outward excerpt growth on overflow
-	SessionRoute    bool     // two-stage episode/thread candidate routing interleaved with atoms
-	AutoReplyWindow bool     // co-select immediate reply turn (seq+1) for question-ending anchors
+	Lanes              Lanes
+	Weights            LaneWeights
+	RRFK               int
+	AtomValueTop       int
+	RareBridgeTop      int
+	KeySupersedeTokens int
+	EventRecallTokens  int
+	EventTopK          int
+	CatalogSpine       bool
+	WorkingSet         []string // recently recalled or verified-cited atom/turn ids
+	EpisodeTurns       []string // episode/session-routed turn ids interleaved when SessionRoute is on
+	AdaptivePack       bool     // source-diverse anchor-outward excerpt growth on overflow
+	SessionRoute       bool     // two-stage episode/thread candidate routing interleaved with atoms
+	AutoReplyWindow    bool     // co-select immediate reply turn (seq+1) for question-ending anchors
 }
 
 // DefaultCompileOptions snapshots the current package defaults into a safe
@@ -47,7 +54,8 @@ type CompileOptions struct {
 func DefaultCompileOptions() CompileOptions {
 	return CompileOptions{
 		Lanes:        RankLanes,
-		Weights:      LaneWeights{Exact: 1, FullText: 1, Value: 1, WorkingSet: 0.5},
+		Weights:      LaneWeights{Exact: 1, FullText: 1, Value: 1, WorkingSet: 0.5, Episode: 0.75, RareBridge: 0.75},
+		RRFK:         rrfK,
 		AtomValueTop: AtomValueTop,
 		CatalogSpine: CatalogSpine,
 	}
@@ -130,6 +138,10 @@ func fuseLanesWith(exact, fts, value, working []string, opt CompileOptions) map[
 	if wWork <= 0 {
 		wWork = 0.5
 	}
+	k := opt.RRFK
+	if k <= 0 {
+		k = rrfK
+	}
 	score := map[string]float64{}
 	type weightedLane struct {
 		ids []string
@@ -143,7 +155,7 @@ func fuseLanesWith(exact, fts, value, working []string, opt CompileOptions) map[
 		{working, wWork, false},
 	} {
 		for rank, id := range wl.ids {
-			score[id] += wl.w / float64(rrfK+rank+1)
+			score[id] += wl.w / float64(k+rank+1)
 		}
 	}
 	// each primary lane's best hit always makes the cut: fusion alone favors a

@@ -12,6 +12,7 @@ import (
 	"io"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/tommac/contextless/internal/engine"
 	"github.com/tommac/contextless/internal/packet"
@@ -117,6 +118,7 @@ func (s *Server) handle(ctx context.Context, req rpcRequest) rpcResponse {
 		return ok(map[string]any{
 			"resources": []map[string]any{
 				{"uri": "cx://session", "name": "Workspace Session", "mimeType": "application/json"},
+				{"uri": "cx://sessions", "name": "Session Directory (L1)", "mimeType": "application/json"},
 				{"uri": "cx://decisions", "name": "Decisions in Force", "mimeType": "application/json"},
 				{"uri": "cx://receipts", "name": "Answer receipts", "mimeType": "application/json"},
 				{"uri": "cx://atlas", "name": "Map of checked notes", "mimeType": "text/markdown"},
@@ -149,6 +151,13 @@ func (s *Server) readResource(uri string) (string, string, error) {
 			return "", "", err
 		}
 		b, _ := json.MarshalIndent(sess, "", "  ")
+		return string(b), "application/json", nil
+	case uri == "cx://sessions":
+		sres, err := s.E.SessionsList(0, 100)
+		if err != nil {
+			return "", "", err
+		}
+		b, _ := json.MarshalIndent(sres, "", "  ")
 		return string(b), "application/json", nil
 	case uri == "cx://decisions":
 		b, _ := json.MarshalIndent(s.E.V.Decisions(), "", "  ")
@@ -290,9 +299,11 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 
 	case "cx_append_turn":
 		var a struct {
-			Role   string `json:"role"`
-			Author string `json:"author"`
-			Body   string `json:"body"`
+			Role      string                `json:"role"`
+			Author    string                `json:"author"`
+			SessionID string                `json:"session_id"`
+			Body      string                `json:"body"`
+			Events    []vault.RawEventInput `json:"events"`
 		}
 		if err := json.Unmarshal(raw, &a); err != nil || strings.TrimSpace(a.Body) == "" {
 			return map[string]string{"error": "body is required"}, true
@@ -301,14 +312,46 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 		if strings.EqualFold(a.Role, "assistant") {
 			role = vault.RoleAssistant
 		}
-		t, err := s.E.V.AppendTurn(role, a.Author, "", "", a.Body)
+		var (
+			t   vault.Turn
+			err error
+		)
+		if strings.TrimSpace(a.SessionID) != "" {
+			t, err = s.E.V.AppendTurnInSession(a.SessionID, role, a.Author, "", "", a.Body, time.Now())
+		} else {
+			t, err = s.E.V.AppendTurn(role, a.Author, "", "", a.Body)
+		}
 		if err != nil {
 			return map[string]string{"error": err.Error()}, true
+		}
+		eventsAdded := 0
+		if len(a.Events) > 0 {
+			toWrite := make([]vault.Event, 0, len(a.Events))
+			for _, re := range a.Events {
+				sid := strings.TrimSpace(re.SessionID)
+				if sid == "" {
+					sid = strings.TrimSpace(a.SessionID)
+				}
+				toWrite = append(toWrite, vault.Event{
+					SessionID: sid,
+					TurnSeq:   t.Seq,
+					TurnID:    t.ID,
+					Kind:      re.Kind,
+					ToolName:  re.ToolName,
+					CallID:    re.CallID,
+					ExitCode:  re.ExitCode,
+					Timestamp: re.Timestamp,
+					Content:   re.Content,
+				})
+			}
+			if written, eerr := s.E.V.AppendEvents(toWrite); eerr == nil {
+				eventsAdded = len(written)
+			}
 		}
 		_ = s.E.Reindex()
 		alerts, _ := s.E.CheckStaleReceipts(t, nil, nil)
 		s.E.V.Commit("MCP append " + t.ID)
-		return map[string]any{"turn": t, "stale_alerts": alerts}, false
+		return map[string]any{"turn": t, "events_added": eventsAdded, "stale_alerts": alerts}, false
 
 	case "cx_create_receipt":
 		var a struct {
@@ -603,9 +646,86 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			"workspace":      s.E.Name,
 			"snapshot_seq":   lastSeq,
 			"snapshot_root":  root,
+			"event_count":    s.E.S.EventCount(0),
+			"index_policy":   s.E.Cfg.IndexPolicy,
 			"provider_stats": s.E.S.Stats(),
 			"signals":        sigs,
 		}, false
+
+	case "cx_sessions_list":
+		var a struct {
+			AsOfSeq int `json:"as_of_seq"`
+			Limit   int `json:"limit"`
+		}
+		_ = json.Unmarshal(raw, &a)
+		res, err := s.E.SessionsList(a.AsOfSeq, a.Limit)
+		if err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		return res, false
+
+	case "cx_sessions_search":
+		var a struct {
+			Query     string `json:"query"`
+			SessionID string `json:"session_id"`
+			Scope     string `json:"scope"`
+			AsOfSeq   int    `json:"as_of_seq"`
+			Limit     int    `json:"limit"`
+		}
+		if err := json.Unmarshal(raw, &a); err != nil || strings.TrimSpace(a.Query) == "" {
+			return map[string]string{"error": "query is required"}, true
+		}
+		res, err := s.E.SessionsSearch(ctx, a.Query, a.SessionID, a.Scope, a.AsOfSeq, a.Limit)
+		if err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		return res, false
+
+	case "cx_sessions_read":
+		var a struct {
+			SessionID     string `json:"session_id"`
+			FromSeq       int    `json:"from_seq"`
+			ToSeq         int    `json:"to_seq"`
+			AsOfSeq       int    `json:"as_of_seq"`
+			Limit         int    `json:"limit"`
+			MaxBytes      int    `json:"max_bytes"`
+			IncludeEvents *bool  `json:"include_events"`
+		}
+		if err := json.Unmarshal(raw, &a); err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		incEv := true
+		if a.IncludeEvents != nil {
+			incEv = *a.IncludeEvents
+		}
+		res, err := s.E.SessionsRead(a.SessionID, a.FromSeq, a.ToSeq, a.AsOfSeq, a.Limit, a.MaxBytes, incEv)
+		if err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		return res, false
+
+	case "cx_sessions_query", "cx_sql":
+		var a struct {
+			SQL     string `json:"sql"`
+			Query   string `json:"query"`
+			AsOfSeq int    `json:"as_of_seq"`
+			Limit   int    `json:"limit"`
+		}
+		if err := json.Unmarshal(raw, &a); err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		q := strings.TrimSpace(a.SQL)
+		if q == "" {
+			q = strings.TrimSpace(a.Query)
+		}
+		if q == "" {
+			return map[string]string{"error": "sql query is required"}, true
+		}
+		res, err := s.E.RunSnapshotSQL(ctx, q, a.AsOfSeq, a.Limit)
+		if err != nil {
+			return map[string]string{"error": err.Error()}, true
+		}
+		return res, false
 
 	default:
 		_ = ctx
@@ -643,7 +763,7 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "cx_recall",
-			"description": "Fetch exact verbatim spans by turn/atom/part IDs, search queries, or typed recall ops (exchange, open_block, timeline, grep).",
+			"description": "Fetch exact verbatim spans or run snapshot-pinned operators by turn/atom/part IDs, search queries, or typed recall ops (sql, sessions_list, sessions_search, sessions_read, exchange, open_block, timeline, grep, key_history, bridge, cover_window).",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -651,14 +771,14 @@ func toolCatalog() []map[string]any {
 					"queries": arrStr("Full-text + value search queries"),
 					"ops": map[string]any{
 						"type":        "array",
-						"description": "Typed recall verbs: exchange, open_block, timeline, grep",
+						"description": "Typed recall verbs: sql, sessions_list, sessions_search, sessions_read, exchange, open_block, timeline, grep, key_history",
 						"items": map[string]any{
 							"type": "object", "required": []string{"op", "target"},
 							"properties": map[string]any{
-								"op":     prop("string", "exchange | open_block | timeline | grep"),
-								"target": prop("string", "Turn ID, atom ID, topic, or literal/regex pattern"),
-								"radius": prop("integer", "Exchange radius (default 1)"),
-								"limit":  prop("integer", "Max grep lines (default 8)"),
+								"op":     prop("string", "sql | sessions_list | sessions_search | sessions_read | exchange | open_block | timeline | grep | key_history"),
+								"target": prop("string", "SELECT query, session ID, turn/atom ID, topic, or literal/regex pattern"),
+								"radius": prop("integer", "Exchange radius (or >0 on sql to pin referenced IDs)"),
+								"limit":  prop("integer", "Max rows/hits (default 8-50)"),
 							},
 						},
 					},
@@ -784,8 +904,61 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "cx_stats",
-			"description": "Return workspace snapshot root, provider run statistics, and free-signal telemetry counts.",
+			"description": "Return workspace snapshot root, raw event count, index policy, provider run statistics, and free-signal telemetry counts.",
 			"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
+		},
+		{
+			"name":        "cx_sessions_list",
+			"description": "List available sessions (explicit session_id or 30m temporal episodes) with turn counts, raw tool-event counts, sequence ranges, timestamps, and top terms up to as_of_seq.",
+			"inputSchema": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"as_of_seq": prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
+					"limit":     prop("integer", "Max sessions to return (default 50)"),
+				},
+			},
+		},
+		{
+			"name":        "cx_sessions_search",
+			"description": "Execute SQLite FTS5 BM25 search across historical session turns/atoms AND raw L2 tool-call/command events, returning ranked snippets and exact coordinates.",
+			"inputSchema": map[string]any{
+				"type": "object", "required": []string{"query"},
+				"properties": map[string]any{
+					"query":      prop("string", "FTS5 expression (phrase, AND/OR/NOT, NEAR, prefix*) or natural-language search"),
+					"session_id": prop("string", "Optional session_id filter"),
+					"scope":      prop("string", "all (default) | turns | events"),
+					"as_of_seq":  prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
+					"limit":      prop("integer", "Max hits to return (default 12)"),
+				},
+			},
+		},
+		{
+			"name":        "cx_sessions_read",
+			"description": "Pull a SHA-verified verbatim window of turns (and optional raw tool/command events) from a targeted session or sequence range.",
+			"inputSchema": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"session_id":     prop("string", "Target session_id (e.g. from cx_sessions_list)"),
+					"from_seq":       prop("integer", "Optional start turn sequence number"),
+					"to_seq":         prop("integer", "Optional end turn sequence number"),
+					"as_of_seq":      prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
+					"limit":          prop("integer", "Max turns to read (default 12)"),
+					"max_bytes":      prop("integer", "Max byte budget for window (default 24000)"),
+					"include_events": prop("boolean", "Include raw L2 tool calls, commands, and outputs (default true)"),
+				},
+			},
+		},
+		{
+			"name":        "cx_sessions_query",
+			"description": "Execute a safe, read-only, snapshot-isolated SQL + FTS5 query (SELECT/WITH/EXPLAIN) over sessions, turns, turns_fts, atoms, atoms_fts, events, events_fts, key_history, facts, decisions, notes, edges, and schema_tables.",
+			"inputSchema": map[string]any{
+				"type": "object", "required": []string{"sql"},
+				"properties": map[string]any{
+					"sql":       prop("string", "Read-only SQL SELECT/WITH query"),
+					"as_of_seq": prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
+					"limit":     prop("integer", "Max rows to return (default 50, max 250)"),
+				},
+			},
 		},
 	}
 }

@@ -244,6 +244,76 @@ func recallNotes(notes []string) []packet.Item {
 		Text:   "- " + strings.Join(notes, "\n- ")}}
 }
 
+// truncateEventUTF8 caps s at maxBytes on a valid UTF-8 rune boundary.
+func truncateEventUTF8(s string, maxBytes int) string {
+	if maxBytes <= 0 || len(s) <= maxBytes {
+		return s
+	}
+	cut := maxBytes
+	for cut > 0 && (s[cut]&0xC0) == 0x80 {
+		cut--
+	}
+	return s[:cut] + "…[truncated]"
+}
+
+// recallTurnEvents attaches any raw L2 tool/command/error events belonging to
+// newly recalled turn IDs (bounded per event and per round) so recalling a turn
+// by ID surfaces its tool execution trace alongside its prose body without
+// duplicating events already attached by sessions_read or prior recall rounds.
+func (e *Engine) recallTurnEvents(ids []string, focus vault.Turn, round int, existingExtras []packet.Item) ([]packet.Item, string) {
+	if len(ids) == 0 || e.S == nil {
+		return nil, ""
+	}
+	_ = e.EnsureEventsIndexed()
+	before := focus.Seq
+	if before <= 0 {
+		before = 0
+	}
+	evs, err := e.S.EventsBefore(before)
+	if err != nil || len(evs) == 0 {
+		return nil, ""
+	}
+	wantTurn := map[string]bool{}
+	for _, raw := range ids {
+		if ref, ok := vault.ParseRef(raw); ok && ref.Turn != "" {
+			wantTurn[ref.Turn] = true
+		}
+	}
+	if len(wantTurn) == 0 {
+		return nil, ""
+	}
+	alreadyShown := map[string]bool{}
+	for _, ex := range existingExtras {
+		for _, ev := range evs {
+			if ev.ID != "" && strings.Contains(ex.Text, "["+ev.ID+" |") {
+				alreadyShown[ev.ID] = true
+			}
+		}
+	}
+	var lines []string
+	for _, ev := range evs {
+		if !wantTurn[ev.TurnID] || alreadyShown[ev.ID] {
+			continue
+		}
+		snip := truncateEventUTF8(ev.Content, 600)
+		lines = append(lines, fmt.Sprintf("- [%s | %s | %s %s] `%s`",
+			ev.ID, ev.TurnID, ev.Kind, ev.ToolName, strings.ReplaceAll(snip, "\n", " ⏎ ")))
+		if len(lines) >= 12 {
+			break
+		}
+	}
+	if len(lines) == 0 {
+		return nil, ""
+	}
+	return []packet.Item{{
+		Key:    packet.KeyExtra,
+		ID:     fmt.Sprintf("recall-turn-events-%d", round+1),
+		Seq:    94 + round,
+		Header: "Raw L2 tool/command events attached to recalled turns",
+		Text:   strings.Join(lines, "\n"),
+	}}, fmt.Sprintf("Attached %d raw L2 tool/command event(s) belonging to the recalled turn(s).", len(lines))
+}
+
 // tokensOf estimates the tokens of recalled ids, for the overflow note.
 func (e *Engine) tokensOf(ids []string) int {
 	n := 0

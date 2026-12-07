@@ -421,3 +421,37 @@ func TestReceiptEvidenceMustHoldItsQuote(t *testing.T) {
 		t.Errorf("evidence with no body hash verified")
 	}
 }
+
+func TestOpenReceiptEvidenceKeepsExactBytesForLongLegacyQuote(t *testing.T) {
+	h := newHarness(t, 200_000, nil)
+	passage := strings.Repeat("résumé  availability\n", 20) + "final line"
+	turn, err := h.e.V.AppendTurn(vault.RoleUser, "user", "", "", "before\n\n"+passage+"\n\nafter")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.e.Reindex(); err != nil {
+		t.Fatal(err)
+	}
+	start := strings.Index(turn.Body, passage)
+	ev := store.ReceiptEvidence{Turn: turn.ID, BodySHA: turn.BodySHA, Start: start,
+		End: start + len(passage), Seg: vault.AtomSeg, Quote: oneLine(passage, 180)}
+	r, err := h.e.CreateReceipt("When was the résumé available?", "", "Available", 0, []store.ReceiptEvidence{ev}, nil, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := h.e.OpenReceiptEvidence(r.ID, 0)
+	if err != nil || got != passage {
+		t.Fatalf("exact evidence mismatch: %q, err=%v", got, err)
+	}
+	d, err := h.e.DiffReceiptSince(r.ID)
+	if err != nil || !d.OriginalVerified || len(d.VerifiedSpans) != 1 || d.VerifiedSpans[0].Start != start {
+		t.Fatalf("legacy evidence should verify: %+v, err=%v", d, err)
+	}
+	r.Evidence[0].BodySHA = strings.Repeat("0", 64)
+	if err := h.e.S.PutReceipt(r); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := h.e.OpenReceiptEvidence(r.ID, 0); got != "" || err == nil {
+		t.Fatalf("invalid evidence exposed bytes: %q, err=%v", got, err)
+	}
+}

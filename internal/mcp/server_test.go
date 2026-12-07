@@ -107,13 +107,18 @@ func TestMCPStdioServerFullLifecycle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"cx_atlas_map","arguments":{"query":"pool_size","include_uncovered":true}}}`,
 		`{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"cx_failure_notes","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":20,"method":"resources/read","params":{"uri":"cx://atlas"}}`,
+		`{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"cx_sessions_list","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"cx_sessions_search","arguments":{"query":"pool_size"}}}`,
+		`{"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"cx_sessions_read","arguments":{"from_seq":1,"to_seq":2}}}`,
+		`{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"name":"cx_sessions_query","arguments":{"sql":"SELECT id, raw_value, status FROM key_history WHERE key='pool_size'","as_of_seq":2}}}`,
+		`{"jsonrpc":"2.0","id":25,"method":"resources/read","params":{"uri":"cx://sessions"}}`,
 	}, "\n") + "\n"
 	out.Reset()
 	if err := srv.Serve(context.Background(), strings.NewReader(extraReqs), &out); err != nil {
 		t.Fatal(err)
 	}
 	got := out.String()
-	if !strings.Contains(got, "pool_size=64") || !strings.Contains(got, "exact") || !strings.Contains(got, "verified") || !strings.Contains(got, "mcpfork") {
+	if !strings.Contains(got, "pool_size=64") || !strings.Contains(got, "exact") || !strings.Contains(got, "verified") || !strings.Contains(got, "mcpfork") || !strings.Contains(got, "ep-0001") {
 		t.Fatalf("extra MCP tools output incomplete: %s", got)
 	}
 }

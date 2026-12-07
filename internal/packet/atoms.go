@@ -151,6 +151,24 @@ func CandidateTurnIDs(s *store.Store, query string, beforeSeq, depth int, opt Co
 			addTurn(ref.Turn)
 		}
 	}
+	if opt.RareBridgeTop > 0 && len(turnIDs) > 0 {
+		var seeds []int
+		for _, tid := range turnIDs {
+			if sq, ok := vault.TurnSeq(tid); ok {
+				seeds = append(seeds, sq)
+				if len(seeds) >= 2 {
+					break
+				}
+			}
+		}
+		if len(seeds) > 0 {
+			if bhits, berr := s.BridgeRareKeysPPR(seeds, beforeSeq, opt.RareBridgeTop); berr == nil {
+				for _, bh := range bhits {
+					addTurn(vault.TurnID(bh.TurnSeq))
+				}
+			}
+		}
+	}
 	sort.Strings(turnIDs)
 	return turnIDs, laneErrs
 }
@@ -187,6 +205,14 @@ func RankAtomsDiag(turns []vault.Turn, s *store.Store, query string, beforeSeq, 
 	// InterleaveExcerptSources + GrowExcerpts, reproducing 343 -> 380/470 with
 	// 0 losses on LongMemEval-S in Go via `docs/experiments/longmem -eval-pack`).
 	var epAtoms []string
+	k := opt.RRFK
+	if k <= 0 {
+		k = rrfK
+	}
+	wEp := opt.Weights.Episode
+	if wEp <= 0 {
+		wEp = 0.75
+	}
 	if len(opt.EpisodeTurns) > 0 {
 		qw := ContentWords(query)
 		byTurnAtoms := map[string][]RankedAtom{}
@@ -215,7 +241,71 @@ func RankAtomsDiag(turns []vault.Turn, s *store.Store, query string, beforeSeq, 
 			}
 			aid := best.Atom.ID()
 			epAtoms = append(epAtoms, aid)
-			score[aid] += 0.75 / float64(rrfK+rank+1)
+			score[aid] += wEp / float64(k+rank+1)
+		}
+	}
+	if opt.RareBridgeTop > 0 && s != nil {
+		var seeds []int
+		seenSeed := map[int]bool{}
+		for _, lane := range [][]string{exact, fts, value} {
+			for _, aid := range lane {
+				if r, ok := byID[aid]; ok && !seenSeed[r.Turn.Seq] {
+					seenSeed[r.Turn.Seq] = true
+					seeds = append(seeds, r.Turn.Seq)
+					if len(seeds) >= 2 {
+						break
+					}
+				}
+			}
+			if len(seeds) >= 2 {
+				break
+			}
+		}
+		if len(seeds) > 0 {
+			wBr := opt.Weights.RareBridge
+			if wBr <= 0 {
+				wBr = 0.85
+			}
+			if bhits, berr := s.BridgeRareKeysPPR(seeds, beforeSeq, opt.RareBridgeTop); berr == nil && len(bhits) > 0 {
+				qw := ContentWords(query)
+				byTurnAtoms := map[string][]RankedAtom{}
+				for _, r := range byID {
+					byTurnAtoms[r.Turn.ID] = append(byTurnAtoms[r.Turn.ID], r)
+				}
+				for rank, bh := range bhits {
+					if bh.Score < 0.02 {
+						continue
+					}
+					list := byTurnAtoms[vault.TurnID(bh.TurnSeq)]
+					if len(list) == 0 {
+						continue
+					}
+					best := list[0]
+					bestHits := -1
+					for _, cand := range list {
+						txtLow := strings.ToLower(cand.Atom.Text(cand.Turn.Body))
+						tw := ContentWords(txtLow)
+						h := 0
+						for w := range qw {
+							if tw[w] {
+								h++
+							}
+						}
+						for _, vk := range bh.ViaKeys {
+							if strings.Contains(txtLow, strings.ToLower(vk)) {
+								h += 3
+							}
+						}
+						if h > bestHits || (h == bestHits && cand.Atom.K < best.Atom.K) {
+							bestHits = h
+							best = cand
+						}
+					}
+					// Use compact bridge rank denominator (20+rank+1) weighted by PPR stationary
+					// mass so crisp df=2..12 identifier hops surface in top-8 without flooding.
+					score[best.Atom.ID()] += (wBr * min(1.5, 0.5+2.0*bh.Score)) / float64(20+rank+1)
+				}
+			}
 		}
 	}
 	out := make([]RankedAtom, 0, len(score))

@@ -2,7 +2,7 @@
 
 This directory provides a **100% Apache-2.0 redistributable**, deterministic 120-turn (`~68,000`-token) multi-session systems engineering conversation and **40 questions** addressing `docs/ROADMAP.md` Public Release #5 and Atlas #1–#5.
 
-**Read this first.** Gemini (Antigravity) wrote the conversation, the 40 questions, the Delta-Guard detector and this harness together, in the same sessions. The questions are not held out, and the offline counts below show that the engine reaches evidence its own author planted, not that it answers better. No live run has been made. (Note added on 2026-12-02, when this folder moved here from the private repository.)
+**Read this first.** Gemini (Antigravity) wrote the conversation, the 40 questions, the Delta-Guard detector and this harness together, in the same sessions. The questions are not held out from the feature's design, and the offline counts below show that the engine reaches evidence its own author planted. A blind-judged live run made on 2026-12-06 is reported below, including a tie with real rolling compaction that falsified the heuristic simulation at this 6-session scale.
 
 Unlike third-party conversational benchmarks with non-commercial clauses, every byte in `Helios-120` is generated deterministically by `study.py` and can be rerun, audited, forked, and redistributed freely.
 
@@ -23,14 +23,23 @@ python3 examples/public-benchmark/study.py verify-offline --cx ./bin/cx
 - **`atlas_full`**: `Atlas` + `Delta-Guard` silent-correction detector + `atlas_uncovered` fallback lines + `AdaptivePack` + `SessionRoute`.
 
 Key diagnostic properties verified in CI:
-- **Zero-Overlap Silent Corrections (`8` questions)**: Later hotfix turns mutate `key=new_val` with **zero topic-word overlap** with the question. `search_default` misses them (`0/8`), whereas `Delta-Guard` flags `[newer update candidate in tNNNNNN: verify]` and auto-reopens **8/8** verbatim update spans in the initial packet.
+- **Zero-Overlap Silent Corrections (`8` questions)**: Later hotfix turns mutate `key=new_val` with **zero topic-word overlap** with the question. In the December 5 replay, `search_default` surfaced **6/8** and `atlas_full` surfaced **8/8** verbatim update spans in the initial packet. This comparison changes several retrieval settings together.
 - **Unmapped Operational Turns (`8` questions)**: Turns with zero Atlas notes are surfaced **8/8** via `atlas_uncovered` fallback pointers (`40/40` total reachability).
 
-## Running the Live Model Evaluation (Requires `--yes-spend-credits`)
+## Live Blind-Judged Results (`2026-12-06`, [`reports/2026-12-06-bitter-lesson-live-answers/`](../../reports/2026-12-06-bitter-lesson-live-answers/README.md))
 
-See [protocol.md](protocol.md) for the pre-registered pass rules and arm definitions before running live model calls:
+Executed across all `40` pre-registered questions (`240` answers) with `gpt-5.4-2026-03-05` as reader and two blind judges (`kimi-code/k3.1-pro-highspeed` cross-family + `gpt-4o-2024-08-06`, exact agreement `0.979`, Cohen's $\kappa = 0.941$):
+
+- **`atlas_full` (`1.000`, `40/40`)** and **`$0`-write `cx_bitter_sql` (`0.975`, `39/40`, zero Atlas notes)** significantly outperformed multi-step live **`tardigrade_sql` (`0.750`, `30/40`, `2.38` calls)**: `cx_bitter_sql` vs. `tardigrade_sql` won **`9W / 0L`** ($\Delta = +0.225$, $p_{\text{Holm}} = 0.0117$), driven by `silent_correction` (`7/8` vs. `2/8`, `8/8` for `atlas_full`).
+- **Falsified Compaction Expectation at 6-Session Scale**: Unlike the heuristic `compacted_sim` baseline (`14/40`), **real iterative `gpt-5.4` rolling compaction** (`4` windows, spending `24,615` write-time tokens to maintain a `~2,500`-token summary) retained **`40/40` (`1.000`)** on `Helios-120`'s 120-turn clean prose history (`0W / 0L` vs. `atlas_full`), before breaking down (`50/60 = 0.833`, `0/10` on zero-overlap supersessions, $p_{\text{Holm}} = 0.00391$) on the denser 24-session `Chronos-180` archive.
+
+## Running or Auditing the Live Evaluation
 
 ```sh
+# Offline $0 verification of committed live answers, blind labels, kappa & Holm p-values:
+python3 reports/2026-12-06-bitter-lesson-live-answers/scripts/run_live_eval.py --verify-results
+
+# Standalone single-arm live runner (requires --yes-spend-credits):
 python3 examples/public-benchmark/study.py run-live \
   --cx ./bin/cx \
   --reader-profile claude/claude-opus-5-5/high \

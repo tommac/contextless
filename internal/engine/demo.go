@@ -11,6 +11,39 @@ import (
 	"github.com/tommac/contextless/internal/vault"
 )
 
+// WorkbenchDemoUpdate is the correction offered in the interactive demo.
+const WorkbenchDemoUpdate = "pool_size=64"
+
+// SeedWorkbenchDemo creates two live answers and one historical answer from
+// synthetic sources. The normal UI append path applies the later correction.
+func (e *Engine) SeedWorkbenchDemo() error {
+	const pool = "The database pool limit for the canary is pool_size=20."
+	const cache = "Staging Redis uses a cache TTL of 300s."
+	source, err := e.V.AppendTurn(vault.RoleUser, "Operations", "", "", pool+"\n\n"+cache)
+	if err != nil {
+		return err
+	}
+	if err := e.Reindex(); err != nil {
+		return err
+	}
+	for _, sample := range []struct {
+		question, quote string
+		asOf            int
+	}{
+		{"What is the database pool limit?", pool, 0},
+		{"What is the staging Redis cache TTL?", cache, 0},
+		{"What was the database pool limit at the initial snapshot?", pool, source.Seq},
+	} {
+		start := strings.Index(source.Body, sample.quote)
+		ev := store.ReceiptEvidence{Turn: source.ID, BodySHA: source.BodySHA, Start: start,
+			End: start + len(sample.quote), Seg: vault.AtomSeg, Quote: sample.quote}
+		if _, err := e.CreateReceipt(sample.question, "", sample.quote, sample.asOf, []store.ReceiptEvidence{ev}, nil, "", ""); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // DemoResult holds what the model-free demo produced: the stored turns, an
 // explain plan with and without a dropped turn, receipts before and after
 // a turn that changes their answer (one live, one read at an earlier turn

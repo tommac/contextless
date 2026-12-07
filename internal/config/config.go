@@ -50,6 +50,12 @@ type Config struct {
 	Attempts int `yaml:"attempts"`
 	// IndexBatchMax caps how many unindexed turns one index run takes.
 	IndexBatchMax int `yaml:"index_batch_max"`
+	// IndexPolicy controls when LLM-generated cards, facts, decisions, and Atlas
+	// notes are built: "auto" (default) runs background indexing after each answered
+	// turn; "manual" spends $0 LLM calls at write time (relying on deterministic
+	// SQLite FTS5, views, session boundaries, and raw event logs until `cx index`
+	// is invoked explicitly); "off" disables LLM indexing altogether.
+	IndexPolicy string `yaml:"index_policy"`
 	// Review is when an answer is checked by a reviewer on a provider that
 	// wrote none of it: off, plans (assembled multi-unit answers), always.
 	Review string `yaml:"review"`
@@ -68,6 +74,20 @@ type Config struct {
 	// when a top-ranked selected turn ends with an unanswered question, closing
 	// speaker-attribution and split-Q&A misses.
 	AutoReplyWindow bool `yaml:"auto_reply_window"`
+	// RRFK overrides the Reciprocal Rank Fusion denominator constant (default 60).
+	RRFK int `yaml:"rrf_k"`
+	// AtomValueTop overrides how many top value-lane atoms enter RRF (default 2).
+	AtomValueTop int `yaml:"atom_value_top"`
+	// RareBridgeTop enables 2-hop bipartite rare-identifier PPR candidate discovery (0 disables).
+	RareBridgeTop int `yaml:"rare_bridge_top"`
+	// KeySupersedeTokens budgets automatic reopening of active key=value updates
+	// when a selected ranked atom states a superseded value (0 disables).
+	KeySupersedeTokens int `yaml:"key_supersede_tokens"`
+	// EventRecallTokens budgets 1-pass inclusion of matching raw L2 tool/command/error
+	// events from events_fts alongside ranked prose atoms (0 disables).
+	EventRecallTokens int `yaml:"event_recall_tokens"`
+	// EventTopK caps how many raw L2 tool/command events can enter a 1-pass packet.
+	EventTopK int `yaml:"event_top_k"`
 	// OmittedCatalogThreshold switches omitted Tier-1 catalog listings from
 	// inline 50-turn digest lines to a compact ~215-byte snapshot-pinned
 	// external paged catalog handle once this many turns are omitted (default 5000).
@@ -127,8 +147,12 @@ type Config struct {
 	Binaries map[string]string `yaml:"binaries"`
 
 	// sandboxFalse records an explicit "sandbox: false" (yaml cannot tell
-	// absent from false on a plain bool).
-	sandboxFalse bool
+	// absent from false on a plain bool); explicitFalse and explicitZero
+	// preserve explicit false/0 YAML overrides across merge().
+	sandboxFalse     bool
+	recallRoundsZero bool
+	explicitFalse    map[string]bool
+	explicitZero     map[string]bool
 }
 
 // Values of Config.Atlas.
@@ -137,6 +161,25 @@ const (
 	AtlasAuto = "auto"
 	AtlasOn   = "on"
 )
+
+// Values of Config.IndexPolicy.
+const (
+	IndexPolicyAuto   = "auto"
+	IndexPolicyManual = "manual"
+	IndexPolicyOff    = "off"
+)
+
+// AutoIndex reports whether answered turns trigger background LLM indexing.
+// An unset IndexPolicy defaults to "auto" for backward compatibility.
+func (c Config) AutoIndex() bool {
+	p := strings.ToLower(strings.TrimSpace(c.IndexPolicy))
+	return p == "" || p == IndexPolicyAuto
+}
+
+// IndexDisabled reports whether LLM indexing is explicitly switched off.
+func (c Config) IndexDisabled() bool {
+	return strings.EqualFold(strings.TrimSpace(c.IndexPolicy), IndexPolicyOff)
+}
 
 // Roles in the routing table.
 const (
@@ -182,6 +225,7 @@ func Default() Config {
 		MaxUnits:                8,
 		Attempts:                3,
 		IndexBatchMax:           12,
+		IndexPolicy:             IndexPolicyAuto,
 		Review:                  "plans",
 		OmittedCatalogThreshold: 5000,
 		WorkingSetWindow:        4,
@@ -249,10 +293,17 @@ func merge(c *Config, o Config) {
 		c.WholeHistoryTokens = o.WholeHistoryTokens
 	}
 	setInt(&c.RecallRounds, o.RecallRounds)
+	if o.recallRoundsZero || o.RecallRounds < 0 {
+		c.RecallRounds = 0
+	}
 	setInt(&c.ContinuationDepth, o.ContinuationDepth)
 	setInt(&c.MaxUnits, o.MaxUnits)
 	setInt(&c.Attempts, o.Attempts)
 	setInt(&c.IndexBatchMax, o.IndexBatchMax)
+	switch ip := strings.ToLower(strings.TrimSpace(o.IndexPolicy)); ip {
+	case IndexPolicyAuto, IndexPolicyManual, IndexPolicyOff:
+		c.IndexPolicy = ip
+	}
 	setInt(&c.TimeoutSeconds, o.TimeoutSeconds)
 	setInt(&c.IndexTimeoutSeconds, o.IndexTimeoutSeconds)
 	setInt(&c.StallSeconds, o.StallSeconds)
@@ -261,33 +312,71 @@ func merge(c *Config, o Config) {
 	}
 	if o.AdaptivePack {
 		c.AdaptivePack = true
+	} else if o.explicitFalse["adaptive_pack"] {
+		c.AdaptivePack = false
 	}
 	if o.SessionRoute {
 		c.SessionRoute = true
+	} else if o.explicitFalse["session_route"] {
+		c.SessionRoute = false
 	}
 	if o.AutoReplyWindow {
 		c.AutoReplyWindow = true
+	} else if o.explicitFalse["auto_reply_window"] {
+		c.AutoReplyWindow = false
+	}
+	setInt(&c.RRFK, o.RRFK)
+	if o.explicitZero["atom_value_top"] {
+		c.AtomValueTop = -1
+	} else if o.AtomValueTop != 0 {
+		c.AtomValueTop = o.AtomValueTop
+	}
+	setInt(&c.RareBridgeTop, o.RareBridgeTop)
+	if o.explicitZero["rare_bridge_top"] || o.RareBridgeTop < 0 {
+		c.RareBridgeTop = 0
+	}
+	setInt(&c.KeySupersedeTokens, o.KeySupersedeTokens)
+	if o.explicitZero["key_supersede_tokens"] || o.KeySupersedeTokens < 0 {
+		c.KeySupersedeTokens = 0
+	}
+	setInt(&c.EventRecallTokens, o.EventRecallTokens)
+	if o.explicitZero["event_recall_tokens"] || o.EventRecallTokens < 0 {
+		c.EventRecallTokens = 0
+	}
+	setInt(&c.EventTopK, o.EventTopK)
+	if o.explicitZero["event_top_k"] || o.EventTopK < 0 {
+		c.EventTopK = 0
 	}
 	if o.OmittedCatalogThreshold != 0 {
 		c.OmittedCatalogThreshold = o.OmittedCatalogThreshold
 	}
 	if o.StableWorkspace {
 		c.StableWorkspace = true
+	} else if o.explicitFalse["stable_workspace"] {
+		c.StableWorkspace = false
 	}
 	if o.WorkingSetWindow != 0 {
 		c.WorkingSetWindow = o.WorkingSetWindow
 	}
 	if o.StatsRouting {
 		c.StatsRouting = true
+	} else if o.explicitFalse["stats_routing"] {
+		c.StatsRouting = false
 	}
 	if o.DisagreementRerun {
 		c.DisagreementRerun = true
+	} else if o.explicitFalse["disagreement_rerun"] {
+		c.DisagreementRerun = false
 	}
 	if o.PlanTopologyGate {
 		c.PlanTopologyGate = true
+	} else if o.explicitFalse["plan_topology_gate"] {
+		c.PlanTopologyGate = false
 	}
 	if o.AtlasUncovered {
 		c.AtlasUncovered = true
+	} else if o.explicitFalse["atlas_uncovered"] {
+		c.AtlasUncovered = false
 	}
 	switch a := strings.ToLower(strings.TrimSpace(o.Atlas)); a {
 	case AtlasOff, AtlasAuto, AtlasOn:
@@ -331,10 +420,22 @@ func (c *Config) UnmarshalYAML(n *yaml.Node) error {
 		return err
 	}
 	*c = Config(p)
+	c.explicitFalse = map[string]bool{}
+	c.explicitZero = map[string]bool{}
 	for i := 0; i+1 < len(n.Content); i += 2 {
-		if n.Content[i].Value == "sandbox" && n.Content[i+1].Value == "false" {
-			c.sandboxFalse = true
+		k, v := n.Content[i].Value, n.Content[i+1].Value
+		if v == "false" {
+			c.explicitFalse[k] = true
 		}
+		if v == "0" {
+			c.explicitZero[k] = true
+		}
+	}
+	if c.explicitFalse["sandbox"] {
+		c.sandboxFalse = true
+	}
+	if c.explicitZero["recall_rounds"] {
+		c.recallRoundsZero = true
 	}
 	return nil
 }
@@ -400,6 +501,7 @@ const Sample = `# ContextlessAI configuration. Every key is optional; defaults a
 # relevant_tokens: 8000         # budget for ranked atoms (paragraphs of earlier turns); -1 ranks whole turns
 # whole_history_tokens: 60000   # send every earlier turn while they total at most this and fit; -1 is off
 # recall_rounds: 2              # times a model may ask for omitted turns
+# index_policy: auto            # auto | manual | off: manual/off spend $0 write-time LLM calls (Bitter Lesson mode)
 # continuation_depth: 3         # partial answers continued at most N times
 # max_units: 8                  # units a plan may fan out to
 # review: plans                 # off | plans | always: a reviewer on another provider checks the answer

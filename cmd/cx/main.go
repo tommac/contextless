@@ -48,6 +48,10 @@ usage: cx [-config file] [-q] <command> [args]
                                        and size estimates per profile; -drop removes ids from the built packet (no model)
   query <name> [-kind decisions|facts|turns] [-op count|list|latest|presence|absent] [-filter TEXT] [-status active|superseded|all] [-as-of SEQ] [-strict] [-resume ID] [-json]
                                        count or list ledger records by code; resumable; withheld when unsure (no model)
+  sql <name> [-as-of SEQ] [-limit N] [-json] <SELECT...>
+                                       run a read-only, snapshot-isolated SQL + FTS5 query over sessions, turns, atoms, events, and views (no model)
+  sessions <name> [list|search|read] [-session ID] [-scope all|turns|events] [-from SEQ] [-to SEQ] [-as-of SEQ] [-limit N] [-json] [query]
+                                       inspect L1 session boundaries, FTS5 search turns + raw tool events, or read a verbatim session window (no model)
   views <name> [-key KEY] [-filter TEXT] [-as-of SEQ] [-json]
                                        experimental: key=value views over the turn sequence (known defects: docs/ROADMAP.md)
   fork <src> <dst> [-as-of SEQ] [-title T]
@@ -59,6 +63,8 @@ usage: cx [-config file] [-q] <command> [args]
   receipt <name> <receipt-id>          verify original evidence anchors and show verbatim delta turns (no model)
   refresh <name> <receipt-id>          update a stale receipt from the earlier receipt plus the turns added since
   tune <name> <probes.jsonl>           offline 60/40 train/held-out tuning of lane weights & adaptive pack (no model)
+  evolve <name> <probes.jsonl> [-patience 5] [-budget N] [-out FILE] [-json]
+                                       autonomous hill-climbing compiler optimizer: keeps gains, reverts losses, stops after 5 flat/worse runs (no model)
   resume <name> <plan-id>              resume an interrupted multi-unit plan from its checkpoint
   merge <name> <repo> <branch>         re-verify a cx/* branch on current HEAD before merging it
   serve <name> [-mcp]                  run a stdio JSON-RPC 2.0 MCP server backed by this workspace
@@ -70,6 +76,7 @@ usage: cx [-config file] [-q] <command> [args]
   obsidian review <board.canvas> [-edge ID] [-vault DIR]       compare saved choices to the edited board
   obsidian source <board.canvas> <sha256> [-vault DIR]         reopen a complete historical source
   demo creativity [-out DIR|-board CANVAS|-workload JSON|-evaluate|-scale]  replay designs or evaluate a prototype
+  demo workbench                       try a source correction in the browser with synthetic data (no model)
   demo                                 walk the engine through a scripted conversation (no model)
   probe <name> <probes.jsonl> [-lanes exact,fulltext,value] [-granularity atoms|turns] [-budget N] [-whole N] [-arm A] [-adaptive]
                                        recovery probes: for each question with a known source turn, is that
@@ -169,14 +176,25 @@ func main() {
 		defer e.Close()
 		fmt.Printf("created %s\n", e.V.Dir)
 	case "chat":
-		e := open(cfg, firstArg(rest, "chat <name>"), logf)
+		f := flag.NewFlagSet("chat", flag.ExitOnError)
+		ip := f.String("index-policy", "", "override index_policy (auto, manual, off)")
+		name := firstArg(rest, "chat <name> [-index-policy auto|manual|off]")
+		_ = f.Parse(rest[1:])
+		if v := strings.ToLower(strings.TrimSpace(*ip)); v == config.IndexPolicyAuto || v == config.IndexPolicyManual || v == config.IndexPolicyOff {
+			cfg.IndexPolicy = v
+		}
+		e := open(cfg, name, logf)
 		defer e.Close()
 		chat(ctx, e)
 	case "say":
 		f := flag.NewFlagSet("say", flag.ExitOnError)
 		prof := f.String("profile", "", "explicit responder profile id (e.g. claude/claude-opus-5-5/high, codex/gpt-6.1-sol/high, gemini/gemini-4-carbon)")
-		name := firstArg(rest, "say <name> [-profile <id>] <message>")
+		ip := f.String("index-policy", "", "override index_policy (auto, manual, off; manual/off spend $0 write-time LLM calls)")
+		name := firstArg(rest, "say <name> [-profile <id>] [-index-policy auto|manual|off] <message>")
 		_ = f.Parse(rest[1:])
+		if v := strings.ToLower(strings.TrimSpace(*ip)); v == config.IndexPolicyAuto || v == config.IndexPolicyManual || v == config.IndexPolicyOff {
+			cfg.IndexPolicy = v
+		}
 		if p := strings.TrimSpace(*prof); p != "" {
 			cfg.Enable = append(cfg.Enable, p)
 			if cfg.Routing == nil {
@@ -196,7 +214,11 @@ func main() {
 			die(err)
 		}
 		fmt.Println(r.Assistant.Body)
-		logf(fmt.Sprintf("%s by %s; indexing in the background", r.Assistant.ID, r.Assistant.Author))
+		if e.Cfg.AutoIndex() {
+			logf(fmt.Sprintf("%s by %s; indexing in the background", r.Assistant.ID, r.Assistant.Author))
+		} else {
+			logf(fmt.Sprintf("%s by %s; index_policy=%s ($0 write-time LLM calls)", r.Assistant.ID, r.Assistant.Author, e.Cfg.IndexPolicy))
+		}
 		e.Wait()
 	case "retry":
 		e := open(cfg, firstArg(rest, "retry <name>"), logf)
@@ -406,6 +428,115 @@ func main() {
 			fmt.Println(string(b))
 		} else {
 			fmt.Print(engine.FormatLedgerQuery(res))
+		}
+	case "sql":
+		f := flag.NewFlagSet("sql", flag.ExitOnError)
+		asOf := f.Int("as-of", 0, "historical point-in-time turn seq cutoff (0 = latest)")
+		limit := f.Int("limit", 50, "maximum rows to return (max 250)")
+		asJSON := f.Bool("json", false, "emit JSON result")
+		name := firstArg(rest, "sql <name> [-as-of SEQ] [-limit N] [-json] <SELECT...>")
+		_ = f.Parse(rest[1:])
+		sqlQ := strings.TrimSpace(strings.Join(f.Args(), " "))
+		if sqlQ == "-" || sqlQ == "" {
+			b, _ := io.ReadAll(os.Stdin)
+			sqlQ = strings.TrimSpace(string(b))
+		}
+		if sqlQ == "" {
+			die(errors.New("usage: cx sql <name> [-as-of SEQ] [-limit N] [-json] <SELECT...>"))
+		}
+		e := openRO(cfg, name)
+		defer e.Close()
+		res, err := e.RunSnapshotSQL(ctx, sqlQ, *asOf, *limit)
+		if err != nil {
+			die(err)
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(res, "", "  ")
+			fmt.Println(string(b))
+		} else {
+			fmt.Println(res.Markdown)
+		}
+	case "sessions":
+		name := firstArg(rest, "sessions <name> [list | search <query> | read [-session ID]]")
+		sub := "list"
+		subArgs := rest[1:]
+		if len(subArgs) > 0 && !strings.HasPrefix(subArgs[0], "-") {
+			sub = subArgs[0]
+			subArgs = subArgs[1:]
+		}
+		f := flag.NewFlagSet("sessions", flag.ExitOnError)
+		sessID := f.String("session", "", "filter or target session_id")
+		scope := f.String("scope", "all", "search scope: all, turns, or events")
+		fromSeq := f.Int("from", 0, "start turn sequence number (for read)")
+		toSeq := f.Int("to", 0, "end turn sequence number (for read)")
+		asOf := f.Int("as-of", 0, "historical snapshot cutoff seq (0 = latest)")
+		limit := f.Int("limit", 25, "maximum rows/hits/turns")
+		incEv := f.Bool("events", true, "include raw tool/command events in read output")
+		asJSON := f.Bool("json", false, "emit JSON output")
+		_ = f.Parse(subArgs)
+		e := openRO(cfg, name)
+		defer e.Close()
+		switch sub {
+		case "list":
+			res, err := e.SessionsList(*asOf, *limit)
+			if err != nil {
+				die(err)
+			}
+			if *asJSON {
+				b, _ := json.MarshalIndent(res, "", "  ")
+				fmt.Println(string(b))
+				break
+			}
+			fmt.Printf("Sessions (%d of %d, snapshot <= t%06d):\n", len(res.Sessions), res.Total, res.SnapshotSeq)
+			for _, s := range res.Sessions {
+				fmt.Printf("  %-24s %-8s %s..%s  %3d turns  %3d events  %7d B  %s  %s\n",
+					s.SessionID, s.Kind, s.FirstTurn, s.LastTurn, s.TurnCount, s.EventCount, s.TotalBytes, s.StartedAt, oneLine(s.Preview, 64))
+			}
+		case "search":
+			q := strings.TrimSpace(strings.Join(f.Args(), " "))
+			if q == "" {
+				die(errors.New("usage: cx sessions <name> search [-session ID] [-scope all|turns|events] [-as-of SEQ] <query>"))
+			}
+			res, err := e.SessionsSearch(ctx, q, *sessID, *scope, *asOf, *limit)
+			if err != nil {
+				die(err)
+			}
+			if *asJSON {
+				b, _ := json.MarshalIndent(res, "", "  ")
+				fmt.Println(string(b))
+				break
+			}
+			fmt.Printf("Hits for %q (%d match(es), scope=%s, snapshot <= t%06d):\n", res.Query, len(res.Hits), res.Scope, res.SnapshotSeq)
+			for _, h := range res.Hits {
+				extra := ""
+				if h.ToolName != "" {
+					extra = " [" + h.Kind + ":" + h.ToolName + "]"
+				}
+				fmt.Printf("  %-14s %-18s (%5.2f)%s  %s\n", h.ID, h.SessionID, h.Score, extra, h.Snippet)
+			}
+		case "read":
+			targetSess := *sessID
+			if targetSess == "" && f.NArg() > 0 {
+				targetSess = f.Arg(0)
+			}
+			res, err := e.SessionsRead(targetSess, *fromSeq, *toSeq, *asOf, *limit, 48000, *incEv)
+			if err != nil {
+				die(err)
+			}
+			if *asJSON {
+				b, _ := json.MarshalIndent(res, "", "  ")
+				fmt.Println(string(b))
+				break
+			}
+			for _, rt := range res.Turns {
+				fmt.Printf("=== %s [%s | session=%s | %s] ===\n%s\n", rt.ID, rt.Role, rt.SessionID, rt.Created, rt.Body)
+				for _, ev := range rt.Events {
+					fmt.Printf("  --- %s (%s %s) ---\n  %s\n", ev.ID, ev.Kind, ev.ToolName, ev.Content)
+				}
+				fmt.Println()
+			}
+		default:
+			die(fmt.Errorf("unknown sessions subcommand %q (expected list, search, or read)", sub))
 		}
 	case "pack":
 		f := flag.NewFlagSet("pack", flag.ExitOnError)
@@ -637,6 +768,80 @@ func main() {
 			die(err)
 		}
 		fmt.Print(engine.FormatTuneReport(rep))
+	case "evolve":
+		f := flag.NewFlagSet("evolve", flag.ExitOnError)
+		patience := f.Int("patience", 5, "stop after N consecutive mutations with no improvement")
+		maxSteps := f.Int("max-steps", 40, "hard ceiling on candidate iterations")
+		budget := f.Int("budget", 0, "override relevant_tokens budget during evolution (>0)")
+		seed := f.Uint64("seed", 42, "deterministic PRNG seed for neighborhood perturbations")
+		outYAML := f.String("out", "", "optional path to write winning config YAML snippet")
+		reportJSON := f.String("report", "", "optional path to write full JSON EvolveReport")
+		asJSON := f.Bool("json", false, "emit full JSON report")
+		if len(rest) < 2 {
+			die(errors.New("usage: cx evolve <name> <probes.jsonl> [-patience 5] [-budget N] [-out FILE] [-report FILE] [-json]"))
+		}
+		wsName, probePath := rest[0], rest[1]
+		_ = f.Parse(rest[2:])
+		probes, err := engine.LoadEvolveProbes(probePath)
+		if err != nil {
+			die(err)
+		}
+		e := open(cfg, wsName, logf)
+		defer e.Close()
+		var onStep func(engine.EvolveStep)
+		if !*asJSON {
+			onStep = func(st engine.EvolveStep) {
+				if st.Iter == 0 {
+					fmt.Printf("[#%02d] BASE   %3d/%d (tr %d/%d vl %d/%d) %4dt · %s\n",
+						st.Iter, st.DevHits, st.DevTotal, st.TrainHits, st.TrainTotal, st.ValHits, st.ValTotal, st.MeanTokens, st.Label)
+					return
+				}
+				if st.Kept {
+					fmt.Printf("[#%02d] KEEP   %3d/%d (tr %d/%d vl %d/%d) %4dt m=0/%d · %s\n",
+						st.Iter, st.DevHits, st.DevTotal, st.TrainHits, st.TrainTotal, st.ValHits, st.ValTotal, st.MeanTokens, *patience, st.Label)
+				} else {
+					fmt.Printf("[#%02d] REVERT %3d/%d (tr %d/%d vl %d/%d) %4dt m=%d/%d · %s\n",
+						st.Iter, st.DevHits, st.DevTotal, st.TrainHits, st.TrainTotal, st.ValHits, st.ValTotal, st.MeanTokens, st.ConsecutiveMiss, *patience, st.Label)
+				}
+			}
+		}
+		rep, err := e.Evolve(probes, engine.EvolveOptions{
+			Patience:       *patience,
+			MaxSteps:       *maxSteps,
+			RelevantTokens: *budget,
+			Seed:           *seed,
+			OnStep:         onStep,
+		})
+		if err != nil {
+			die(err)
+		}
+		if *outYAML != "" {
+			if werr := os.WriteFile(*outYAML, []byte(rep.WinningGenome.ToYAML()), 0o644); werr != nil {
+				die(werr)
+			}
+		}
+		if *reportJSON != "" {
+			jb, _ := json.MarshalIndent(rep, "", "  ")
+			if werr := os.WriteFile(*reportJSON, jb, 0o644); werr != nil {
+				die(werr)
+			}
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(rep, "", "  ")
+			fmt.Println(string(b))
+		} else {
+			fmt.Printf("\nStopped (%s) after %d steps (%d kept).\n", rep.StoppedReason, rep.StepsRun, rep.ImprovementsKept)
+			fmt.Printf("Blind Held-Out (%d unseen Qs, cap=%d tok):\n", rep.HeldOutWinner.Total, rep.RelevantTokens)
+			fmt.Printf("  Tardigrade FTS5  : %2d/%d (%5.1f%%) · %4d tok\n",
+				rep.HeldOutTardigrade.CleanHits, rep.HeldOutTardigrade.Total,
+				100*float64(rep.HeldOutTardigrade.CleanHits)/float64(max(1, rep.HeldOutTardigrade.Total)), rep.HeldOutTardigrade.MeanTokens)
+			fmt.Printf("  CX Baseline      : %2d/%d (%5.1f%%) · %4d tok\n",
+				rep.HeldOutBaseline.CleanHits, rep.HeldOutBaseline.Total,
+				100*float64(rep.HeldOutBaseline.CleanHits)/float64(max(1, rep.HeldOutBaseline.Total)), rep.HeldOutBaseline.MeanTokens)
+			fmt.Printf("  CX Evolved       : %2d/%d (%5.1f%%) · %4d tok\n",
+				rep.HeldOutWinner.CleanHits, rep.HeldOutWinner.Total,
+				100*float64(rep.HeldOutWinner.CleanHits)/float64(max(1, rep.HeldOutWinner.Total)), rep.HeldOutWinner.MeanTokens)
+		}
 	case "resume":
 		if len(rest) < 2 {
 			die(errors.New("usage: cx resume <name> <plan-id>"))
@@ -740,10 +945,19 @@ func main() {
 		}
 	case "demo":
 		if len(rest) > 0 {
-			if rest[0] != "creativity" {
+			var err error
+			switch rest[0] {
+			case "creativity":
+				err = creativeDemo(rest[1:])
+			case "workbench":
+				if len(rest) != 1 {
+					die(errors.New("usage: cx demo workbench"))
+				}
+				err = workbenchDemo(ctx)
+			default:
 				die(fmt.Errorf("unknown demo %q", rest[0]))
 			}
-			if err := creativeDemo(rest[1:]); err != nil {
+			if err != nil {
 				die(err)
 			}
 			return
@@ -921,8 +1135,8 @@ func main() {
 				fmt.Println(string(b))
 				return
 			}
-			fmt.Printf("synced %d new turn(s) across %d file(s) (%d total messages parsed)\n",
-				sr.TurnsAdded, sr.FilesScanned, sr.TotalParsed)
+			fmt.Printf("synced %d new turn(s) and %d raw event(s) across %d file(s) (%d total messages parsed)\n",
+				sr.TurnsAdded, sr.EventsAdded, sr.FilesScanned, sr.TotalParsed)
 			for _, al := range sr.StaleAlerts {
 				fmt.Printf("  STALE RECEIPT %s (%s): %s\n", al.ReceiptID, al.TriggerTurn, al.Reason)
 			}
@@ -1600,61 +1814,28 @@ func dryRun(e *engine.Engine, msg string, full, asJSON bool, pull, ask []string)
 	}
 }
 
-// importFile appends turns from a transcript file verbatim.
+// importFile appends turns and raw tool/command events from a transcript file verbatim.
 func importFile(e *engine.Engine, path string) (int, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return 0, err
 	}
-	type msg = importMsg
-	var msgs []msg
-	trimmed := strings.TrimSpace(string(data))
-	switch {
-	case strings.HasPrefix(trimmed, "["):
-		if err := json.Unmarshal([]byte(trimmed), &msgs); err != nil {
-			return 0, err
-		}
-	case strings.HasPrefix(trimmed, "{") && isClaudeCode(strings.Split(trimmed, "\n")):
-		msgs = parseClaudeCode(strings.Split(trimmed, "\n"))
-	case strings.HasPrefix(trimmed, "{"):
-		for _, line := range strings.Split(trimmed, "\n") {
-			if strings.TrimSpace(line) == "" {
-				continue
-			}
-			var m msg
-			if err := json.Unmarshal([]byte(line), &m); err != nil {
-				return 0, fmt.Errorf("jsonl: %w", err)
-			}
-			msgs = append(msgs, m)
-		}
-	default:
-		var cur *msg
-		for _, line := range strings.Split(string(data), "\n") {
-			h := strings.ToLower(strings.TrimSpace(line))
-			if h == "## user" || h == "## assistant" || h == "## human" || h == "## ai" {
-				if cur != nil {
-					msgs = append(msgs, *cur)
-				}
-				role := strings.TrimPrefix(h, "## ")
-				cur = &msg{Role: role}
-				continue
-			}
-			if cur != nil {
-				cur.Content += line + "\n"
-			}
-		}
-		if cur != nil {
-			msgs = append(msgs, *cur)
-		}
+	msgs, events, sessID, err := engine.ParseTranscriptFull(data, engine.SessionIDFromPath(path))
+	if err != nil {
+		return 0, err
 	}
-	n, err := e.V.ImportTranscript(msgs)
+	n, evN, err := e.V.ImportTranscriptWithEvents(sessID, msgs, events)
 	if err != nil {
 		return n, err
 	}
 	if err := e.Reindex(); err != nil {
 		return n, err
 	}
-	e.V.Commit(fmt.Sprintf("Import %d turns from %s", n, filepath.Base(path)))
+	if evN > 0 {
+		e.V.Commit(fmt.Sprintf("Import %d turns and %d events from %s", n, evN, filepath.Base(path)))
+	} else {
+		e.V.Commit(fmt.Sprintf("Import %d turns from %s", n, filepath.Base(path)))
+	}
 	return n, nil
 }
 

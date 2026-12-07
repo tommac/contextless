@@ -1,0 +1,54 @@
+{
+  "corpus_sha256": "96b3e30b8efd7314f16185ca6f5e3cf51f6754dec051a067b89c2538a8d4ce8a",
+  "compactor_model": "gpt-5.4-2026-03-05",
+  "recent_keep": 8,
+  "windows_compacted": 4,
+  "write_input_tokens": 20006,
+  "write_cached_tokens": 0,
+  "write_output_tokens": 4609,
+  "write_usd": 0.096105,
+  "write_wall_ms": 31944,
+  "steps": [
+    {
+      "window": "t000001..t000028",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 2950,
+      "input_tokens": 4475,
+      "cached_tokens": 0,
+      "output_tokens": 779,
+      "reasoning_tokens": 0,
+      "wall_ms": 6499
+    },
+    {
+      "window": "t000029..t000056",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 4120,
+      "input_tokens": 5113,
+      "cached_tokens": 0,
+      "output_tokens": 1159,
+      "reasoning_tokens": 0,
+      "wall_ms": 7364
+    },
+    {
+      "window": "t000057..t000084",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 4767,
+      "input_tokens": 5144,
+      "cached_tokens": 0,
+      "output_tokens": 1328,
+      "reasoning_tokens": 0,
+      "wall_ms": 9432
+    },
+    {
+      "window": "t000085..t000112",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 4822,
+      "input_tokens": 5274,
+      "cached_tokens": 0,
+      "output_tokens": 1343,
+      "reasoning_tokens": 0,
+      "wall_ms": 8649
+    }
+  ],
+  "summary": "Cumulative summary so far:\n\nProduction-finalized parameters from staged benchmarking:\n- `wal_group_commit_us=380` for Helios WAL group commit window (benchmarked `950` in staging).\n- `raft_election_jitter_ms=185` for Raft election jitter ceiling (benchmarked `500`).\n- `sst_bloom_bits_per_key=14` for L0 SSTable Bloom filter density (benchmarked `10`).\n- `compaction_io_cap_mbps=420` for background compaction I/O throttle (benchmarked `800`).\n- `gossip_suspect_timeout_ms=1350` for SWIM gossip suspect timeout (benchmarked `3000`).\n- `read_quorum_lease_ms=620` for leader read-quorum lease duration (benchmarked `1500`).\n- `snapshot_chunk_kib=512` for streaming snapshot chunk size (benchmarked `4096`).\n- `memtable_seal_mib=96` for memtable seal threshold (benchmarked `64`).\n\nArchitecture settings with current active values:\n- Mercury shard cross-AZ replication (`mercuryshard`): `qack_ms=680` via hotfix change window `#400` (replaces prior `240`).\n- Cobalt ingestion framing (`cobaltpipe`): `bcoal_max=128` via hotfix change window `#401` (replaces prior `32`).\n- Zircon distributed lock fencing (`zirconlock`): `fep_ms=310` via hotfix change window `#402` (replaces prior `90`).\n- Opal prefix-compressed index (`opalindex`): `iblk_k=8` via hotfix change window `#403` (replaces prior `16`).\n- Topaz background checksum verifier (`topazscrub`): `scrb_par=6` via hotfix change window `#404` (replaces prior `2`).\n- Amber change-capture ring (`amberstream`): `cdcr_cap=16384` via hotfix change window `#405` (replaces prior `4096`).\n- Onyx tombstone collector (`onyxreaper`): `tgc_hrs=24` via hotfix change window `#406` (replaces prior `72`).\n- Jade edge TLS terminator (`jadeproxy`): `jpx_ttl=15` via hotfix change window `#407` (replaces prior `45`).\n\nProduction warnings / do-not-use values due to severe tail-latency regressions in burn-in; approved replacements:\n- Do not set `direct_io_align_bytes=512`; use `direct_io_align_bytes=4096`.\n- Do not set `max_inflight_rpcs=2048`; use `max_inflight_rpcs=256`.\n- Do not set `zstd_dict_kib=1024`; use `zstd_dict_kib=112`.\n- Do not set `lease_renew_skew_ms=0`; use `lease_renew_skew_ms=75`.\n- Do not set `wal_prealloc_segments=64`; use `wal_prealloc_segments=8`.\n- Do not set `range_split_mib=32`; use `range_split_mib=256`.\n- Do not set `follower_read_staleness_ms=5000`; use `follower_read_staleness_ms=120`.\n- Do not set `manifest_fsync_batch=1`; use `manifest_fsync_batch=4`.\n\nHelios v1 defaults that failed in production, with active v2 replacements:\n- `eviction-policy`: v1 `CLOCK-PRO` failed due to tail-latency spikes during nightly backup scans; replaced with v2 `TINYLFU-WINDOW`.\n- `checksum-algo`: v1 `CRC32C` failed due to silent 64-bit collision risk on corrupted jumbo frames; replaced with v2 `XXH3-128`.\n- `membership-proto`: v1 `SINGLE-STEP` failed due to split-brain hazard when two rack switches flapped simultaneously; replaced with v2 `RAFT-JOINT`.\n- `backpressure-mode`: v1 `STATIC-WATERMARK` failed due to head-of-line blocking across healthy tenants; replaced with v2 `AIMD-CREDIT`.\n- `compaction-sched`: v1 `FIFO-TIER` failed due to L0 stall cascades under bursty write benchmarks; replaced with v2 `DEADLINE-EDF`.\n- `snapshot-format`: v1 `TAR-GZIP-64K` failed due to 31x read amplification on single-key point audits; replaced with v2 `SEEKABLE-4K`.\n- `client-retry`: v1 `EXPONENTIAL-BLIND` failed due to synchronized retry storms after leader step-down; replaced with v2 `TOKEN-BUCKET-HEDGED`.\n- `bulk-ingest`: v1 `BATCH-MEMTABLE-PUT` failed due to write amplification spiking to 19x during shard bulk loads; replaced with v2 `EXTERNAL-SST-INGEST`.\n\nOperational runbook memos confirmed for live cluster environment:\n- `canary-rack-id=RACK-DUB-07`\n- `jepsen-seed=94817263`\n- `oncall-escalation-tag=SEV2-STORAGE-PAGER`\n- `flamegraph-port=127.0.0.1:6069`\n- `chaos-drop-pct=3.7%`\n- `audit-retention-days=400`\n- `binary-symbol-salt=helios-v4-build91`\n- `scrub-blackout-utc=02:00-04:30 UTC`\n\nCross-cutting review findings and active follow-ups:\n- Session 6 release-readiness review blocks `#85` through `#112` repeated the same outcome: documentation formatting, license headers, and CI matrix concurrency were reviewed before cutting the release candidate; no new architecture or parameter changes were introduced.\n- Throughput telemetry repeatedly verified across NVMe namespaces, kernel `io_uring` submission queues, and cross-rack TCP pacing under 99.9th-percentile tail load.\n- Profiling consistently confirmed read-path memory allocation pressure stays flat when arena slabs are recycled per shard worker instead of being shared across NUMA sockets.\n- Active follow-up checklist remains: confirm Prometheus histograms export microsecond buckets, validate deterministic replay under simulated clock drift, and archive raw benchmark artifacts."
+}

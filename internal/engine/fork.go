@@ -21,6 +21,8 @@ type ForkResult struct {
 	Dir           string `json:"dir"`
 	AsOfSeq       int    `json:"as_of_seq"`
 	TurnsCopied   int    `json:"turns_copied"`
+	EventsCopied  int    `json:"events_copied,omitempty"`
+	NotesKept     int    `json:"notes_kept,omitempty"`
 	FactsKept     int    `json:"facts_kept"`
 	DecisionsKept int    `json:"decisions_kept"`
 	SnapshotRoot  string `json:"snapshot_root"`
@@ -81,7 +83,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		if cutoff > 0 && t.Seq > cutoff {
 			break
 		}
-		nt, err := dst.V.AppendTurnAt(t.Role, t.Author, t.Run, t.ReplyTo, t.Body, t.Created)
+		nt, err := dst.V.AppendTurnInSession(t.SessionID, t.Role, t.Author, t.Run, t.ReplyTo, t.Body, t.Created)
 		if err != nil {
 			return res, err
 		}
@@ -198,6 +200,42 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		}
 	}
 
+	notesKept := 0
+	for _, n := range src.V.Notes() {
+		if cutoff > 0 && n.Last > cutoff {
+			continue
+		}
+		futureEv := false
+		if cutoff > 0 {
+			for _, ev := range n.Evidence {
+				if sq, _ := vault.TurnSeq(ev.Turn); sq > cutoff {
+					futureEv = true
+					break
+				}
+			}
+		}
+		if futureEv {
+			continue
+		}
+		if err := dst.V.PutNote(n); err == nil {
+			notesKept++
+		}
+	}
+
+	eventsCopied := 0
+	if srcEvents, eerr := src.V.Events(); eerr == nil && len(srcEvents) > 0 {
+		var keptEvents []vault.Event
+		for _, ev := range srcEvents {
+			if cutoff > 0 && ev.TurnSeq > cutoff {
+				continue
+			}
+			keptEvents = append(keptEvents, ev)
+		}
+		if written, werr := dst.V.AppendEvents(keptEvents); werr == nil {
+			eventsCopied = len(written)
+		}
+	}
+
 	if err := dst.Reindex(); err != nil {
 		return res, err
 	}
@@ -209,6 +247,8 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		Dir:           dst.V.Dir,
 		AsOfSeq:       cutoff,
 		TurnsCopied:   copied,
+		EventsCopied:  eventsCopied,
+		NotesKept:     notesKept,
 		FactsKept:     factsKept,
 		DecisionsKept: decsKept,
 		SnapshotRoot:  root,

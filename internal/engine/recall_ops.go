@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -53,7 +54,7 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 		}
 		kind := strings.ToLower(strings.TrimSpace(op.Op))
 		target := strings.TrimSpace(op.Target)
-		if target == "" && kind != "list_omitted" {
+		if target == "" && kind != "list_omitted" && kind != "sessions_list" {
 			continue
 		}
 		// Enforce snapshot pinning: if the caller pinned a snapshot root,
@@ -276,8 +277,151 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 			}
 			notes = append(notes, fmt.Sprintf("cover_window(%q) pinned %d minimal interval(s): %s.", target, len(pinnedW), strings.Join(pinnedW, ", ")))
 
+		case "sql", "sessions_query":
+			// Read-only, snapshot-isolated SQL + FTS5 interrogation over sessions,
+			// turns, turns_fts, atoms, atoms_fts, events, events_fts, key_history,
+			// facts, decisions, notes, edges, and schema_tables (<= maxSeq).
+			sqlRes, qerr := e.RunSnapshotSQL(context.Background(), target, maxSeq, op.Limit)
+			if qerr != nil {
+				notes = append(notes, fmt.Sprintf("%s failed: %v (query tables: sessions, turns, turns_fts, atoms, atoms_fts, events, events_fts, key_history, facts, decisions, notes, edges, schema_tables).", kind, qerr))
+				continue
+			}
+			extras = append(extras, packet.Item{
+				Key:    packet.KeyExtra,
+				ID:     fmt.Sprintf("recall-sql-%d", idx+1),
+				Seq:    110 + idx,
+				Header: fmt.Sprintf("Read-only SQL result (%d row(s), snapshot <= t%06d)", sqlRes.RowCount, sqlRes.SnapshotSeq),
+				Text:   "Query: `" + sqlRes.Query + "`\n\n" + sqlRes.Markdown,
+			})
+			var pinnedSQL []string
+			if op.Radius > 0 {
+				maxPin := min(op.Radius, 6)
+				for _, rid := range sqlRes.ReferencedIDs {
+					if len(pinnedSQL) >= maxPin {
+						break
+					}
+					if addID(rid) {
+						pinnedSQL = append(pinnedSQL, rid)
+					}
+				}
+			}
+			note := fmt.Sprintf("%s returned %d row(s) at snapshot <= t%06d.", kind, sqlRes.RowCount, sqlRes.SnapshotSeq)
+			if len(pinnedSQL) > 0 {
+				note += fmt.Sprintf(" Pinned verbatim: %s.", strings.Join(pinnedSQL, ", "))
+			}
+			notes = append(notes, note)
+
+		case "sessions_list":
+			lim := op.Limit
+			if lim <= 0 {
+				lim = 40
+			}
+			sres, serr := e.SessionsList(maxSeq, lim)
+			if serr != nil {
+				notes = append(notes, fmt.Sprintf("sessions_list failed: %v.", serr))
+				continue
+			}
+			var sb strings.Builder
+			fmt.Fprintf(&sb, "Session directory (%d of %d session(s) shown, snapshot <= t%06d):\n", len(sres.Sessions), sres.Total, sres.SnapshotSeq)
+			for _, s := range sres.Sessions {
+				terms := ""
+				if len(s.TopTerms) > 0 {
+					terms = " · terms: " + strings.Join(s.TopTerms, ", ")
+				}
+				fmt.Fprintf(&sb, "- `%s` (%s, %s..%s, %d turns, %d tool events, %d B, %s)%s — %s\n",
+					s.SessionID, s.Kind, s.FirstTurn, s.LastTurn, s.TurnCount, s.EventCount, s.TotalBytes, s.StartedAt, terms, s.Preview)
+			}
+			extras = append(extras, packet.Item{
+				Key:    packet.KeyExtra,
+				ID:     fmt.Sprintf("recall-sessions-list-%d", idx+1),
+				Seq:    116 + idx,
+				Header: fmt.Sprintf("Sessions directory (snapshot <= t%06d)", sres.SnapshotSeq),
+				Text:   strings.TrimSpace(sb.String()),
+			})
+			notes = append(notes, fmt.Sprintf("sessions_list attached %d session summary row(s).", len(sres.Sessions)))
+
+		case "sessions_search":
+			sessFilter := ""
+			q := target
+			if strings.HasPrefix(q, "session:") {
+				rest := strings.TrimPrefix(q, "session:")
+				if sp := strings.IndexByte(rest, ' '); sp > 0 {
+					sessFilter = strings.TrimSpace(rest[:sp])
+					q = strings.TrimSpace(rest[sp+1:])
+				}
+			}
+			sres, serr := e.SessionsSearch(context.Background(), q, sessFilter, "all", maxSeq, op.Limit)
+			if serr != nil {
+				notes = append(notes, fmt.Sprintf("sessions_search(%q) failed: %v.", target, serr))
+				continue
+			}
+			if len(sres.Hits) == 0 {
+				notes = append(notes, fmt.Sprintf("sessions_search(%q) matched 0 atoms or tool events at snapshot <= t%06d.", target, maxSeq))
+				continue
+			}
+			var sb strings.Builder
+			var pinnedHits []string
+			for hi, h := range sres.Hits {
+				label := h.ID
+				if h.Source == "tool_event" {
+					label = fmt.Sprintf("%s (%s %s in %s)", h.ID, h.Kind, h.ToolName, h.TurnID)
+				}
+				fmt.Fprintf(&sb, "- [%s | session `%s` | score %.2f] %s\n", label, h.SessionID, h.Score, h.Snippet)
+				if hi < 4 {
+					pinTarget := h.ID
+					if h.Source == "tool_event" {
+						pinTarget = h.TurnID
+					}
+					if pinTarget != "" && addID(pinTarget) {
+						pinnedHits = append(pinnedHits, pinTarget)
+					}
+				}
+			}
+			extras = append(extras, packet.Item{
+				Key:    packet.KeyExtra,
+				ID:     fmt.Sprintf("recall-sessions-search-%d", idx+1),
+				Seq:    122 + idx,
+				Header: fmt.Sprintf("Session + raw tool-event FTS5 hits for %q (%d match(es))", q, len(sres.Hits)),
+				Text:   strings.TrimSpace(sb.String()),
+			})
+			notes = append(notes, fmt.Sprintf("sessions_search(%q) matched %d hit(s) (pinned: %s).", q, len(sres.Hits), strings.Join(pinnedHits, ", ")))
+
+		case "sessions_read":
+			sid, fromSeq, toSeq := parseSessionReadTarget(target, op.After)
+			includeEvents := op.Radius >= 0 // include raw tool events by default unless radius < 0
+			rres, rerr := e.SessionsRead(sid, fromSeq, toSeq, maxSeq, op.Limit, 20000, includeEvents)
+			if rerr != nil {
+				notes = append(notes, fmt.Sprintf("sessions_read(%q) failed: %v.", target, rerr))
+				continue
+			}
+			var pinnedTurns []string
+			var evLines []string
+			for _, rt := range rres.Turns {
+				if addID(rt.ID) {
+					pinnedTurns = append(pinnedTurns, rt.ID)
+				}
+				for _, ev := range rt.Events {
+					snip := truncateEventUTF8(ev.Content, 600)
+					evLines = append(evLines, fmt.Sprintf("- [%s | %s | %s %s] `%s`", ev.ID, rt.ID, ev.Kind, ev.ToolName, strings.ReplaceAll(snip, "\n", " ⏎ ")))
+				}
+			}
+			if len(evLines) > 0 {
+				extras = append(extras, packet.Item{
+					Key:    packet.KeyExtra,
+					ID:     fmt.Sprintf("recall-sessions-events-%d", idx+1),
+					Seq:    128 + idx,
+					Header: fmt.Sprintf("Raw L2 tool/command events in read window (%s, turns t%06d..t%06d)", sid, rres.FromSeq, rres.ToSeq),
+					Text:   strings.Join(evLines, "\n"),
+				})
+			}
+			more := ""
+			if rres.HasMore {
+				more = fmt.Sprintf(" (more available from after=%d)", rres.NextSeq)
+			}
+			notes = append(notes, fmt.Sprintf("sessions_read(%q) pinned %d turn(s) (%s)%s.", target, len(pinnedTurns), strings.Join(pinnedTurns, ", "), more))
+
 		default:
-			notes = append(notes, fmt.Sprintf("Unknown recall_op %q (supported: exchange, open_block, timeline, grep, notes, list_omitted, check_omitted, key_history, bridge, cover_window).", op.Op))
+			notes = append(notes, fmt.Sprintf("Unknown recall_op %q (supported: exchange, open_block, timeline, grep, notes, list_omitted, check_omitted, key_history, bridge, cover_window, sql, sessions_list, sessions_search, sessions_read, sessions_query).", op.Op))
 		}
 	}
 	return add, extras, notes

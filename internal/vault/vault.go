@@ -93,15 +93,16 @@ func (s Session) FindRepo(name string) (Repo, bool) {
 
 // Turn is one verbatim message. Nothing in it changes after it is written.
 type Turn struct {
-	ID      string    `yaml:"id"`
-	Seq     int       `yaml:"seq"`
-	Role    string    `yaml:"role"`
-	Author  string    `yaml:"author,omitempty"`
-	Run     string    `yaml:"run,omitempty"`
-	ReplyTo string    `yaml:"reply_to,omitempty"`
-	Created time.Time `yaml:"created"`
-	BodySHA string    `yaml:"body_sha"`
-	Body    string    `yaml:"-"`
+	ID        string    `yaml:"id"`
+	Seq       int       `yaml:"seq"`
+	SessionID string    `yaml:"session_id,omitempty"`
+	Role      string    `yaml:"role"`
+	Author    string    `yaml:"author,omitempty"`
+	Run       string    `yaml:"run,omitempty"`
+	ReplyTo   string    `yaml:"reply_to,omitempty"`
+	Created   time.Time `yaml:"created"`
+	BodySHA   string    `yaml:"body_sha"`
+	Body      string    `yaml:"-"`
 }
 
 // Card is the L3 catalog card for one turn. It is an index entry, never a
@@ -169,7 +170,7 @@ type Vault struct {
 // ErrNoVault is returned by Open for a directory without session.md.
 var ErrNoVault = errors.New("vault: not a ContextlessAI workspace (no session.md)")
 
-var dirs = []string{"turns", "cards", "threads", "entities", "facts", "decisions", "artifacts", ".cx"}
+var dirs = []string{"turns", "cards", "threads", "entities", "facts", "decisions", "events", "artifacts", ".cx"}
 
 // Create makes a new vault, initializes git, and commits the base.
 func Create(dir, title, purpose string) (*Vault, error) {
@@ -357,23 +358,34 @@ func (v *Vault) AppendTurn(role, author, run, replyTo, body string) (Turn, error
 // AppendTurnAt is AppendTurn with the time the message was written, for a
 // transcript imported from elsewhere.
 func (v *Vault) AppendTurnAt(role, author, run, replyTo, body string, created time.Time) (Turn, error) {
+	return v.AppendTurnInSession("", role, author, run, replyTo, body, created)
+}
+
+// AppendTurnInSession is AppendTurnAt with an explicit session/episode ID.
+func (v *Vault) AppendTurnInSession(sessionID, role, author, run, replyTo, body string, created time.Time) (Turn, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	last, err := v.lastSeq()
 	if err != nil {
 		return Turn{}, err
 	}
-	return v.appendTurn(last+1, role, author, run, replyTo, body, created)
+	return v.appendTurnInSession(last+1, sessionID, role, author, run, replyTo, body, created)
 }
 
-// appendTurn writes a single immutable file while the caller holds v.mu.
+// appendTurn writes a single immutable file without an explicit session ID while the caller holds v.mu.
 func (v *Vault) appendTurn(seq int, role, author, run, replyTo, body string, created time.Time) (Turn, error) {
+	return v.appendTurnInSession(seq, "", role, author, run, replyTo, body, created)
+}
+
+// appendTurnInSession writes a single immutable file while the caller holds v.mu.
+func (v *Vault) appendTurnInSession(seq int, sessionID, role, author, run, replyTo, body string, created time.Time) (Turn, error) {
 	if seq <= 0 {
 		return Turn{}, errors.New("vault: turn sequence exhausted")
 	}
 	body = strings.TrimRight(body, " \t\r\n")
 	t := Turn{
-		ID: TurnID(seq), Seq: seq, Role: role, Author: author, Run: run, ReplyTo: replyTo,
+		ID: TurnID(seq), Seq: seq, SessionID: strings.TrimSpace(sessionID),
+		Role: role, Author: author, Run: run, ReplyTo: replyTo,
 		Created: created.UTC().Truncate(time.Second), BodySHA: SHA(body), Body: body,
 	}
 	full := filepath.Join(v.Dir, TurnPath(t.ID))

@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/tommac/contextless/internal/vault"
 )
@@ -17,17 +19,19 @@ import (
 // Incremental Shadow-Memory Transcript Sync (`cx sync`).
 //
 // Lets developers keep using Claude Code, Codex CLI, or Markdown/JSONL logs as
-// usual while streaming or syncing only newly appended user/assistant turns
-// verbatim into a ContextlessAI workspace, automatically indexing FTS5, value
-// postings, and key views, and firing Living Answer staleness checks on every
-// newly ingested turn without spending any model calls.
+// usual while streaming or syncing newly appended user/assistant turns and raw
+// L2 tool/command events verbatim into a ContextlessAI workspace: indexing FTS5,
+// session boundaries, value postings, and key views, and firing Living Answer
+// staleness checks on every newly ingested turn without spending model calls.
 
 type syncCursor struct {
-	Path          string    `json:"path"`
-	ImportedCount int       `json:"imported_count"`
-	LastTurnSHA   string    `json:"last_turn_sha,omitempty"`
-	LastSize      int64     `json:"last_size"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	Path           string    `json:"path"`
+	SessionID      string    `json:"session_id,omitempty"`
+	ImportedCount  int       `json:"imported_count"`
+	ImportedEvents int       `json:"imported_events,omitempty"`
+	LastTurnSHA    string    `json:"last_turn_sha,omitempty"`
+	LastSize       int64     `json:"last_size"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type syncStateFile struct {
@@ -38,6 +42,7 @@ type syncStateFile struct {
 type SyncResult struct {
 	FilesScanned int          `json:"files_scanned"`
 	TurnsAdded   int          `json:"turns_added"`
+	EventsAdded  int          `json:"events_added"`
 	TotalParsed  int          `json:"total_parsed"`
 	StaleAlerts  []StaleAlert `json:"stale_alerts,omitempty"`
 }
@@ -74,7 +79,32 @@ func (e *Engine) saveSyncState(st syncStateFile) error {
 	return os.Rename(tmp, p)
 }
 
-var syncHarnessWrapped = regexp.MustCompile(`(?s)<(system-reminder|ide_opened_file|ide_selection)>.*?</(system-reminder|ide_opened_file|ide_selection)>`)
+// SessionIDFromPath derives a clean deterministic session slug from a file path.
+func SessionIDFromPath(path string) string {
+	base := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	var b strings.Builder
+	for _, r := range base {
+		switch {
+		case unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-' || r == '_' || r == '.':
+			b.WriteRune(r)
+		default:
+			b.WriteByte('-')
+		}
+	}
+	slug := strings.Trim(b.String(), "-._")
+	if slug == "" {
+		return "session"
+	}
+	if len(slug) > 64 {
+		slug = slug[:64]
+	}
+	return slug
+}
+
+var (
+	syncHarnessWrapped = regexp.MustCompile(`(?s)<(system-reminder|ide_opened_file|ide_selection)>.*?</(system-reminder|ide_opened_file|ide_selection)>`)
+	syncBashTagRe      = regexp.MustCompile(`(?s)<(bash-input|bash-stdout|bash-stderr)>(.*?)</(bash-input|bash-stdout|bash-stderr)>`)
+)
 
 var syncHarnessPrefixes = []string{
 	"<command-name>", "<command-message>", "<command-args>", "<local-command-",
@@ -83,6 +113,7 @@ var syncHarnessPrefixes = []string{
 
 type rawCCLine struct {
 	Type             string `json:"type"`
+	SessionID        string `json:"sessionId"`
 	Timestamp        string `json:"timestamp"`
 	IsMeta           bool   `json:"isMeta"`
 	IsCompactSummary bool   `json:"isCompactSummary"`
@@ -97,18 +128,57 @@ type rawCCLine struct {
 		Type   string          `json:"type"`
 		Prompt json.RawMessage `json:"prompt"`
 	} `json:"attachment"`
-	// Codex CLI rollout JSONL (`response_item` / `event_msg`)
+	// Codex CLI rollout JSONL (`session_meta` / `response_item` / `event_msg`)
 	Payload *struct {
-		Type    string          `json:"type"`
-		Role    string          `json:"role"`
-		Message string          `json:"message"`
-		Content json.RawMessage `json:"content"`
+		ID        string          `json:"id"`
+		Type      string          `json:"type"`
+		Role      string          `json:"role"`
+		Name      string          `json:"name"`
+		CallID    string          `json:"call_id"`
+		Arguments string          `json:"arguments"`
+		Input     json.RawMessage `json:"input"`
+		Output    json.RawMessage `json:"output"`
+		Message   string          `json:"message"`
+		Content   json.RawMessage `json:"content"`
 	} `json:"payload"`
 }
 
 type rawContentBlock struct {
-	Type string `json:"type"`
-	Text string `json:"text"`
+	Type      string          `json:"type"`
+	Text      string          `json:"text"`
+	ID        string          `json:"id"`
+	Name      string          `json:"name"`
+	Input     json.RawMessage `json:"input"`
+	ToolUseID string          `json:"tool_use_id"`
+	Content   json.RawMessage `json:"content"`
+	IsError   bool            `json:"is_error"`
+}
+
+func compactJSONText(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return strings.TrimSpace(s)
+	}
+	var blocks []rawContentBlock
+	if json.Unmarshal(raw, &blocks) == nil && len(blocks) > 0 {
+		var parts []string
+		for _, b := range blocks {
+			if strings.TrimSpace(b.Text) != "" {
+				parts = append(parts, strings.TrimSpace(b.Text))
+			}
+		}
+		if len(parts) > 0 {
+			return strings.Join(parts, "\n")
+		}
+	}
+	var dst bytes.Buffer
+	if json.Compact(&dst, raw) == nil {
+		return dst.String()
+	}
+	return strings.TrimSpace(string(raw))
 }
 
 func extractCleanUserText(raw json.RawMessage) string {
@@ -135,6 +205,66 @@ func extractCleanUserText(raw json.RawMessage) string {
 	return s
 }
 
+func extractUserToolEvents(raw json.RawMessage, turnOffset int, sessID, at string) []vault.RawEventInput {
+	var evs []vault.RawEventInput
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		for _, m := range syncBashTagRe.FindAllStringSubmatch(s, -1) {
+			if len(m) < 4 || m[1] != m[3] {
+				continue
+			}
+			txt := strings.TrimSpace(m[2])
+			if txt == "" {
+				continue
+			}
+			kind := vault.EventCommandOutput
+			switch m[1] {
+			case "bash-input":
+				kind = vault.EventCommand
+			case "bash-stderr":
+				kind = vault.EventError
+			}
+			evs = append(evs, vault.RawEventInput{
+				TurnOffset: turnOffset,
+				SessionID:  sessID,
+				Kind:       kind,
+				ToolName:   "bash",
+				Timestamp:  at,
+				Content:    txt,
+			})
+		}
+		return evs
+	}
+	var blocks []rawContentBlock
+	if json.Unmarshal(raw, &blocks) != nil {
+		return nil
+	}
+	for _, b := range blocks {
+		if b.Type == "tool_result" {
+			txt := compactJSONText(b.Content)
+			if txt == "" {
+				txt = strings.TrimSpace(b.Text)
+			}
+			if txt == "" {
+				continue
+			}
+			kind := vault.EventToolResult
+			if b.IsError {
+				kind = vault.EventError
+			}
+			evs = append(evs, vault.RawEventInput{
+				TurnOffset: turnOffset,
+				SessionID:  sessID,
+				Kind:       kind,
+				CallID:     b.ToolUseID,
+				Timestamp:  at,
+				Content:    txt,
+			})
+		}
+	}
+	return evs
+}
+
 func isAgentSessionJSONL(lines []string) bool {
 	for _, line := range lines {
 		var l rawCCLine
@@ -144,21 +274,61 @@ func isAgentSessionJSONL(lines []string) bool {
 		if l.Type != "" && l.Message != nil && l.Message.Role != "" {
 			return true
 		}
-		if (l.Type == "response_item" || l.Type == "event_msg") && l.Payload != nil {
+		if (l.Type == "session_meta" || l.Type == "response_item" || l.Type == "event_msg") && l.Payload != nil {
 			return true
 		}
 	}
 	return false
 }
 
-func parseAgentSessionJSONL(lines []string) []vault.TranscriptMessage {
+func parseAgentSessionJSONL(lines []string, fallbackSessionID string) ([]vault.TranscriptMessage, []vault.RawEventInput, string) {
+	sessID := strings.TrimSpace(fallbackSessionID)
+	for _, line := range lines {
+		var l rawCCLine
+		if json.Unmarshal([]byte(line), &l) != nil || l.IsSidechain {
+			continue
+		}
+		if s := strings.TrimSpace(l.SessionID); s != "" {
+			sessID = s
+			break
+		}
+		if l.Type == "session_meta" && l.Payload != nil && strings.TrimSpace(l.Payload.ID) != "" {
+			sessID = strings.TrimSpace(l.Payload.ID)
+			break
+		}
+	}
+
 	var out []vault.TranscriptMessage
+	var events []vault.RawEventInput
 	var reply []string
+	var pendingEvents []vault.RawEventInput
 	replyAt := ""
+	replyModel := ""
+
 	flush := func() {
 		if len(reply) > 0 {
-			out = append(out, vault.TranscriptMessage{Role: "assistant", Content: strings.Join(reply, "\n\n"), Timestamp: replyAt})
+			asstIdx := len(out)
+			out = append(out, vault.TranscriptMessage{
+				Role:      "assistant",
+				Content:   strings.Join(reply, "\n\n"),
+				SessionID: sessID,
+				Author:    replyModel,
+				Timestamp: replyAt,
+			})
+			for _, pe := range pendingEvents {
+				pe.TurnOffset = asstIdx
+				events = append(events, pe)
+			}
+			pendingEvents = nil
 			reply = nil
+			replyModel = ""
+		} else if len(pendingEvents) > 0 {
+			anchor := max(0, len(out)-1)
+			for _, pe := range pendingEvents {
+				pe.TurnOffset = anchor
+				events = append(events, pe)
+			}
+			pendingEvents = nil
 		}
 	}
 	pushUser := func(text, at string) {
@@ -166,8 +336,18 @@ func parseAgentSessionJSONL(lines []string) []vault.TranscriptMessage {
 			return
 		}
 		flush()
-		out = append(out, vault.TranscriptMessage{Role: "user", Content: text, Timestamp: at})
+		out = append(out, vault.TranscriptMessage{
+			Role:      "user",
+			Content:   text,
+			SessionID: sessID,
+			Timestamp: at,
+		})
 	}
+
+	// callToolNames remembers tool_use id -> tool_name so matching tool_result
+	// events inherit the tool name ("Bash", "Edit", "Grep", etc.) automatically.
+	callToolNames := map[string]string{}
+
 	for _, line := range lines {
 		var l rawCCLine
 		if json.Unmarshal([]byte(line), &l) != nil || l.IsSidechain {
@@ -176,7 +356,22 @@ func parseAgentSessionJSONL(lines []string) []vault.TranscriptMessage {
 		switch {
 		case l.Type == "user" && l.Message != nil:
 			if !l.IsMeta && !l.IsCompactSummary {
-				pushUser(extractCleanUserText(l.Message.Content), l.Timestamp)
+				utxt := extractCleanUserText(l.Message.Content)
+				if utxt != "" {
+					pushUser(utxt, l.Timestamp)
+				}
+				uevs := extractUserToolEvents(l.Message.Content, -1, sessID, l.Timestamp)
+				for _, ue := range uevs {
+					if ue.ToolName == "" && ue.CallID != "" {
+						ue.ToolName = callToolNames[ue.CallID]
+					}
+					if len(reply) > 0 || ue.Kind == vault.EventToolResult || ue.Kind == vault.EventError {
+						pendingEvents = append(pendingEvents, ue)
+					} else {
+						ue.TurnOffset = max(0, len(out)-1)
+						events = append(events, ue)
+					}
+				}
 			}
 		case l.Type == "attachment" && l.Attachment != nil && l.Attachment.Type == "queued_command":
 			pushUser(extractCleanUserText(l.Attachment.Prompt), l.Timestamp)
@@ -187,68 +382,135 @@ func parseAgentSessionJSONL(lines []string) []vault.TranscriptMessage {
 			var blocks []rawContentBlock
 			if json.Unmarshal(l.Message.Content, &blocks) == nil {
 				for _, b := range blocks {
-					if b.Type == "text" && strings.TrimSpace(b.Text) != "" {
-						reply = append(reply, strings.TrimSpace(b.Text))
-						replyAt = l.Timestamp
+					switch b.Type {
+					case "text":
+						if strings.TrimSpace(b.Text) != "" {
+							reply = append(reply, strings.TrimSpace(b.Text))
+							replyAt = l.Timestamp
+							if l.Message.Model != "" {
+								replyModel = l.Message.Model
+							}
+						}
+					case "tool_use":
+						inTxt := compactJSONText(b.Input)
+						if b.Name != "" && b.ID != "" {
+							callToolNames[b.ID] = b.Name
+						}
+						pendingEvents = append(pendingEvents, vault.RawEventInput{
+							TurnOffset: -1,
+							SessionID:  sessID,
+							Kind:       vault.EventToolCall,
+							ToolName:   b.Name,
+							CallID:     b.ID,
+							Timestamp:  l.Timestamp,
+							Content:    inTxt,
+						})
 					}
 				}
 			}
-		case l.Type == "response_item" && l.Payload != nil && l.Payload.Type == "message":
-			switch l.Payload.Role {
-			case "user":
-				pushUser(extractCleanUserText(l.Payload.Content), l.Timestamp)
-			case "assistant":
-				var blocks []rawContentBlock
-				if json.Unmarshal(l.Payload.Content, &blocks) == nil {
-					for _, b := range blocks {
-						if (b.Type == "output_text" || b.Type == "text") && strings.TrimSpace(b.Text) != "" {
-							reply = append(reply, strings.TrimSpace(b.Text))
-							replyAt = l.Timestamp
+		case l.Type == "response_item" && l.Payload != nil:
+			switch l.Payload.Type {
+			case "message":
+				switch l.Payload.Role {
+				case "user":
+					pushUser(extractCleanUserText(l.Payload.Content), l.Timestamp)
+				case "assistant":
+					var blocks []rawContentBlock
+					if json.Unmarshal(l.Payload.Content, &blocks) == nil {
+						for _, b := range blocks {
+							if (b.Type == "output_text" || b.Type == "text") && strings.TrimSpace(b.Text) != "" {
+								reply = append(reply, strings.TrimSpace(b.Text))
+								replyAt = l.Timestamp
+							}
 						}
 					}
+				}
+			case "function_call", "custom_tool_call":
+				argsTxt := strings.TrimSpace(l.Payload.Arguments)
+				if argsTxt == "" {
+					argsTxt = compactJSONText(l.Payload.Input)
+				}
+				if l.Payload.Name != "" && l.Payload.CallID != "" {
+					callToolNames[l.Payload.CallID] = l.Payload.Name
+				}
+				pendingEvents = append(pendingEvents, vault.RawEventInput{
+					TurnOffset: -1,
+					SessionID:  sessID,
+					Kind:       vault.EventToolCall,
+					ToolName:   l.Payload.Name,
+					CallID:     l.Payload.CallID,
+					Timestamp:  l.Timestamp,
+					Content:    argsTxt,
+				})
+			case "function_call_output", "custom_tool_call_output":
+				outTxt := compactJSONText(l.Payload.Output)
+				if outTxt != "" {
+					pendingEvents = append(pendingEvents, vault.RawEventInput{
+						TurnOffset: -1,
+						SessionID:  sessID,
+						Kind:       vault.EventToolResult,
+						ToolName:   callToolNames[l.Payload.CallID],
+						CallID:     l.Payload.CallID,
+						Timestamp:  l.Timestamp,
+						Content:    outTxt,
+					})
 				}
 			}
 		}
 	}
 	flush()
-	return out
+	return out, events, sessID
 }
 
-// ParseTranscriptBytes decodes Claude Code JSONL, Codex rollout JSONL, plain
-// JSON/JSONL role+content messages, or `## User` / `## Assistant` Markdown.
-func ParseTranscriptBytes(data []byte) ([]vault.TranscriptMessage, error) {
+type transcriptMsgWithEvents struct {
+	Role      string                `json:"role"`
+	Content   string                `json:"content"`
+	SessionID string                `json:"session_id,omitempty"`
+	Author    string                `json:"author,omitempty"`
+	Timestamp string                `json:"timestamp,omitempty"`
+	Events    []vault.RawEventInput `json:"events,omitempty"`
+}
+
+// ParseTranscriptFull decodes Claude Code JSONL, Codex rollout JSONL, plain
+// JSON/JSONL role+content messages (with optional inline events), or Markdown,
+// returning clean prose messages, raw tool/command events, and session ID.
+func ParseTranscriptFull(data []byte, fallbackSessionID string) ([]vault.TranscriptMessage, []vault.RawEventInput, string, error) {
 	trimmed := strings.TrimSpace(string(data))
 	if trimmed == "" {
-		return nil, nil
+		return nil, nil, strings.TrimSpace(fallbackSessionID), nil
 	}
-	var msgs []vault.TranscriptMessage
+	sessID := strings.TrimSpace(fallbackSessionID)
+	var rawMsgs []transcriptMsgWithEvents
+	var events []vault.RawEventInput
+
 	switch {
 	case strings.HasPrefix(trimmed, "["):
-		if err := json.Unmarshal([]byte(trimmed), &msgs); err != nil {
-			return nil, err
+		if err := json.Unmarshal([]byte(trimmed), &rawMsgs); err != nil {
+			return nil, nil, sessID, err
 		}
 	case strings.HasPrefix(trimmed, "{") && isAgentSessionJSONL(strings.Split(trimmed, "\n")):
-		msgs = parseAgentSessionJSONL(strings.Split(trimmed, "\n"))
+		msgs, evs, resolvedSess := parseAgentSessionJSONL(strings.Split(trimmed, "\n"), sessID)
+		return msgs, evs, resolvedSess, nil
 	case strings.HasPrefix(trimmed, "{"):
 		for _, line := range strings.Split(trimmed, "\n") {
 			if strings.TrimSpace(line) == "" {
 				continue
 			}
-			var m vault.TranscriptMessage
+			var m transcriptMsgWithEvents
 			if err := json.Unmarshal([]byte(line), &m); err != nil {
-				return nil, fmt.Errorf("jsonl: %w", err)
+				return nil, nil, sessID, fmt.Errorf("jsonl: %w", err)
 			}
-			msgs = append(msgs, m)
+			rawMsgs = append(rawMsgs, m)
 		}
 	default:
-		var cur *vault.TranscriptMessage
+		var cur *transcriptMsgWithEvents
 		for _, line := range strings.Split(string(data), "\n") {
 			h := strings.ToLower(strings.TrimSpace(line))
 			if h == "## user" || h == "## assistant" || h == "## human" || h == "## ai" {
 				if cur != nil {
-					msgs = append(msgs, *cur)
+					rawMsgs = append(rawMsgs, *cur)
 				}
-				cur = &vault.TranscriptMessage{Role: strings.TrimPrefix(h, "## ")}
+				cur = &transcriptMsgWithEvents{Role: strings.TrimPrefix(h, "## ")}
 				continue
 			}
 			if cur != nil {
@@ -256,23 +518,50 @@ func ParseTranscriptBytes(data []byte) ([]vault.TranscriptMessage, error) {
 			}
 		}
 		if cur != nil {
-			msgs = append(msgs, *cur)
+			rawMsgs = append(rawMsgs, *cur)
 		}
 	}
-	// Filter blank/system entries consistently with Vault.ImportTranscript.
+
 	var clean []vault.TranscriptMessage
-	for _, m := range msgs {
+	for _, m := range rawMsgs {
 		if strings.EqualFold(m.Role, "system") || strings.TrimSpace(m.Content) == "" {
 			continue
 		}
-		clean = append(clean, m)
+		msid := strings.TrimSpace(m.SessionID)
+		if msid == "" {
+			msid = sessID
+		} else if sessID == "" {
+			sessID = msid
+		}
+		idx := len(clean)
+		clean = append(clean, vault.TranscriptMessage{
+			Role:      m.Role,
+			Content:   m.Content,
+			SessionID: msid,
+			Author:    m.Author,
+			Timestamp: m.Timestamp,
+		})
+		for _, ev := range m.Events {
+			ev.TurnOffset = idx
+			if ev.SessionID == "" {
+				ev.SessionID = msid
+			}
+			events = append(events, ev)
+		}
 	}
-	return clean, nil
+	return clean, events, sessID, nil
 }
 
-// SyncTranscript incrementally imports new messages from fileOrDir (a single
-// transcript file or a directory of `.jsonl`/`.md` session logs) without
-// duplicating previously synced turns.
+// ParseTranscriptBytes decodes Claude Code JSONL, Codex rollout JSONL, plain
+// JSON/JSONL role+content messages, or `## User` / `## Assistant` Markdown.
+func ParseTranscriptBytes(data []byte) ([]vault.TranscriptMessage, error) {
+	msgs, _, _, err := ParseTranscriptFull(data, "")
+	return msgs, err
+}
+
+// SyncTranscript incrementally imports new messages and raw tool events from
+// fileOrDir (a single transcript file or a directory of `.jsonl`/`.md` session
+// logs) without duplicating previously synced turns or events.
 func (e *Engine) SyncTranscript(fileOrDir string) (SyncResult, error) {
 	abs, err := filepath.Abs(fileOrDir)
 	if err != nil {
@@ -320,44 +609,68 @@ func (e *Engine) SyncTranscript(fileOrDir string) (SyncResult, error) {
 		if rerr != nil {
 			return res, rerr
 		}
-		msgs, perr := ParseTranscriptBytes(data)
+		fallbackSess := cur.SessionID
+		if fallbackSess == "" {
+			fallbackSess = SessionIDFromPath(fpath)
+		}
+		msgs, events, sessID, perr := ParseTranscriptFull(data, fallbackSess)
 		if perr != nil {
 			return res, fmt.Errorf("%s: %w", filepath.Base(fpath), perr)
 		}
 		res.TotalParsed += len(msgs)
-		if len(msgs) == 0 {
+		if len(msgs) == 0 && len(events) == 0 {
 			continue
 		}
 		startIdx := 0
+		startEvIdx := 0
 		if cur.ImportedCount > 0 && cur.ImportedCount <= len(msgs) {
 			checkSHA := vault.SHA(strings.TrimSpace(msgs[cur.ImportedCount-1].Content))
 			if cur.LastTurnSHA == "" || cur.LastTurnSHA == checkSHA {
 				startIdx = cur.ImportedCount
+				if cur.ImportedEvents <= len(events) {
+					startEvIdx = cur.ImportedEvents
+				}
 			}
 		}
-		delta := msgs[startIdx:]
-		if len(delta) == 0 {
+		var delta []vault.TranscriptMessage
+		if startIdx < len(msgs) {
+			delta = msgs[startIdx:]
+		}
+		var deltaEvents []vault.RawEventInput
+		if startEvIdx < len(events) {
+			for _, ev := range events[startEvIdx:] {
+				ev.TurnOffset -= startIdx
+				deltaEvents = append(deltaEvents, ev)
+			}
+		}
+		if len(delta) == 0 && len(deltaEvents) == 0 {
 			cur.LastSize = fi.Size()
 			cur.UpdatedAt = time.Now().UTC().Truncate(time.Second)
 			state.Cursors[fpath] = cur
 			continue
 		}
-		added, ierr := e.V.ImportTranscript(delta)
+		added, evAdded, ierr := e.V.ImportTranscriptWithEvents(sessID, delta, deltaEvents)
 		if ierr != nil {
 			return res, ierr
 		}
 		res.TurnsAdded += added
-		lastBody := strings.TrimSpace(msgs[len(msgs)-1].Content)
+		res.EventsAdded += evAdded
+		lastSHA := ""
+		if len(msgs) > 0 {
+			lastSHA = vault.SHA(strings.TrimSpace(msgs[len(msgs)-1].Content))
+		}
 		state.Cursors[fpath] = syncCursor{
-			Path:          fpath,
-			ImportedCount: len(msgs),
-			LastTurnSHA:   vault.SHA(lastBody),
-			LastSize:      fi.Size(),
-			UpdatedAt:     time.Now().UTC().Truncate(time.Second),
+			Path:           fpath,
+			SessionID:      sessID,
+			ImportedCount:  len(msgs),
+			ImportedEvents: len(events),
+			LastTurnSHA:    lastSHA,
+			LastSize:       fi.Size(),
+			UpdatedAt:      time.Now().UTC().Truncate(time.Second),
 		}
 	}
 
-	if res.TurnsAdded > 0 {
+	if res.TurnsAdded > 0 || res.EventsAdded > 0 {
 		if err := e.Reindex(); err != nil {
 			return res, err
 		}
@@ -370,21 +683,21 @@ func (e *Engine) SyncTranscript(fileOrDir string) (SyncResult, error) {
 				res.StaleAlerts = append(res.StaleAlerts, alerts...)
 			}
 		}
-		e.V.Commit(fmt.Sprintf("Sync %d transcript turn(s)", res.TurnsAdded))
+		e.V.Commit(fmt.Sprintf("Sync %d transcript turn(s) and %d event(s)", res.TurnsAdded, res.EventsAdded))
 	}
 	_ = e.saveSyncState(state)
 	return res, nil
 }
 
 // WatchTranscript polls fileOrDir at interval until ctx is canceled, invoking
-// onSync whenever new turns arrive.
+// onSync whenever new turns or raw tool events arrive.
 func (e *Engine) WatchTranscript(ctx context.Context, fileOrDir string, interval time.Duration, onSync func(SyncResult)) error {
 	if interval <= 0 {
 		interval = 2 * time.Second
 	}
 	if initRes, err := e.SyncTranscript(fileOrDir); err != nil {
 		return err
-	} else if initRes.TurnsAdded > 0 && onSync != nil {
+	} else if (initRes.TurnsAdded > 0 || initRes.EventsAdded > 0) && onSync != nil {
 		onSync(initRes)
 	}
 	ticker := time.NewTicker(interval)
@@ -395,7 +708,7 @@ func (e *Engine) WatchTranscript(ctx context.Context, fileOrDir string, interval
 			return nil
 		case <-ticker.C:
 			res, err := e.SyncTranscript(fileOrDir)
-			if err == nil && res.TurnsAdded > 0 && onSync != nil {
+			if err == nil && (res.TurnsAdded > 0 || res.EventsAdded > 0) && onSync != nil {
 				onSync(res)
 			}
 		}

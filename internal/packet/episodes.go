@@ -298,11 +298,12 @@ func RouteEpisodeTurns(turns []vault.Turn, metas []store.TurnMeta, cards map[str
 	}
 
 	type turnStub struct {
-		id      string
-		seq     int
-		author  string
-		created time.Time
-		text    string
+		id        string
+		seq       int
+		sessionID string
+		author    string
+		created   time.Time
+		text      string
 	}
 	var stubs []turnStub
 	if len(metas) > 0 {
@@ -314,7 +315,7 @@ func RouteEpisodeTurns(turns []vault.Turn, metas []store.TurnMeta, cards map[str
 			if c, ok := cards[m.ID]; ok {
 				txt += " " + c.Summary + " " + strings.Join(c.Keywords, " ")
 			}
-			stubs = append(stubs, turnStub{id: m.ID, seq: m.Seq, author: m.Author, created: m.Created, text: txt})
+			stubs = append(stubs, turnStub{id: m.ID, seq: m.Seq, sessionID: m.SessionID, author: m.Author, created: m.Created, text: txt})
 		}
 	} else {
 		for _, t := range turns {
@@ -325,7 +326,7 @@ func RouteEpisodeTurns(turns []vault.Turn, metas []store.TurnMeta, cards map[str
 			if c, ok := cards[t.ID]; ok {
 				txt += " " + c.Summary + " " + strings.Join(c.Keywords, " ")
 			}
-			stubs = append(stubs, turnStub{id: t.ID, seq: t.Seq, author: t.Author, created: t.Created, text: txt})
+			stubs = append(stubs, turnStub{id: t.ID, seq: t.Seq, sessionID: t.SessionID, author: t.Author, created: t.Created, text: txt})
 		}
 	}
 	if len(stubs) == 0 {
@@ -373,6 +374,12 @@ func RouteEpisodeTurns(turns []vault.Turn, metas []store.TurnMeta, cards map[str
 	}
 
 	for _, st := range stubs {
+		if strings.TrimSpace(st.sessionID) != "" {
+			addToEp("sess:"+strings.TrimSpace(st.sessionID), st)
+			turnsInSess = 0
+			lastTime = time.Time{}
+			continue
+		}
 		if c, ok := cards[st.id]; ok && len(c.Threads) > 0 {
 			addToEp("th:"+c.Threads[0], st)
 			continue

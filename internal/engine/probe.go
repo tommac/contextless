@@ -113,6 +113,26 @@ func (e *Engine) compileOptions() packet.CompileOptions {
 	copt.AdaptivePack = e.Cfg.AdaptivePack
 	copt.SessionRoute = e.Cfg.SessionRoute
 	copt.AutoReplyWindow = e.Cfg.AutoReplyWindow
+	if e.Cfg.RRFK > 0 {
+		copt.RRFK = e.Cfg.RRFK
+	}
+	if e.Cfg.AtomValueTop > 0 {
+		copt.AtomValueTop = e.Cfg.AtomValueTop
+	} else if e.Cfg.AtomValueTop < 0 {
+		copt.AtomValueTop = 0
+	}
+	if e.Cfg.RareBridgeTop > 0 {
+		copt.RareBridgeTop = e.Cfg.RareBridgeTop
+	}
+	if e.Cfg.KeySupersedeTokens > 0 {
+		copt.KeySupersedeTokens = e.Cfg.KeySupersedeTokens
+	}
+	if e.Cfg.EventRecallTokens > 0 {
+		copt.EventRecallTokens = e.Cfg.EventRecallTokens
+	}
+	if e.Cfg.EventTopK > 0 {
+		copt.EventTopK = e.Cfg.EventTopK
+	}
 	if len(e.Cfg.LaneWeights) > 0 {
 		if w, ok := e.Cfg.LaneWeights["exact"]; ok && w > 0 {
 			copt.Weights.Exact = w
@@ -125,6 +145,12 @@ func (e *Engine) compileOptions() packet.CompileOptions {
 		}
 		if w, ok := e.Cfg.LaneWeights["working_set"]; ok && w > 0 {
 			copt.Weights.WorkingSet = w
+		}
+		if w, ok := e.Cfg.LaneWeights["episode"]; ok && w > 0 {
+			copt.Weights.Episode = w
+		}
+		if w, ok := e.Cfg.LaneWeights["rare_bridge"]; ok && w > 0 {
+			copt.Weights.RareBridge = w
 		}
 	}
 	if e.S != nil && e.Cfg.WorkingSetWindow > 0 {

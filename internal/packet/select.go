@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/tommac/contextless/internal/providers"
 	"github.com/tommac/contextless/internal/store"
 	"github.com/tommac/contextless/internal/vault"
 )
@@ -740,6 +741,47 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		if copt.SessionRoute && len(copt.EpisodeTurns) == 0 {
 			copt.EpisodeTurns = RouteEpisodeTurns(turns, metas, cards, focus.Body, focus.Seq, 3, 24)
 		}
+		// EventRecallTokens: surface top matching raw L2 tool/command/error
+		// events from events_fts first within a tight sub-budget so we only
+		// deduct tokens actually spent by matched events from RelevantTokens.
+		evUsed := 0
+		if copt.EventRecallTokens > 0 && copt.EventTopK > 0 && s != nil {
+			evCap := min(copt.EventRecallTokens, max(opt.RelevantTokens/3, 120))
+			if evHits, eerr := s.SearchEventsFTS(focus.Body, focus.Seq, copt.EventTopK); eerr == nil && len(evHits) > 0 {
+				for rank, ev := range evHits {
+					if isExcluded(ev.ID) || isExcluded(ev.TurnID) {
+						continue
+					}
+					txt := ev.Content
+					if len(txt) > 900 {
+						cut := 900
+						for cut > 0 && (txt[cut]&0xC0) == 0x80 {
+							cut--
+						}
+						txt = txt[:cut] + "…[truncated]"
+					}
+					hdr := fmt.Sprintf("Raw tool event %s · %s %s (in %s)", ev.ID, ev.Kind, ev.ToolName, ev.TurnID)
+					toks := int(float64(len(txt)+len(hdr)+8)*0.30) + 1
+					if evUsed+toks > evCap {
+						continue
+					}
+					evUsed += toks
+					add(Item{
+						Key:    KeyRelevant,
+						ID:     ev.ID,
+						Tier:   3,
+						Seq:    ev.TurnSeq,
+						Sub:    900000 + ev.Seq,
+						Header: hdr,
+						Text:   txt,
+						Card:   fmt.Sprintf("%s (%s %s in %s)", ev.ID, ev.Kind, ev.ToolName, ev.TurnID),
+						SHA:    ev.BodySHA,
+						Score:  0.055 - 0.003*float64(rank),
+					})
+				}
+			}
+		}
+		atomBudget := max(opt.RelevantTokens-evUsed, opt.RelevantTokens/2)
 		have := func(turn string, k int) bool {
 			if len(opt.Exclude) > 0 && (opt.Exclude[turn] || opt.Exclude[vault.AtomID(turn, k)]) {
 				return true
@@ -753,7 +795,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		var hit map[string]float64
 		if copt.AdaptivePack {
 			var subSels []SubAtomSelection
-			subSels, runs, hit = SelectSubAtomsAdaptive(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
+			subSels, runs, hit = SelectSubAtomsAdaptive(turns, s, focus.Body, focus.Seq, atomBudget, have, copt)
 			for id, score := range hit {
 				if byID[id].Key == KeyThread {
 					it := turnItem(turnByID[id], KeyRelevant, 3)
@@ -779,7 +821,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 				add(it)
 			}
 		} else {
-			runs, hit = pickAtomsWith(turns, s, focus.Body, focus.Seq, opt.RelevantTokens, have, copt)
+			runs, hit = pickAtomsWith(turns, s, focus.Body, focus.Seq, atomBudget, have, copt)
 			for id, score := range hit {
 				if byID[id].Key == KeyThread {
 					it := turnItem(turnByID[id], KeyRelevant, 3)
@@ -801,7 +843,6 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 			replyBudget := min(max(opt.RelevantTokens/4, 300), 1200)
 			replyUsed := 0
 			checked := map[string]bool{}
-			// Rank selected runs highest score first.
 			ordered := append([]AtomRun(nil), runs...)
 			sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].Score > ordered[j].Score })
 			for _, r := range ordered {
@@ -827,14 +868,147 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 				if !ok {
 					continue
 				}
-				toks := int(float64(len(nextT.Body)+64)*0.30) + 1
+				// Prefer the opening paragraph atom of the immediate reply when
+				// the reply has multiple paragraphs so pad/boilerplate doesn't
+				// crowd out other ranked atoms under tight token budgets.
+				nextAtoms := atomsOf(nextT)
+				var repIt Item
+				var repOK bool
+				if len(nextAtoms) > 1 {
+					repIt, repOK = atomItem(nextT, 1, 1, KeyRelevant, 3, max(r.Score*1.05, 0.038))
+				} else {
+					repIt = turnItem(nextT, KeyRelevant, 3)
+					repIt.Score = max(r.Score*1.05, 0.038)
+					repOK = true
+				}
+				if !repOK {
+					continue
+				}
+				toks := int(float64(len(repIt.Text)+len(repIt.Header)+8)*0.30) + 1
 				if replyUsed+toks > replyBudget {
 					continue
 				}
 				replyUsed += toks
-				it := turnItem(nextT, KeyRelevant, 3)
-				it.Score = r.Score * 0.99
-				add(it)
+				add(repIt)
+			}
+		}
+		// KeySupersedeTokens: when a selected ranked span states a key=value
+		// assertion that store.key_history marks as superseded before focus.Seq,
+		// deterministically co-select the active superseding atom within budget
+		// (closing zero-lexical-overlap silent updates even in $0-write mode).
+		if copt.KeySupersedeTokens > 0 && s != nil {
+			supBudget := copt.KeySupersedeTokens
+			supUsed := 0
+			seenKeys := map[string]bool{}
+			var relItems []Item
+			for _, it := range byID {
+				if it.Key == KeyRelevant {
+					relItems = append(relItems, it)
+				}
+			}
+			sort.Slice(relItems, func(i, j int) bool {
+				if relItems[i].Score != relItems[j].Score {
+					return relItems[i].Score > relItems[j].Score
+				}
+				if relItems[i].Seq != relItems[j].Seq {
+					return relItems[i].Seq > relItems[j].Seq
+				}
+				if relItems[i].Sub != relItems[j].Sub {
+					return relItems[i].Sub < relItems[j].Sub
+				}
+				return relItems[i].ID < relItems[j].ID
+			})
+			for _, it := range relItems {
+				for _, ka := range store.ExtractKeyAssertions(it.Seq, 1, it.Text) {
+					if seenKeys[ka.Key] {
+						continue
+					}
+					seenKeys[ka.Key] = true
+					hist, kerr := s.QueryKeyHistory(ka.Key, max(0, focus.Seq-1))
+					if kerr != nil || len(hist) == 0 {
+						continue
+					}
+					latest := hist[len(hist)-1]
+					if latest.ValidUntilSeq != 0 || latest.TurnSeq <= it.Seq || (focus.Seq > 0 && latest.TurnSeq >= focus.Seq) {
+						continue
+					}
+					upTID := vault.TurnID(latest.TurnSeq)
+					if _, wholePresent := byID[upTID]; wholePresent {
+						continue
+					}
+					upT, ok := turnByID[upTID]
+					if !ok {
+						if loaded, lerr := v.Turn(upTID); lerr == nil {
+							upT = loaded
+							turnByID[upTID] = loaded
+							ok = true
+						}
+					}
+					if !ok {
+						continue
+					}
+					ak := max(1, latest.AtomK)
+					atoms := atomsOf(upT)
+					if ak > len(atoms) {
+						ak = len(atoms)
+					}
+					upIt, ok := atomItem(upT, ak, ak, KeyRelevant, 3, max(it.Score*1.10, 0.048))
+					if !ok {
+						continue
+					}
+					if _, exists := byID[upIt.ID]; exists {
+						continue
+					}
+					toks := int(float64(len(upIt.Text)+len(upIt.Header)+8)*0.30) + 1
+					if supUsed+toks > supBudget {
+						continue
+					}
+					supUsed += toks
+					upIt.Header += fmt.Sprintf(" · active update %s=%s (supersedes t%06d)", latest.Key, latest.RawValue, it.Seq)
+					add(upIt)
+				}
+			}
+		}
+		// Enforce a strict RelevantTokens ceiling across all KeyRelevant items
+		// whenever adaptive or auxiliary lanes are active so total ranked tokens
+		// never exceed opt.RelevantTokens.
+		if copt.AdaptivePack || copt.AutoReplyWindow || copt.KeySupersedeTokens > 0 || copt.EventRecallTokens > 0 {
+			type relEntry struct {
+				id    string
+				toks  int
+				score float64
+				seq   int
+				sub   int
+			}
+			var rels []relEntry
+			totalRelToks := 0
+			for id, it := range byID {
+				if it.Key == KeyRelevant {
+					tk := max(1, Tokens(providers.Profile{}, it.Bytes))
+					totalRelToks += tk
+					rels = append(rels, relEntry{id: id, toks: tk, score: it.Score, seq: it.Seq, sub: it.Sub})
+				}
+			}
+			if totalRelToks > opt.RelevantTokens && len(rels) > 1 {
+				sort.Slice(rels, func(i, j int) bool {
+					if rels[i].score != rels[j].score {
+						return rels[i].score < rels[j].score
+					}
+					if rels[i].seq != rels[j].seq {
+						return rels[i].seq < rels[j].seq
+					}
+					if rels[i].sub != rels[j].sub {
+						return rels[i].sub > rels[j].sub
+					}
+					return rels[i].id > rels[j].id
+				})
+				for _, r := range rels {
+					if totalRelToks <= opt.RelevantTokens {
+						break
+					}
+					delete(byID, r.id)
+					totalRelToks -= r.toks
+				}
 			}
 		}
 	} else {

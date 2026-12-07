@@ -29,7 +29,7 @@ func respondTextMax(runID string, allowPlan bool, maxUnits int) string {
 Choose one status:
 
 - completed: `+"`answer`"+` holds your full reply to the user, in Markdown.
-- needs_recall: you need turns, paragraphs or parts that are not in this packet word for word. Put their ids in `+"`recall_ids`"+` (at most 20), search words in `+"`recall_queries`"+`, or typed operations in `+"`recall_ops`"+` (exchange, open_block, timeline, grep, notes), and leave `+"`answer`"+` empty. The engine will run you again with that text included verbatim.%s
+- needs_recall: you need turns, paragraphs, raw tool events, or relational lookups not in this packet word for word. Put turn/atom/part ids in `+"`recall_ids`"+` (at most 20), search words in `+"`recall_queries`"+`, or typed operations in `+"`recall_ops`"+` (`+"`sql`"+` for read-only SELECT/FTS5 over `+"`sessions(session_id,first_turn,last_turn,turn_count,event_count,preview), turns(seq,id,session_id,role,created,body), turns_fts(id,body), atoms(id,turn_id,turn_seq,session_id,role,text), atoms_fts(id,text,card), events(seq,id,session_id,turn_seq,turn_id,kind,tool_name,exit_code,content), events_fts(id,kind,tool_name,content), key_history(key,raw_value,status,turn_seq,turn_id,quote), facts, decisions, notes, schema_tables`"+`; `+"`sessions_list`"+`, `+"`sessions_search`"+`, `+"`sessions_read`"+`; `+"`exchange`"+`, `+"`open_block`"+`, `+"`timeline`"+`, `+"`grep`"+`, `+"`notes`"+`, `+"`key_history`"+`), and leave `+"`answer`"+` empty. Narrow first with `+"`sql`"+` or `+"`sessions_search`"+` when uncertain, then pull exact verbatim spans; the engine will run you again with the results and a recall budget meter.%s
 - partial: you began a long answer that will not fit in this call. Put what is done in `+"`answer`"+`, list what remains in `+"`units_remaining`"+`, and say exactly where to resume in `+"`next_step`"+`.
 - blocked: you need something only the user can give. `+"`answer`"+` holds your question.
 `, plan)
@@ -63,7 +63,7 @@ Instructions:
 `+more+`
 %s
 
-Status completed; no_information if this packet and your tools hold nothing for this unit's task (say in notes what you looked for, and do not invent an answer); partial (with units_remaining and next_step) if it will not fit; needs_recall (with recall_ids or recall_queries) if you need omitted text verbatim; blocked if the unit cannot be done (say why in answer).
+Status completed; no_information if this packet and your tools hold nothing for this unit's task (say in notes what you looked for, and do not invent an answer); partial (with units_remaining and next_step) if it will not fit; needs_recall (with recall_ids, recall_queries, or recall_ops including sql / sessions_search / sessions_read) if you need omitted text or raw tool events verbatim; blocked if the unit cannot be done (say why in answer).
 Set run_id to "%s". Fill every field you do not use with an empty string or an empty array.`,
 		u.ID, total, u.Title, u.Role, strings.TrimSpace(u.Instructions), unitRecordGuide, runID)
 }

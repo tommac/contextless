@@ -6,7 +6,6 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"strings"
 	"time"
 )
@@ -24,6 +23,7 @@ type EdgeSet struct {
 type TurnMeta struct {
 	Seq       int
 	ID        string
+	SessionID string
 	Role      string
 	Author    string
 	ReplyTo   string
@@ -175,12 +175,12 @@ func putTurnMetaTx(tx *sql.Tx, m TurnMeta) error {
 	if !m.Created.IsZero() {
 		created = m.Created.UTC().Format(time.RFC3339)
 	}
-	_, err := tx.Exec(`INSERT INTO turn_meta(seq,id,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
-		ON CONFLICT(seq) DO UPDATE SET id=excluded.id, role=excluded.role, author=excluded.author,
+	_, err := tx.Exec(`INSERT INTO turn_meta(seq,id,session_id,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+		ON CONFLICT(seq) DO UPDATE SET id=excluded.id, session_id=excluded.session_id, role=excluded.role, author=excluded.author,
 		reply_to=excluded.reply_to, created=excluded.created, body_sha=excluded.body_sha, bytes=excluded.bytes,
 		preview=excluded.preview, top_terms=excluded.top_terms, atom_count=excluded.atom_count, part_count=excluded.part_count`,
-		m.Seq, m.ID, m.Role, m.Author, m.ReplyTo, created, m.BodySHA, m.Bytes, m.Preview, terms, m.AtomCount, max(m.PartCount, 1))
+		m.Seq, m.ID, m.SessionID, m.Role, m.Author, m.ReplyTo, created, m.BodySHA, m.Bytes, m.Preview, terms, m.AtomCount, max(m.PartCount, 1))
 	return err
 }
 
@@ -200,14 +200,20 @@ func (s *Store) PutTurnMeta(m TurnMeta) error {
 // TurnMetaBefore returns cached turn metadata with seq < beforeSeq (or all
 // when beforeSeq <= 0), ordered by seq ascending.
 func (s *Store) TurnMetaBefore(beforeSeq int) ([]TurnMeta, error) {
-	q := `SELECT seq,id,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count FROM turn_meta`
-	var args []any
-	if beforeSeq > 0 {
-		q += ` WHERE seq < ?`
-		args = append(args, beforeSeq)
+	runQuery := func(colExpr string) (*sql.Rows, error) {
+		q := `SELECT seq,id,` + colExpr + `,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count FROM turn_meta`
+		var args []any
+		if beforeSeq > 0 {
+			q += ` WHERE seq < ?`
+			args = append(args, beforeSeq)
+		}
+		q += ` ORDER BY seq ASC`
+		return s.DB.Query(q, args...)
 	}
-	q += ` ORDER BY seq ASC`
-	rows, err := s.DB.Query(q, args...)
+	rows, err := runQuery("session_id")
+	if err != nil && strings.Contains(err.Error(), "no such column: session_id") {
+		rows, err = runQuery("''")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +222,7 @@ func (s *Store) TurnMetaBefore(beforeSeq int) ([]TurnMeta, error) {
 	for rows.Next() {
 		var m TurnMeta
 		var created, terms string
-		if err := rows.Scan(&m.Seq, &m.ID, &m.Role, &m.Author, &m.ReplyTo, &created, &m.BodySHA, &m.Bytes, &m.Preview, &terms, &m.AtomCount, &m.PartCount); err != nil {
+		if err := rows.Scan(&m.Seq, &m.ID, &m.SessionID, &m.Role, &m.Author, &m.ReplyTo, &created, &m.BodySHA, &m.Bytes, &m.Preview, &terms, &m.AtomCount, &m.PartCount); err != nil {
 			return nil, err
 		}
 		if created != "" {
@@ -234,9 +240,15 @@ func (s *Store) TurnMetaBefore(beforeSeq int) ([]TurnMeta, error) {
 func (s *Store) LastTurnMeta() (TurnMeta, bool, error) {
 	var m TurnMeta
 	var created, terms string
-	err := s.DB.QueryRow(`SELECT seq,id,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count
-		FROM turn_meta ORDER BY seq DESC LIMIT 1`).
-		Scan(&m.Seq, &m.ID, &m.Role, &m.Author, &m.ReplyTo, &created, &m.BodySHA, &m.Bytes, &m.Preview, &terms, &m.AtomCount, &m.PartCount)
+	scanRow := func(colExpr string) error {
+		return s.DB.QueryRow(`SELECT seq,id,`+colExpr+`,role,author,reply_to,created,body_sha,bytes,preview,top_terms,atom_count,part_count
+			FROM turn_meta ORDER BY seq DESC LIMIT 1`).
+			Scan(&m.Seq, &m.ID, &m.SessionID, &m.Role, &m.Author, &m.ReplyTo, &created, &m.BodySHA, &m.Bytes, &m.Preview, &terms, &m.AtomCount, &m.PartCount)
+	}
+	err := scanRow("session_id")
+	if err != nil && strings.Contains(err.Error(), "no such column: session_id") {
+		err = scanRow("''")
+	}
 	if err == sql.ErrNoRows {
 		return TurnMeta{}, false, nil
 	}
@@ -548,6 +560,59 @@ func (s *Store) receiptPredicates(id string) ([]ReceiptPredicate, error) {
 	return out, rows.Err()
 }
 
+// ReceiptSummary is the information needed to choose which saved answer to open.
+type ReceiptSummary struct {
+	ID          string `json:"id"`
+	Question    string `json:"question"`
+	Status      string `json:"status"`
+	SnapshotSeq int    `json:"snapshot_seq"`
+	AsOfSeq     int    `json:"as_of_seq"`
+}
+
+// ListReceiptSummaries avoids loading answer bodies, evidence and predicates.
+func (s *Store) ListReceiptSummaries(status string) ([]ReceiptSummary, error) {
+	q := `SELECT id, question, status, snapshot_seq, as_of_seq FROM receipts`
+	var args []any
+	if status != "" {
+		q += ` WHERE status=?`
+		args = append(args, status)
+	}
+	q += ` ORDER BY updated DESC, id DESC`
+	rows, err := s.DB.Query(q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	list := []ReceiptSummary{}
+	for rows.Next() {
+		var r ReceiptSummary
+		if err := rows.Scan(&r.ID, &r.Question, &r.Status, &r.SnapshotSeq, &r.AsOfSeq); err != nil {
+			return nil, err
+		}
+		list = append(list, r)
+	}
+	return list, rows.Err()
+}
+
+// ReceiptCounts returns counts by status without reading saved answer bodies.
+func (s *Store) ReceiptCounts() (map[string]int, error) {
+	rows, err := s.DB.Query(`SELECT status, COUNT(*) FROM receipts GROUP BY status`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := map[string]int{"current": 0, "stale": 0, "superseded": 0}
+	for rows.Next() {
+		var status string
+		var count int
+		if err := rows.Scan(&status, &count); err != nil {
+			return nil, err
+		}
+		counts[status] = count
+	}
+	return counts, rows.Err()
+}
+
 // ListReceipts returns receipts filtered by status ("" for all), newest first.
 func (s *Store) ListReceipts(status string) ([]Receipt, error) {
 	q := `SELECT id FROM receipts`
@@ -600,23 +665,31 @@ func (s *Store) StaleReceiptCandidates(newSeq int, pairs [][2]string) ([]string,
 }
 
 func (s *Store) matchingReceiptIDs(newSeq int, pairs [][2]string, includeAbsences bool) ([]string, error) {
-	var clauses []string
-	if includeAbsences {
-		clauses = append(clauses, `(rp.kind='absence' AND r.status IN ('current','stale'))`)
-	} else if len(pairs) == 0 {
+	if !includeAbsences && len(pairs) == 0 {
 		return nil, nil
 	}
-	args := []any{newSeq}
+	keys := make([][2]string, 0, len(pairs))
 	for _, p := range pairs {
-		clauses = append(clauses, `(rp.kind=? AND rp.key=?)`)
-		args = append(args, p[0], strings.ToLower(strings.TrimSpace(p[1])))
+		keys = append(keys, [2]string{p[0], strings.ToLower(strings.TrimSpace(p[1]))})
 	}
-	q := fmt.Sprintf(`SELECT DISTINCT r.id FROM receipts r
-		JOIN receipt_predicates rp ON rp.receipt_id = r.id
-		WHERE r.as_of_seq = 0 AND r.status != 'superseded' AND r.snapshot_seq < ?
-		  AND (%s)
-		ORDER BY r.id`, strings.Join(clauses, " OR "))
-	rows, err := s.DB.Query(q, args...)
+	encoded, err := json.Marshal(keys)
+	if err != nil {
+		return nil, err
+	}
+	// Read incoming keys as rows so long turns do not hit SQLite's SQL
+	// expression-depth or variable limits. Probe the existing (kind, key) index.
+	rows, err := s.DB.Query(`WITH matched AS (
+		SELECT rp.receipt_id FROM json_each(?) AS incoming
+		CROSS JOIN receipt_predicates rp
+		WHERE rp.kind=json_extract(incoming.value, '$[0]')
+		  AND rp.key=json_extract(incoming.value, '$[1]')
+		UNION
+		SELECT rp.receipt_id FROM receipt_predicates rp JOIN receipts r ON r.id=rp.receipt_id
+		WHERE ? AND rp.kind='absence' AND r.status IN ('current','stale')
+	)
+	SELECT r.id FROM matched m JOIN receipts r ON r.id=m.receipt_id
+	WHERE r.as_of_seq=0 AND r.status!='superseded' AND r.snapshot_seq < ?
+	ORDER BY r.id`, string(encoded), includeAbsences, newSeq)
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,84 @@
+{
+  "corpus_sha256": "ab8e22a339785938e49f3d679460575aa53cb2f8b7f1973ddb1ff03e22263831",
+  "compactor_model": "gpt-5.4-2026-03-05",
+  "recent_keep": 4,
+  "windows_compacted": 7,
+  "write_input_tokens": 62038,
+  "write_cached_tokens": 0,
+  "write_output_tokens": 23601,
+  "write_usd": 0.391105,
+  "write_wall_ms": 161881,
+  "steps": [
+    {
+      "window": "t000001..t000055",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 3970,
+      "input_tokens": 7187,
+      "cached_tokens": 0,
+      "output_tokens": 1217,
+      "reasoning_tokens": 0,
+      "wall_ms": 10764
+    },
+    {
+      "window": "t000056..t000110",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 6761,
+      "input_tokens": 8531,
+      "cached_tokens": 0,
+      "output_tokens": 2205,
+      "reasoning_tokens": 0,
+      "wall_ms": 15706
+    },
+    {
+      "window": "t000111..t000165",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 7444,
+      "input_tokens": 9277,
+      "cached_tokens": 0,
+      "output_tokens": 2761,
+      "reasoning_tokens": 0,
+      "wall_ms": 19316
+    },
+    {
+      "window": "t000166..t000220",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 9246,
+      "input_tokens": 9561,
+      "cached_tokens": 0,
+      "output_tokens": 3488,
+      "reasoning_tokens": 0,
+      "wall_ms": 24412
+    },
+    {
+      "window": "t000221..t000275",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 10370,
+      "input_tokens": 10597,
+      "cached_tokens": 0,
+      "output_tokens": 4031,
+      "reasoning_tokens": 0,
+      "wall_ms": 28196
+    },
+    {
+      "window": "t000276..t000330",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 12161,
+      "input_tokens": 11108,
+      "cached_tokens": 0,
+      "output_tokens": 4827,
+      "reasoning_tokens": 0,
+      "wall_ms": 31317
+    },
+    {
+      "window": "t000331..t000338",
+      "model": "gpt-5.4-2026-03-05",
+      "summary_chars": 13128,
+      "input_tokens": 5777,
+      "cached_tokens": 0,
+      "output_tokens": 5072,
+      "reasoning_tokens": 0,
+      "wall_ms": 32170
+    }
+  ],
+  "summary": "Cumulative summary:\n\nRoutine status remained nominal across repeated reviews/checks for:\n- cache admission: TinyLFU sketch counters, arena slab eviction, bloom false-positive telemetry\n- compaction scheduler: L0\u2192L2 SSTable subcompaction concurrency, tombstone reaper watermarks, I/O rate caps\n- rpc transport: gRPC flow-control windows, TLS session ticket rotation, tail latency histograms\n- storage replication: NVMe queue pacing, WAL segment recycling, raft quorum heartbeats\nStanding reminder remains active: confirm metrics export before sign-off.\n\nRecent release-packaging activity:\n- session `chronos-s23`: release packaging checklist progressed through `#1` to `#6`, verifying SBOM signatures, container UIDs, and changelog links.\n- session `chronos-s24`: release packaging checklist progressed through `#1` to `#2`, verifying SBOM signatures, container UIDs, and changelog links.\n- Additional recent routine blocks recorded:\n  - `chronos-s23` block `999`: rpc transport passed canary checks\n  - `chronos-s23` block `1000`: compaction scheduler held steady\n  - `chronos-s23` block `1001`: storage replication stayed nominal\n  - `chronos-s23` block `1002`: cache admission reviewed during load soak\n  - `chronos-s23` block `1003`: rpc transport passed canary checks\n  - `chronos-s23` block `1004`: compaction scheduler held steady\n  - `chronos-s24` block `999`: compaction scheduler held steady\n  - `chronos-s24` block `1000`: storage replication stayed nominal; rpc transport passed canary checks\n\nStartup diagnostics completed and daemons restarted cleanly; socket-trace/tool outputs captured fatal loopback-listener errors after running `git status -sb && ls -la /srv/<service>/conf`:\n- `aurora-ingestor` \u2192 `ERR_SOCK_7100`\n- `borealis-proxy` \u2192 `ERR_SOCK_7107`\n- `caldera-index` \u2192 `ERR_SOCK_7114`\n- `delphi-router` \u2192 `ERR_SOCK_7121`\n- `eclipse-wal` \u2192 `ERR_SOCK_7128`\n- `fjord-reaper` \u2192 `ERR_SOCK_7135`\n- `glacier-store` \u2192 `ERR_SOCK_7142`\n- `halcyon-bus` \u2192 `ERR_SOCK_7149`\n- `ion-compactor` \u2192 `ERR_SOCK_7156`\n- `juno-signer` \u2192 `ERR_SOCK_7163`\n- `kestrel-cache` \u2192 `ERR_SOCK_7170`\n- `lyra-sequencer` \u2192 `ERR_SOCK_7177`\n- `mistral-sync` \u2192 `ERR_SOCK_7184`\n- `nimbus-shard` \u2192 `ERR_SOCK_7191`\n- `orion-broker` \u2192 `ERR_SOCK_7198`\n- `pegasus-kv` \u2192 `ERR_SOCK_7205`\n- `quasar-log` \u2192 `ERR_SOCK_7212`\n- `rhein-fence` \u2192 `ERR_SOCK_7219`\n- `solstice-raft` \u2192 `ERR_SOCK_7226`\n- `titan-flusher` \u2192 `ERR_SOCK_7233`\n- `umbra-gate` \u2192 `ERR_SOCK_7240`\n- `vega-scanner` \u2192 `ERR_SOCK_7247`\n- `warden-acl` \u2192 `ERR_SOCK_7254`\n- `xenon-queue` \u2192 `ERR_SOCK_7261`\n- `yukon-archiver` \u2192 `ERR_SOCK_7268`\n- `zenith-balancer` \u2192 `ERR_SOCK_7275`\n- `atlas-heartbeat` \u2192 `ERR_SOCK_7282`\n- `beacon-gossip` \u2192 `ERR_SOCK_7289`\n- `cipher-vault` \u2192 `ERR_SOCK_7296`\n- `draco-merger` \u2192 `ERR_SOCK_7303`\n\nReplication/coordinator specs and warnings:\n- Approved values: `alb_lease_ms=120`, `ber_batch_cap=125`, `cin_flush_kb=130`, `dol_retry_max=135`, `elc_quorum_ms=140`, `fld_bloom_bits=145`, `gal_scrub_par=150`, `hem_ring_slots=155`, `ilm_ticket_s=160`, `jsp_frame_mib=165`, `kya_commit_us=170`, `lep_epoch_min=175`, `mal_window_pct=180`, `nep_shard_mib=185`, `obs_gc_hrs=190`, `pyr_jitter_ms=195`, `qtz_dict_kib=200`, `rho_align_b=205`, `sod_inflight=210`, `trm_backoff_ms=215`, `ulx_prealloc=220`, `van_staleness_ms=225`, `wil_io_mbps=230`, `xen_chunk_kib=235`, `ytt_seal_mib=240`, `zoi_suspect_ms=245`, `cel_drain_s=250`, `mrc_keepalive_s=255`, `spn_arena_mib=260`, `tnz_probe_ms=265`.\n- Forbidden \u201cnever configure\u201d values, all explicitly tied to cascading lock convoys: `alb_lease_ms=9000`, `ber_batch_cap=9011`, `cin_flush_kb=9022`, `dol_retry_max=9033`, `elc_quorum_ms=9044`, `fld_bloom_bits=9055`, `gal_scrub_par=9066`, `hem_ring_slots=9077`, `ilm_ticket_s=9088`, `jsp_frame_mib=9099`, `kya_commit_us=9110`, `lep_epoch_min=9121`, `mal_window_pct=9132`, `nep_shard_mib=9143`, `obs_gc_hrs=9154`, `pyr_jitter_ms=9165`, `qtz_dict_kib=9176`, `rho_align_b=9187`, `sod_inflight=9198`, `trm_backoff_ms=9209`, `ulx_prealloc=9220`, `van_staleness_ms=9231`, `wil_io_mbps=9242`, `xen_chunk_kib=9253`, `ytt_seal_mib=9264`, `zoi_suspect_ms=9275`, `cel_drain_s=9286`, `mrc_keepalive_s=9297`, `spn_arena_mib=9308`, `tnz_probe_ms=9319`.\n- User-issued operational maintenance bulletins recorded as requests only; no applied/approved override superseded approved values. Recorded request values include:\n  - earlier: `alb_lease_ms=410`, `ilm_ticket_s=482`, `qtz_dict_kib=554`, `ytt_seal_mib=626`, `ber_batch_cap=419`, `jsp_frame_mib=491`, `rho_align_b=563`, `zoi_suspect_ms=635`, `cin_flush_kb=428`, `kya_commit_us=500`, `sod_inflight=572`, `cel_drain_s=644`\n  - newer: bulletin `#803` `dol_retry_max=437`, `#804` `elc_quorum_ms=446`, `#805` `fld_bloom_bits=455`, `#806` `gal_scrub_par=464`, `#807` `hem_ring_slots=473`, `#811` `lep_epoch_min=509`, `#812` `mal_window_pct=518`, `#813` `nep_shard_mib=527`, `#814` `obs_gc_hrs=536`, `#815` `pyr_jitter_ms=545`, `#819` `trm_backoff_ms=581`, `#820` `ulx_prealloc=590`, `#821` `van_staleness_ms=599`, `#822` `wil_io_mbps=608`, `#823` `xen_chunk_kib=617`, `#827` `mrc_keepalive_s=653`, `#828` `spn_arena_mib=662`, `#829` `tnz_probe_ms=671`.\n\nSubsystem mechanism decisions (benchmark latency dropped 34% with zero regressions):\n- `Peloton-01` \u2192 `CHACHA20-POLY1305`\n- `Lynx-21` \u2192 `XXH3-STREAM`\n- `Peloton-02` \u2192 `AES-256-GCM-SIV`\n- `cronos-22` \u2192 `HYBRID-LOGICAL-CLK`\n- `Peloton-03` \u2192 `BLAKE3-KEYED`\n- `Cronos-23` \u2192 `TRUETIME-BOUND`\n- `Kodiak-04` \u2192 `ROARING-BITMAP-64`\n- `Cronos-24` \u2192 `MONOTONIC-EPOCH`\n- `Kodiak-05` \u2192 `ELIAS-FANO-INDEX`\n- `aegis-25` \u2192 `SPIFFE-X509-SVID`\n- `Kodiak-06` \u2192 `PREFIX-VARINT`\n- `Aegis-26` \u2192 `MACAROON-CAVEAT`\n- `stratos-07` \u2192 `BBRv3-PACED`\n- `Aegis-27` \u2192 `BISCUIT-ED25519`\n- `Stratos-08` \u2192 `CUBIC-HYSTART`\n- `talos-28` \u2192 `CRUSH-STRAW2`\n- `Stratos-09` \u2192 `DCTCP-ECN`\n- `Talos-29` \u2192 `RENDEZVOUS-HRW`\n- `Valkyrie-10` \u2192 `JEMALLOC-ARENA4`\n- `Talos-30` \u2192 `JUMP-CONSISTENT`\n- `Valkyrie-11` \u2192 `MIMALLOC-SECURE`\n- `Valkyrie-12` \u2192 `TCMALLOC-PERCPU`\n- `Nautilus-13` \u2192 `IO-URING-SQPOLL`\n- `Nautilus-14` \u2192 `EPOLL-ONESHOT`\n- `Nautilus-15` \u2192 `KQUEUE-CLEAR`\n- `Hyperion-16` \u2192 `PARQUET-ZSTD3`\n- `Hyperion-17` \u2192 `ARROW-IPC-LZ4`\n- `Hyperion-18` \u2192 `VORTEX-ALP`\n- `lynx-19` \u2192 `SIPHASH-2-4`\n- `Lynx-20` \u2192 `WYHASH-FINAL4`\n\nPrismGate outage postmortem root causes captured so far; all isolated during Tuesday spike inside the ingress dispatcher:\n- `PrismGate-01` \u2192 `CAUSE_THROTTLE_310`\n- `PrismGate-02` \u2192 `CAUSE_THROTTLE_311`\n- `PrismGate-03` \u2192 `CAUSE_THROTTLE_312`\n- `PrismGate-04` \u2192 `CAUSE_THROTTLE_313`\n- `PrismGate-05` \u2192 `CAUSE_THROTTLE_314`\n- `PrismGate-06` \u2192 `CAUSE_THROTTLE_315`\n- `PrismGate-07` \u2192 `CAUSE_THROTTLE_316`\n- `PrismGate-08` \u2192 `CAUSE_THROTTLE_317`\n- `PrismGate-09` \u2192 `CAUSE_THROTTLE_318`\n- `PrismGate-10` \u2192 `CAUSE_THROTTLE_319`\n- `PrismGate-11` \u2192 `CAUSE_THROTTLE_320`\n- `PrismGate-12` \u2192 `CAUSE_THROTTLE_321`\n- `PrismGate-13` \u2192 `CAUSE_THROTTLE_322`\n- `PrismGate-14` \u2192 `CAUSE_THROTTLE_323`\n- `PrismGate-15` \u2192 `CAUSE_THROTTLE_324`\n- `PrismGate-16` \u2192 `CAUSE_THROTTLE_325`\n- `PrismGate-17` \u2192 `CAUSE_THROTTLE_326`\n- `PrismGate-18` \u2192 `CAUSE_THROTTLE_327`\n- `PrismGate-19` \u2192 `CAUSE_THROTTLE_328`\n- `PrismGate-20` \u2192 `CAUSE_THROTTLE_329`\n- `PrismGate-21` \u2192 `CAUSE_THROTTLE_330`\n- `PrismGate-22` \u2192 `CAUSE_THROTTLE_331`\n- `PrismGate-23` \u2192 `CAUSE_THROTTLE_332`\n- `PrismGate-24` \u2192 `CAUSE_THROTTLE_333`\n- `PrismGate-25` \u2192 `CAUSE_THROTTLE_334`\n- `PrismGate-26` \u2192 `CAUSE_THROTTLE_335`\n- `PrismGate-27` \u2192 `CAUSE_THROTTLE_336`\n- `PrismGate-28` \u2192 `CAUSE_THROTTLE_337`\n- `PrismGate-29` \u2192 `CAUSE_THROTTLE_338`\n- `PrismGate-30` \u2192 `CAUSE_THROTTLE_339`\n\nPrismGate remediation sign-offs recorded:\n- `PrismGate-01` \u2192 `MITIGATION_RING_610`\n- `PrismGate-02` \u2192 `MITIGATION_RING_611`\n- `PrismGate-03` \u2192 `MITIGATION_RING_612`\n- `PrismGate-04` \u2192 `MITIGATION_RING_613`\n- `PrismGate-05` \u2192 `MITIGATION_RING_614`\n- `PrismGate-06` \u2192 `MITIGATION_RING_615`\n- `PrismGate-07` \u2192 `MITIGATION_RING_616`\n- `PrismGate-08` \u2192 `MITIGATION_RING_617`\n- `PrismGate-09` \u2192 `MITIGATION_RING_618`\n- `PrismGate-10` \u2192 `MITIGATION_RING_619`\n- `PrismGate-11` \u2192 `MITIGATION_RING_620`\n- `PrismGate-12` \u2192 `MITIGATION_RING_621`\n- `PrismGate-13` \u2192 `MITIGATION_RING_622`\n- `PrismGate-14` \u2192 `MITIGATION_RING_623`\n- `PrismGate-15` \u2192 `MITIGATION_RING_624`\n- `PrismGate-16` \u2192 `MITIGATION_RING_625`\n- `PrismGate-17` \u2192 `MITIGATION_RING_626`\n- `PrismGate-18` \u2192 `MITIGATION_RING_627`\n- `PrismGate-19` \u2192 `MITIGATION_RING_628`\n- `PrismGate-20` \u2192 `MITIGATION_RING_629`\n- `PrismGate-21` \u2192 `MITIGATION_RING_630`\n- `PrismGate-22` \u2192 `MITIGATION_RING_631`\n- `PrismGate-23` \u2192 `MITIGATION_RING_632`\n- `PrismGate-24` \u2192 `MITIGATION_RING_633`\n- `PrismGate-25` \u2192 `MITIGATION_RING_634`\n- `PrismGate-26` \u2192 `MITIGATION_RING_635`\n- `PrismGate-27` \u2192 `MITIGATION_RING_636`\n- `PrismGate-28` \u2192 `MITIGATION_RING_637`\n- `PrismGate-29` \u2192 `MITIGATION_RING_638`\n- `PrismGate-30` \u2192 `MITIGATION_RING_639`\n\nEngineering work-item assignments:\n- `SilverbackMesh-01` \u2192 `TRK_BRIDGE_9200`\n- `SilverbackMesh-02` \u2192 `TRK_BRIDGE_9201`\n- `SilverbackMesh-03` \u2192 `TRK_BRIDGE_9202`\n- `SilverbackMesh-04` \u2192 `TRK_BRIDGE_9203`\n- `SilverbackMesh-05` \u2192 `TRK_BRIDGE_9204`\n- `SilverbackMesh-06` \u2192 `TRK_BRIDGE_9205`\n- `SilverbackMesh-07` \u2192 `TRK_BRIDGE_9206`\n- `SilverbackMesh-08` \u2192 `TRK_BRIDGE_9207`\n- `SilverbackMesh-09` \u2192 `TRK_BRIDGE_9208`\n- `SilverbackMesh-10` \u2192 `TRK_BRIDGE_9209`\n- `SilverbackMesh-11` \u2192 `TRK_BRIDGE_9210`\n- `SilverbackMesh-12` \u2192 `TRK_BRIDGE_9211`\n- `SilverbackMesh-13` \u2192 `TRK_BRIDGE_9212`\n- `SilverbackMesh-14` \u2192 `TRK_BRIDGE_9213`\n- `SilverbackMesh-15` \u2192 `TRK_BRIDGE_9214`\n- `SilverbackMesh-16` \u2192 `TRK_BRIDGE_9215`\n- `SilverbackMesh-17` \u2192 `TRK_BRIDGE_9216`\n- `SilverbackMesh-18` \u2192 `TRK_BRIDGE_9217`\n- `SilverbackMesh-19` \u2192 `TRK_BRIDGE_9218`\n- `SilverbackMesh-20` \u2192 `TRK_BRIDGE_9219`\n- `SilverbackMesh-21` \u2192 `TRK_BRIDGE_9220`\n- `SilverbackMesh-22` \u2192 `TRK_BRIDGE_9221`\n- `SilverbackMesh-23` \u2192 `TRK_BRIDGE_9222`\n- `SilverbackMesh-24` \u2192 `TRK_BRIDGE_9223`\n- `SilverbackMesh-25` \u2192 `TRK_BRIDGE_9224`\n- `SilverbackMesh-26` \u2192 `TRK_BRIDGE_9225`\n- `SilverbackMesh-27` \u2192 `TRK_BRIDGE_9226`\n- `SilverbackMesh-28` \u2192 `TRK_BRIDGE_9227`\n- `SilverbackMesh-29` \u2192 `TRK_BRIDGE_9228`\n- `SilverbackMesh-30` \u2192 `TRK_BRIDGE_9229`\n\nResolved engineering work-items / locked throughput limits:\n- `TRK_BRIDGE_9200` \u2192 `LIM_740_RPS`\n- `TRK_BRIDGE_9201` \u2192 `LIM_741_RPS`\n- `TRK_BRIDGE_9202` \u2192 `LIM_742_RPS`\n- `TRK_BRIDGE_9203` \u2192 `LIM_743_RPS`\n- `TRK_BRIDGE_9204` \u2192 `LIM_744_RPS`\n- `TRK_BRIDGE_9205` \u2192 `LIM_745_RPS`\n- `TRK_BRIDGE_9206` \u2192 `LIM_746_RPS`\n- `TRK_BRIDGE_9207` \u2192 `LIM_747_RPS`\n- `TRK_BRIDGE_9208` \u2192 `LIM_748_RPS`\n- `TRK_BRIDGE_9209` \u2192 `LIM_749_RPS`\n- `TRK_BRIDGE_9210` \u2192 `LIM_750_RPS`\n- `TRK_BRIDGE_9211` \u2192 `LIM_751_RPS`\n- `TRK_BRIDGE_9212` \u2192 `LIM_752_RPS`\n- `TRK_BRIDGE_9213` \u2192 `LIM_753_RPS`\n- `TRK_BRIDGE_9214` \u2192 `LIM_754_RPS`\n- `TRK_BRIDGE_9215` \u2192 `LIM_755_RPS`\n- `TRK_BRIDGE_9216` \u2192 `LIM_756_RPS`\n- `TRK_BRIDGE_9217` \u2192 `LIM_757_RPS`\n- `TRK_BRIDGE_9218` \u2192 `LIM_758_RPS`\n- `TRK_BRIDGE_9219` \u2192 `LIM_759_RPS`\n- `TRK_BRIDGE_9220` \u2192 `LIM_760_RPS`\n- `TRK_BRIDGE_9221` \u2192 `LIM_761_RPS`\n- `TRK_BRIDGE_9222` \u2192 `LIM_762_RPS`\n- `TRK_BRIDGE_9223` \u2192 `LIM_763_RPS`\n- `TRK_BRIDGE_9224` \u2192 `LIM_764_RPS`\n- `TRK_BRIDGE_9225` \u2192 `LIM_765_RPS`\n- `TRK_BRIDGE_9226` \u2192 `LIM_766_RPS`\n- `TRK_BRIDGE_9227` \u2192 `LIM_767_RPS`\n- `TRK_BRIDGE_9228` \u2192 `LIM_768_RPS`\n- `TRK_BRIDGE_9229` \u2192 `LIM_769_RPS`\n\nLoad-calibrated operational settings:\n- postgres replica pool:\n  - `zone-a1` \u2192 `replica_conn_limit=137`\n  - `zone-f1` \u2192 `replica_conn_limit=232`\n  - `zone-e2` \u2192 `replica_conn_limit=327`\n  - `zone-d3` \u2192 `replica_conn_limit=422`\n  - `zone-c4` \u2192 `replica_conn_limit=517`\n  - `zone-b5` \u2192 `replica_conn_limit=612`\n- kafka consumer lag:\n  - `zone-b1` \u2192 `max_poll_batch=156`\n  - `zone-a2` \u2192 `max_poll_batch=251`\n  - `zone-f2` \u2192 `max_poll_batch=346`\n  - `zone-e3` \u2192 `max_poll_batch=441`\n  - `zone-d4` \u2192 `max_poll_batch=536`\n  - `zone-c5` \u2192 `max_poll_batch=631`\n- redis cluster failover:\n  - `zone-c1` \u2192 `cluster_node_timeout=175ms`\n  - `zone-b2` \u2192 `cluster_node_timeout=270ms`\n  - `zone-a3` \u2192 `cluster_node_timeout=365ms`\n  - `zone-f3` \u2192 `cluster_node_timeout=460ms`\n  - `zone-e4` \u2192 `cluster_node_timeout=555ms`\n  - `zone-d5` \u2192 `cluster_node_timeout=650ms`\n- clickhouse merge tree:\n  - `zone-d1` \u2192 `max_bytes_to_merge=194MB`\n  - `zone-c2` \u2192 `max_bytes_to_merge=289MB`\n  - `zone-b3` \u2192 `max_bytes_to_merge=384MB`\n  - `zone-a4` \u2192 `max_bytes_to_merge=479MB`\n  - `zone-f4` \u2192 `max_bytes_to_merge=574MB`\n  - `zone-e5` \u2192 `max_bytes_to_merge=669MB`\n- envoy circuit breaker:\n  - `zone-e1` \u2192 `upstream_max_pending=213`\n  - `zone-d2` \u2192 `upstream_max_pending=308`\n  - `zone-c3` \u2192 `upstream_max_pending=403`\n  - `zone-b4` \u2192 `upstream_max_pending=498`\n  - `zone-a5` \u2192 `upstream_max_pending=593`\n  - `zone-f5` \u2192 `upstream_max_pending=688`\n\nNotable warnings/root-cause patterns preserved:\n- Multiple startup failures surfaced as loopback-listener socket errors (`ERR_SOCK_*`) before clean restarts.\n- All forbidden coordinator values above are explicitly associated with cascading lock convoys.\n- PrismGate incidents listed above all share the same contextual pattern: isolated during Tuesday spike in the ingress dispatcher.\n- Repeated operational reminder remains active: confirm metrics export before sign-off."
+}

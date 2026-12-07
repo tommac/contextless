@@ -7,6 +7,8 @@ package ui
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"mime"
 	"net"
 	"net/http"
@@ -87,6 +89,10 @@ func NewHandler(e *engine.Engine) http.Handler { return NewHandlerFor(e, "") }
 // names a host that is not loopback (the user asked for it), requests under
 // that host are answered too.
 func NewHandlerFor(e *engine.Engine, addr string) http.Handler {
+	return guard(newMux(e, false), allowedHosts(addr))
+}
+
+func allowedHosts(addr string) map[string]bool {
 	allowed := map[string]bool{}
 	for _, h := range localHosts {
 		allowed[h] = true
@@ -94,10 +100,10 @@ func NewHandlerFor(e *engine.Engine, addr string) http.Handler {
 	if h := hostOf(addr); h != "" && h != "0.0.0.0" && h != "::" {
 		allowed[h] = true
 	}
-	return guard(newMux(e), allowed)
+	return allowed
 }
 
-func newMux(e *engine.Engine) http.Handler {
+func newMux(e *engine.Engine, demo bool) http.Handler {
 	var explainMu sync.Mutex
 	mux := http.NewServeMux()
 
@@ -118,26 +124,35 @@ func newMux(e *engine.Engine) http.Handler {
 
 	mux.HandleFunc("GET /api/overview", func(w http.ResponseWriter, r *http.Request) {
 		sess, _ := e.V.Session()
-		turns, _ := e.V.Turns()
-		var rcpts []store.Receipt
+		turnCount := len(e.V.TurnIDs())
+		var rcptCounts map[string]int
 		var sigs map[string]int
 		var stats []store.Stat
 		if e.S != nil {
-			rcpts, _ = e.S.ListReceipts("")
+			rcptCounts, _ = e.S.ReceiptCounts()
 			sigs, _ = e.S.SignalSummary()
 			stats = e.S.Stats()
 		}
-		rcptCounts := map[string]int{"current": 0, "stale": 0, "superseded": 0}
-		for _, rc := range rcpts {
-			rcptCounts[rc.Status]++
-		}
 		snapSeq, snapRoot := 0, ""
+		evCount, sessCount := 0, 0
 		if e.S != nil {
 			snapSeq, snapRoot, _ = e.S.SnapshotRoot(0)
+			evCount = e.S.EventCount(0)
+			if sl, serr := e.S.ListSessions(0); serr == nil {
+				sessCount = len(sl)
+			}
+		}
+		demoUpdate := ""
+		if demo && turnCount == 1 {
+			demoUpdate = engine.WorkbenchDemoUpdate
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
+			"demo_update":    demoUpdate,
+			"demo":           demo,
 			"session":        sess,
-			"turn_count":     len(turns),
+			"turn_count":     turnCount,
+			"event_count":    evCount,
+			"session_count":  sessCount,
 			"fact_count":     len(e.V.Facts()),
 			"decision_count": len(e.V.Decisions()),
 			"note_count":     len(e.V.Notes()),
@@ -150,6 +165,7 @@ func newMux(e *engine.Engine) http.Handler {
 			"signals":        sigs,
 			"stats":          stats,
 			"config": map[string]any{
+				"index_policy":              e.Cfg.IndexPolicy,
 				"relevant_tokens":           e.Cfg.RelevantTokens,
 				"whole_history_tokens":      e.Cfg.WholeHistoryTokens,
 				"recent_turns":              e.Cfg.RecentTurns,
@@ -351,11 +367,20 @@ func newMux(e *engine.Engine) http.Handler {
 	})
 
 	mux.HandleFunc("GET /api/receipts", func(w http.ResponseWriter, r *http.Request) {
+		status := strings.TrimSpace(r.URL.Query().Get("status"))
+		if r.URL.Query().Get("summary") == "1" && e.S != nil {
+			list, err := e.S.ListReceiptSummaries(status)
+			if err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"receipts": list})
+			return
+		}
 		if e.S == nil {
 			writeJSON(w, http.StatusOK, map[string]any{"receipts": []store.Receipt{}})
 			return
 		}
-		status := strings.TrimSpace(r.URL.Query().Get("status"))
 		list, err := e.S.ListReceipts(status)
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -372,6 +397,24 @@ func newMux(e *engine.Engine) http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusOK, diff)
+	})
+
+	mux.HandleFunc("GET /api/receipt/{id}/evidence/{index}", func(w http.ResponseWriter, r *http.Request) {
+		index, err := strconv.Atoi(r.PathValue("index"))
+		if err != nil || index < 0 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid evidence index"})
+			return
+		}
+		text, err := e.OpenReceiptEvidence(r.PathValue("id"), index)
+		if err != nil {
+			code := http.StatusConflict
+			if errors.Is(err, fs.ErrNotExist) {
+				code = http.StatusNotFound
+			}
+			writeJSON(w, code, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"text": text})
 	})
 
 	mux.HandleFunc("GET /api/runs", func(w http.ResponseWriter, r *http.Request) {
@@ -537,6 +580,54 @@ func newMux(e *engine.Engine) http.Handler {
 		})
 	})
 
+	mux.HandleFunc("GET /api/sessions", func(w http.ResponseWriter, r *http.Request) {
+		asOf, _ := strconv.Atoi(r.URL.Query().Get("as_of"))
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		res, err := e.SessionsList(asOf, limit)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	mux.HandleFunc("GET /api/sessions/search", func(w http.ResponseWriter, r *http.Request) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		sessID := strings.TrimSpace(r.URL.Query().Get("session"))
+		scope := strings.TrimSpace(r.URL.Query().Get("scope"))
+		asOf, _ := strconv.Atoi(r.URL.Query().Get("as_of"))
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		res, err := e.SessionsSearch(r.Context(), q, sessID, scope, asOf, limit)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, res)
+	})
+
+	mux.HandleFunc("POST /api/sql", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Query string `json:"query"`
+			SQL   string `json:"sql"`
+			AsOf  int    `json:"as_of"`
+			Limit int    `json:"limit"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		q := strings.TrimSpace(req.SQL)
+		if q == "" {
+			q = strings.TrimSpace(req.Query)
+		}
+		res, err := e.RunSnapshotSQL(r.Context(), q, req.AsOf, req.Limit)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, res)
+	})
+
 	mux.HandleFunc("POST /api/append-turn", func(w http.ResponseWriter, r *http.Request) {
 		if e.S == nil || e.S.ReadOnly {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "workspace is opened read-only"})
@@ -560,18 +651,37 @@ func newMux(e *engine.Engine) http.Handler {
 			role = vault.RoleAssistant
 		}
 		explainMu.Lock()
+		defer explainMu.Unlock()
+		if demo {
+			if req.Body != engine.WorkbenchDemoUpdate {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "only the sample update can be applied in the demo"})
+				return
+			}
+			seq, err := e.V.LastSeq()
+			if err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+				return
+			}
+			if seq != 1 {
+				writeJSON(w, http.StatusConflict, map[string]string{"error": "the sample update has already been applied"})
+				return
+			}
+		}
 		t, err := e.V.AppendTurn(role, req.Author, "", "", req.Body)
 		if err == nil {
-			_ = e.Reindex()
+			err = e.Reindex()
 		}
 		var alerts []engine.StaleAlert
 		if err == nil {
-			alerts, _ = e.CheckStaleReceipts(t, nil, nil)
+			alerts, err = e.CheckStaleReceipts(t, nil, nil)
 			e.V.Commit("UI append " + t.ID)
 		}
-		explainMu.Unlock()
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			message := err.Error()
+			if t.ID != "" {
+				message = "Saved " + t.ID + ", but could not finish checking saved answers. " + message
+			}
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": message})
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"turn": t, "stale_alerts": alerts})
@@ -593,14 +703,33 @@ func Serve(ctx context.Context, e *engine.Engine, addr string) error {
 	if strings.TrimSpace(addr) == "" {
 		addr = "127.0.0.1:8787"
 	}
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	return serveListener(ctx, NewHandlerFor(e, addr), listener)
+}
+
+// ServeDemo serves a scratch workspace on a random loopback port.
+func ServeDemo(ctx context.Context, e *engine.Engine, ready func(string)) error {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	ready("http://" + listener.Addr().String() + "/#receipts")
+	return serveListener(ctx, guard(newMux(e, true), allowedHosts("")), listener)
+}
+
+func serveListener(ctx context.Context, handler http.Handler, listener net.Listener) error {
 	srv := &http.Server{
-		Addr:              addr,
-		Handler:           NewHandlerFor(e, addr),
+		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	errCh := make(chan error, 1)
 	go func() {
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {
 			errCh <- err
 		}
 		close(errCh)
@@ -672,6 +801,17 @@ const indexHTML = `<!doctype html>
   a.ref-link:hover { border-bottom-style: solid; }
   pre.code.focus-atom { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,.35); background: rgba(56,189,248,.06); }
   #cite-drawer { position: fixed; right: 20px; bottom: 20px; width: min(560px, calc(100vw - 40px)); max-height: 62vh; overflow-y: auto; z-index: 30; box-shadow: 0 16px 40px rgba(0,0,0,.55); border-color: var(--accent); }
+  .receipt-grid { grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr); align-items: start; }
+  .receipt-list { display: grid; gap: 8px; margin-top: 12px; }
+  .receipt-row { text-align: left; padding: 12px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font: inherit; overflow-wrap: anywhere; }
+  .receipt-row:hover, .receipt-row[aria-pressed=true] { border-color: var(--accent); }
+  .receipt-row .row { margin-top: 7px; }
+  #rcpt-detail { overflow-wrap: anywhere; }
+  #rcpt-detail h3 { font-size: 14px; margin: 20px 0 6px; }
+  #rcpt-detail details { margin-top: 12px; }
+  .receipt-source { border-left: 2px solid var(--border); padding-left: 10px; margin: 10px 0; }
+  .receipt-answer { white-space: pre-wrap; }
+  @media (max-width: 720px) { .receipt-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -766,17 +906,30 @@ const indexHTML = `<!doctype html>
   </section>
 
   <section id="tab-receipts" class="grid hidden">
-    <div class="grid grid-2">
+    <div class="card hidden" id="receipt-demo">
+      <h2>Try a source correction</h2>
+      <p id="demo-update-text"></p>
+      <button class="primary" id="apply-demo-update">Apply sample update</button>
+      <p class="metric-sub" id="demo-update-status" role="status"></p>
+    </div>
+    <div class="grid receipt-grid">
       <div class="card">
-        <h2>Query Receipts (Snapshot-Bound Answers)</h2>
-        <table>
-          <thead><tr><th>ID</th><th>Status</th><th>Snapshot</th><th>Question</th></tr></thead>
-          <tbody id="rcpt-body"></tbody>
-        </table>
+        <h2>Saved Answers</h2>
+        <div class="row">
+          <select id="rcpt-filter" aria-label="Filter saved answers">
+            <option value="">All answers</option>
+            <option value="stale">Review suggested</option>
+            <option value="historical">Historical</option>
+            <option value="current">Current live</option>
+            <option value="superseded">Superseded</option>
+          </select>
+          <button class="ghost" id="reload-receipts">Reload</button>
+        </div>
+        <div id="rcpt-body" class="receipt-list"></div>
       </div>
       <div class="card">
-        <h2>Snapshot Verification &amp; Delta Diff</h2>
-        <div id="rcpt-detail" class="metric-sub">Select a receipt on the left to verify its original byte anchors and inspect delta turns.</div>
+        <h2>Answer &amp; Evidence</h2>
+        <div id="rcpt-detail" aria-live="polite">Choose a saved answer to inspect its evidence.</div>
       </div>
     </div>
   </section>
@@ -880,14 +1033,19 @@ async function openRef(ref) {
 async function loadOverview() {
   const res = await fetch('/api/overview');
   const d = await res.json();
-  document.getElementById('hdr-title').textContent = (d.session.title || 'Workspace') + ' · ' + d.turn_count + ' turns';
+  document.getElementById('hdr-title').textContent = (d.session.Title || 'Workspace') + ' · ' + d.turn_count + (d.turn_count === 1 ? ' turn' : ' turns');
   document.getElementById('hdr-snap').textContent = 'snap #' + d.snapshot_seq + (d.snapshot_root ? ' · ' + d.snapshot_root.slice(0,10) : '');
   document.getElementById('adaptive-chk').checked = !!d.config.adaptive_pack;
   if (d.note_count > 0) {
     document.getElementById('atlas-badge').innerHTML = ' <span class="pill accent">' + d.note_count + '</span>';
   }
-  if (d.receipt_counts && d.receipt_counts.stale > 0) {
-    document.getElementById('stale-badge').innerHTML = ' <span class="pill warn">' + d.receipt_counts.stale + ' stale</span>';
+  const staleCount = d.receipt_counts?.stale || 0;
+  document.getElementById('stale-badge').innerHTML = staleCount ? ' <span class="pill warn">' + staleCount + ' to review</span>' : '';
+  if (d.demo) {
+    document.getElementById('receipt-demo').classList.remove('hidden');
+    document.getElementById('demo-update-text').textContent = d.demo_update || 'Sample update applied. Compare the flagged live answer with the historical answer.';
+    document.getElementById('apply-demo-update').classList.toggle('hidden', !d.demo_update);
+    document.getElementById('apply-demo-update').dataset.update = d.demo_update;
   }
   const sb = document.getElementById('stats-body');
   sb.innerHTML = (d.stats || []).length ? d.stats.map(s =>
@@ -1005,41 +1163,140 @@ function ablate(id) {
   runExplain();
 }
 
-async function loadReceipts() {
-  const res = await fetch('/api/receipts');
-  const d = await res.json();
-  const tb = document.getElementById('rcpt-body');
-  tb.innerHTML = (d.receipts || []).length ? d.receipts.map(r => {
-    const cls = r.status === 'current' ? 'ok' : (r.status === 'stale' ? 'warn' : '');
-    const mode = r.as_of_seq > 0 ? 'as-of #' + r.as_of_seq : 'live #' + r.snapshot_seq;
-    return '<tr class="clickable" onclick="loadReceiptDiff(\''+esc(r.id)+'\')">' +
-      '<td><code>'+esc(r.id)+'</code></td><td><span class="pill '+cls+'">'+esc(r.status)+'</span></td>' +
-      '<td>'+esc(mode)+'</td><td>'+esc(r.question)+'</td></tr>';
-  }).join('') : '<tr><td colspan="4" class="metric-sub">No Query Receipts yet. Create one with <code>cx watch</code> or MCP <code>cx_create_receipt</code>.</td></tr>';
+let selectedReceipt = '';
+let receiptListRequest = 0;
+let receiptDetailRequest = 0;
+
+async function getJSON(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+  return data;
+}
+
+function receiptStatus(r) {
+  if (r.as_of_seq > 0) return 'Historical · as of #' + r.as_of_seq;
+  if (r.status === 'stale') return 'Review suggested';
+  if (r.status === 'current') return 'Current';
+  if (r.status === 'superseded') return 'Superseded';
+  return r.status;
+}
+
+async function loadReceipts(preferredID = selectedReceipt) {
+  const request = ++receiptListRequest;
+  const list = document.getElementById('rcpt-body');
+  const detail = document.getElementById('rcpt-detail');
+  const status = document.getElementById('rcpt-filter').value;
+  try {
+    const d = await getJSON('/api/receipts?summary=1');
+    if (request !== receiptListRequest) return;
+    const all = d.receipts || [];
+    const receipts = all.filter(r => !status || (status === 'historical' ? r.as_of_seq > 0 : r.as_of_seq === 0 && r.status === status));
+    receipts.sort((a, b) => Number(b.status === 'stale') - Number(a.status === 'stale'));
+    list.replaceChildren();
+    receipts.forEach(r => {
+      const button = document.createElement('button');
+      button.className = 'receipt-row';
+      button.dataset.receiptId = r.id;
+      button.innerHTML = '<strong>'+esc(r.question)+'</strong><span class="row"><span class="pill '+(r.status === 'stale' ? 'warn' : '')+'">'+esc(receiptStatus(r))+'</span></span>';
+      button.onclick = () => loadReceiptDiff(r.id);
+      list.append(button);
+    });
+    if (receipts.length) {
+      loadReceiptDiff((receipts.find(r => r.id === preferredID) || receipts[0]).id);
+    } else {
+      ++receiptDetailRequest;
+      selectedReceipt = '';
+      list.textContent = all.length ? 'No saved answers match this filter.' : 'No saved answers yet. Use cx watch to save one.';
+      detail.textContent = 'Choose a saved answer to inspect its evidence.';
+    }
+  } catch (err) {
+    if (request === receiptListRequest) list.textContent = err.message;
+  }
 }
 
 async function loadReceiptDiff(id) {
-  const res = await fetch('/api/receipt/' + encodeURIComponent(id) + '/diff');
-  const d = await res.json();
-  const r = d.receipt;
-  let html = '<div class="row" style="margin-bottom:10px">' +
-    '<span class="pill '+(d.original_verified?'ok':'bad')+'">'+(d.original_verified?'original quotes SHA-verified':'verification warning')+'</span>' +
-    '<span class="pill '+(d.snapshot_match?'ok':'warn')+'">'+(d.snapshot_match?'snapshot root matches':'snapshot root mismatch')+'</span>' +
-    '<span class="pill">seq '+r.snapshot_seq+' → '+d.current_seq+'</span></div>' +
-    '<p><strong>Question:</strong> '+esc(r.question)+'</p>' +
-    '<p><strong>Recorded Answer:</strong> '+esc(r.answer_text)+'</p>';
-  if (r.stale_reason) {
-    html += '<p><span class="pill warn">Stale Trigger</span> '+esc(r.stale_reason)+'</p>';
+  selectedReceipt = id;
+  const request = ++receiptDetailRequest;
+  const detail = document.getElementById('rcpt-detail');
+  document.querySelectorAll('.receipt-row').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.receiptId === id)));
+  detail.textContent = 'Checking saved evidence…';
+  const path = '/api/receipt/' + encodeURIComponent(id);
+  try {
+    const d = await getJSON(path + '/diff');
+    if (request !== receiptDetailRequest) return;
+    const r = d.receipt;
+    const spans = d.verified_spans || [];
+    const deltas = d.delta_turns || [];
+    const triggerIDs = new Set(r.stale_turns || []);
+    const triggers = deltas.filter(t => triggerIDs.has(t.ID));
+    const related = deltas.filter(t => !triggerIDs.has(t.ID));
+    let html = '<div class="row"><span class="pill '+(r.status === 'stale' ? 'warn' : '')+'">'+esc(receiptStatus(r))+'</span>' +
+      '<span class="pill '+(d.snapshot_match ? '' : 'warn')+'">Snapshot #'+r.snapshot_seq+(d.snapshot_match ? ' matches' : ' differs')+'</span></div>' +
+      '<h3>'+esc(r.question)+'</h3><p class="receipt-answer">'+esc(r.answer_text)+'</p>';
+    if (r.unresolved_scope) html += '<p><strong>Unresolved</strong> '+esc(r.unresolved_scope)+'</p>';
+    if (r.stale_reason) html += '<h3>Latest reason for review</h3><p>'+esc(r.stale_reason)+'</p>';
+    const turnRows = turns => turns.map(t => '<div class="receipt-source"><button class="ghost" data-turn="'+esc(t.ID)+'">Open '+esc(t.ID)+'</button><pre class="code">'+esc(t.Body)+'</pre></div>').join('');
+    if (triggers.length) html += '<h3>Updates that triggered review</h3>' + turnRows(triggers);
+    html += '<h3>Original evidence</h3>';
+    if (!(r.evidence || []).length) html += '<p class="metric-sub">No citations were recorded for this answer.</p>';
+    html += spans.map(s => '<div class="receipt-source"><p>'+esc(s.preview)+'</p>' +
+      '<button class="ghost" data-span="'+s.index+'" aria-expanded="false">Open exact passage</button> ' +
+      '<span class="metric-sub">'+esc(s.turn)+' · bytes '+s.start+'–'+s.end+' · '+esc(s.body_sha.slice(0,12))+'</span><pre class="code hidden"></pre></div>').join('');
+    if ((d.verification_notes || []).length) {
+      html += '<h3>Verification warnings</h3><ul>'+d.verification_notes.map(n => '<li>'+esc(n)+'</li>').join('')+'</ul>';
+    }
+    if (related.length) html += '<details><summary>Related later records ('+related.length+')</summary>'+turnRows(related)+'</details>';
+    detail.innerHTML = html;
+    detail.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => openRef(b.dataset.turn));
+    detail.querySelectorAll('[data-span]').forEach(b => b.onclick = async () => {
+      const out = b.parentElement.querySelector('pre');
+      if (b.getAttribute('aria-expanded') === 'true') {
+        b.setAttribute('aria-expanded', 'false');
+        b.textContent = 'Open exact passage';
+        out.classList.add('hidden');
+        return;
+      }
+      b.disabled = true;
+      try {
+        const evidence = await getJSON(path + '/evidence/' + b.dataset.span);
+        out.textContent = evidence.text;
+      } catch (err) {
+        out.textContent = err.message;
+      } finally {
+        b.disabled = false;
+        b.setAttribute('aria-expanded', 'true');
+        b.textContent = 'Hide passage';
+        out.classList.remove('hidden');
+      }
+    });
+  } catch (err) {
+    if (request === receiptDetailRequest) detail.textContent = err.message;
   }
-  if ((d.verified_quotes || []).length) {
-    html += '<h2>Verified Original Evidence</h2><pre class="code">' + esc(d.verified_quotes.join('\n')) + '</pre>';
-  }
-  if ((d.delta_turns || []).length) {
-    html += '<h2 style="margin-top:14px">New Delta Turns Since Snapshot</h2>' +
-      d.delta_turns.map(t => '<pre class="code">### '+esc(t.ID)+' ('+esc(t.Role)+')\n'+esc(t.Body)+'</pre>').join('');
-  }
-  document.getElementById('rcpt-detail').innerHTML = html;
 }
+
+document.getElementById('rcpt-filter').onchange = () => loadReceipts();
+document.getElementById('reload-receipts').onclick = () => { loadOverview(); loadReceipts(); };
+document.getElementById('apply-demo-update').onclick = async event => {
+  const button = event.currentTarget;
+  const status = document.getElementById('demo-update-status');
+  button.disabled = true;
+  try {
+    const d = await getJSON('/api/append-turn', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({author:'Operations', body:button.dataset.update})
+    });
+    const alerts = d.stale_alerts || [];
+    status.textContent = alerts.length + (alerts.length === 1 ? ' saved answer flagged' : ' saved answers flagged') + ' for review.';
+    document.getElementById('rcpt-filter').value = '';
+    await loadReceipts(alerts[0]?.receipt_id);
+    await loadOverview();
+  } catch (err) {
+    status.textContent = err.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 
 async function loadTurns() {
   const q = document.getElementById('turn-filter').value.trim();
@@ -1088,6 +1345,7 @@ document.getElementById('btn-recall').onclick = async () => {
 };
 
 loadOverview();
+if (location.hash === '#receipts') document.querySelector('nav [data-tab="receipts"]').click();
 </script>
 </body>
 </html>

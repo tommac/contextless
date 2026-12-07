@@ -46,6 +46,8 @@ type Engine struct {
 	lock       *os.File
 	indexMu    sync.Mutex
 	stableWSMu sync.Mutex
+	sqlMu      sync.Mutex
+	sqlSnap    *store.SnapshotDB
 	bg         sync.WaitGroup
 }
 
@@ -122,6 +124,8 @@ func open(cfg config.Config, name string, readOnly bool) (*Engine, error) {
 		if err := e.ensureAtoms(false); err != nil {
 			e.logf("paragraph index not updated: %v", err)
 		}
+		_ = e.EnsureViewsIndexed()
+		_ = e.EnsureEventsIndexed()
 		return e, nil
 	}
 	e.Abandoned = s.AbandonRunning()
@@ -137,6 +141,8 @@ func open(cfg config.Config, name string, readOnly bool) (*Engine, error) {
 		e.Close()
 		return nil, err
 	}
+	_ = e.EnsureViewsIndexed()
+	_ = e.EnsureEventsIndexed()
 	return e, nil
 }
 
@@ -151,6 +157,12 @@ func closeLock(f *os.File) {
 // the workspace lock.
 func (e *Engine) Close() error {
 	e.bg.Wait()
+	e.sqlMu.Lock()
+	if e.sqlSnap != nil {
+		_ = e.sqlSnap.Close()
+		e.sqlSnap = nil
+	}
+	e.sqlMu.Unlock()
 	e.health.Close()
 	err := e.S.Close()
 	closeLock(e.lock)
@@ -236,7 +248,9 @@ func (e *Engine) answer(ctx context.Context, user vault.Turn) (Reply, error) {
 		}
 	}
 	e.V.Commit(fmt.Sprintf("%s user, %s assistant (%s)", user.ID, asst.ID, o.Author))
-	e.IndexAsync(context.WithoutCancel(ctx))
+	if e.Cfg.AutoIndex() {
+		e.IndexAsync(context.WithoutCancel(ctx))
+	}
 	return Reply{User: user, Assistant: asst, Status: o.Status, Runs: o.Runs}, nil
 }
 
@@ -373,6 +387,11 @@ func (e *Engine) runToCompletion(ctx context.Context, spec callSpec) (outcome, e
 			ids, why := e.recallRequest(res.H.RecallIDs, res.H.RecallQueries, spec.Focus, pinned)
 			opIDs, opExtras, opNotes := e.ExecuteRecallOps(res.H.RecallOps, spec.Focus, append(append([]string{}, pinned...), ids...))
 			ids = append(ids, opIDs...)
+			evExtras, evNote := e.recallTurnEvents(ids, spec.Focus, round, append(append([]packet.Item(nil), recallExtras...), opExtras...))
+			opExtras = append(opExtras, evExtras...)
+			if evNote != "" {
+				opNotes = append(opNotes, evNote)
+			}
 			recallExtras = append(recallExtras, opExtras...)
 			notes = append(notes, append(why, opNotes...)...)
 			// Log recalled atoms/turns as free page-fault telemetry.
@@ -387,6 +406,7 @@ func (e *Engine) runToCompletion(ctx context.Context, spec callSpec) (outcome, e
 				e.logf("recall: %s asked for %s verbatim", res.Profile.ID, strings.Join(ids, ", "))
 				pinned = append(pinned, ids...)
 				added = ids
+				notes = append(notes, e.recallBudgetMeterNote(round+1, pinned, o.Runs))
 				continue
 			}
 			if strings.TrimSpace(res.H.Answer) != "" {
@@ -422,6 +442,25 @@ func (e *Engine) done(o outcome, res callResult, status string) outcome {
 	o.Status = status
 	o.H = res.H
 	return o
+}
+
+// recallBudgetMeterNote gives the responder closed-loop visibility into its
+// remaining recall rounds, pinned token footprint, pull cap, and cumulative
+// planned input tokens across turns so frontier models narrow with SQL/FTS5
+// before pulling large verbatim spans.
+func (e *Engine) recallBudgetMeterNote(usedRounds int, pinned []string, runs []RunInfo) string {
+	rem := max(0, e.Cfg.RecallRounds-usedRounds)
+	cumPlanned := 0
+	for _, r := range runs {
+		cumPlanned += r.Planned
+	}
+	pinnedTok := e.tokensOf(pinned)
+	pullPart := ""
+	if pull := e.pullTokens(); pull > 0 {
+		pullPart = fmt.Sprintf(" · per-request pull cap: %d tokens", pull)
+	}
+	return fmt.Sprintf("Recall budget meter: round %d of %d used (%d remaining) · %d pinned span(s) (~%d tokens)%s · %d cumulative planned input tokens across %d call(s).",
+		usedRounds, e.Cfg.RecallRounds, rem, len(pinned), pinnedTok, pullPart, cumPlanned, len(runs))
 }
 
 // continueFrom follows a partial run with continuation runs that receive

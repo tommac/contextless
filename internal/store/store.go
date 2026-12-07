@@ -1,7 +1,10 @@
 // Package store is the machine's state: a SQLite database at
 // <vault>/.cx/state.db holding a rebuildable index of the vault (records,
-// edges, full-text search), the run log, and provider health. It is never
-// committed and models never see it.
+// edges, full-text search, sessions, raw tool events), the run log, and
+// provider health. Models never touch state.db directly; query-time SQL and
+// FTS5 interrogation executes exclusively inside snapshot-isolated, read-only
+// projections (see sql_sandbox.go) that omit internal run/provider tables and
+// enforce strict seq <= cutoff visibility.
 package store
 
 import (
@@ -52,6 +55,7 @@ CREATE TABLE IF NOT EXISTS atom_turns (
 CREATE TABLE IF NOT EXISTS turn_meta (
   seq INTEGER PRIMARY KEY,
   id TEXT NOT NULL UNIQUE,
+  session_id TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL,
   author TEXT NOT NULL DEFAULT '',
   reply_to TEXT NOT NULL DEFAULT '',
@@ -62,6 +66,33 @@ CREATE TABLE IF NOT EXISTS turn_meta (
   top_terms TEXT NOT NULL DEFAULT '',
   atom_count INTEGER NOT NULL DEFAULT 0,
   part_count INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS events (
+  seq INTEGER PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE,
+  session_id TEXT NOT NULL DEFAULT '',
+  turn_seq INTEGER NOT NULL DEFAULT 0,
+  turn_id TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL,
+  tool_name TEXT NOT NULL DEFAULT '',
+  call_id TEXT NOT NULL DEFAULT '',
+  exit_code INTEGER NOT NULL DEFAULT 0,
+  has_exit INTEGER NOT NULL DEFAULT 0,
+  timestamp TEXT NOT NULL DEFAULT '',
+  bytes INTEGER NOT NULL DEFAULT 0,
+  body_sha TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_turn_seq ON events(turn_seq);
+CREATE INDEX IF NOT EXISTS events_session ON events(session_id, turn_seq);
+CREATE VIRTUAL TABLE IF NOT EXISTS events_fts USING fts5(
+  id UNINDEXED,
+  session_id UNINDEXED,
+  turn_id UNINDEXED,
+  kind,
+  tool_name,
+  content,
+  tokenize='porter unicode61'
 );
 CREATE TABLE IF NOT EXISTS value_postings (
   term TEXT NOT NULL,
@@ -207,6 +238,7 @@ func OpenFile(path string) (*Store, error) {
 	}
 	if !st.ReadOnly {
 		st.addRunColumns()
+		st.addTurnMetaColumns()
 		if err := st.migrateRecordsSearchKey(); err != nil {
 			db.Close()
 			return nil, fmt.Errorf("store: migrate records: %w", err)
@@ -276,6 +308,19 @@ func (s *Store) addRunColumns() {
 			_, _ = s.DB.Exec(`ALTER TABLE runs ADD COLUMN ` + c.name + ` ` + c.def)
 		}
 	}
+}
+
+// addTurnMetaColumns upgrades older turn_meta tables with session_id and
+// ensures the session index exists after the column is present.
+func (s *Store) addTurnMetaColumns() {
+	have := map[string]bool{}
+	for _, c := range s.strings(`SELECT name FROM pragma_table_info('turn_meta')`) {
+		have[c] = true
+	}
+	if !have["session_id"] {
+		_, _ = s.DB.Exec(`ALTER TABLE turn_meta ADD COLUMN session_id TEXT NOT NULL DEFAULT ''`)
+	}
+	_, _ = s.DB.Exec(`CREATE INDEX IF NOT EXISTS turn_meta_session ON turn_meta(session_id, seq)`)
 }
 
 // Close closes the database.
@@ -495,6 +540,8 @@ func (s *Store) Reset() error {
 		`DELETE FROM atoms_fts`,
 		`DELETE FROM atom_turns`,
 		`DELETE FROM turn_meta`,
+		`DELETE FROM events`,
+		`DELETE FROM events_fts`,
 		`DELETE FROM value_postings`,
 		`DELETE FROM key_history`,
 		`DELETE FROM rare_keys`,

@@ -25,6 +25,81 @@ func localReq(method, path string, body io.Reader) *http.Request {
 	return r
 }
 
+func TestWorkbenchDemoFlagsOneLiveAnswerAndOpensExactEvidence(t *testing.T) {
+	cfg := config.Default()
+	cfg.Root = t.TempDir()
+	e, err := engine.Create(cfg, "demo", "Test demo", "Synthetic test workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	if err := e.SeedWorkbenchDemo(); err != nil {
+		t.Fatal(err)
+	}
+	h := guard(newMux(e, true), allowedHosts(""))
+	request := func(method, path string, body io.Reader, code int, out any) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, localReq(method, path, body))
+		if w.Code != code {
+			t.Fatalf("%s %s: got %d, want %d (%s)", method, path, w.Code, code, w.Body.String())
+		}
+		if out != nil {
+			if err := json.Unmarshal(w.Body.Bytes(), out); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	var list struct{ Receipts []store.ReceiptSummary }
+	request("GET", "/api/receipts?summary=1", nil, http.StatusOK, &list)
+	if len(list.Receipts) != 3 {
+		t.Fatalf("want three saved answers, got %+v", list.Receipts)
+	}
+	for _, r := range list.Receipts {
+		if r.Status != "current" {
+			t.Fatalf("pre-update receipt should be current: %+v", r)
+		}
+	}
+	var result struct {
+		Alerts []engine.StaleAlert `json:"stale_alerts"`
+	}
+	update, err := json.Marshal(map[string]string{"body": engine.WorkbenchDemoUpdate})
+	if err != nil {
+		t.Fatal(err)
+	}
+	request("POST", "/api/append-turn", strings.NewReader(`{"body":"another update"}`), http.StatusBadRequest, nil)
+	request("POST", "/api/append-turn", bytes.NewReader(update), http.StatusOK, &result)
+	if len(result.Alerts) != 1 || result.Alerts[0].Question != "What is the database pool limit?" {
+		t.Fatalf("expected just the live database answer to be flagged, got %+v", result.Alerts)
+	}
+	if keys := result.Alerts[0].MatchedKeys; len(keys) != 1 || keys[0] != "key_value:pool_size" {
+		t.Fatalf("the silent update should match its cited setting without topic-word overlap, got %v", keys)
+	}
+	request("POST", "/api/append-turn", bytes.NewReader(update), http.StatusConflict, nil)
+	for _, r := range list.Receipts {
+		path := "/api/receipt/" + r.ID
+		var diff engine.ReceiptDiff
+		request("GET", path+"/diff", nil, http.StatusOK, &diff)
+		if !diff.OriginalVerified || !diff.SnapshotMatch || len(diff.VerifiedSpans) != 1 {
+			t.Fatalf("original should verify: %+v", diff)
+		}
+		if r.ID == result.Alerts[0].ReceiptID {
+			if diff.Receipt.Status != "stale" || len(diff.DeltaTurns) != 1 || diff.DeltaTurns[0].Body != engine.WorkbenchDemoUpdate ||
+				len(diff.Receipt.StaleTurns) != 1 || diff.Receipt.StaleTurns[0] != diff.DeltaTurns[0].ID {
+				t.Fatalf("expected a recorded trigger containing the update: %+v", diff)
+			}
+		} else if diff.Receipt.Status != "current" || len(diff.Receipt.StaleTurns) != 0 || (r.AsOfSeq > 0 && len(diff.DeltaTurns) != 0) {
+			t.Fatalf("control should retain its answer status: %+v", diff)
+		}
+		var evidence struct{ Text string }
+		request("GET", path+"/evidence/0", nil, http.StatusOK, &evidence)
+		if evidence.Text != diff.Receipt.AnswerText {
+			t.Fatalf("expected only the cited passage, got %q", evidence.Text)
+		}
+		request("GET", path+"/evidence/1", nil, http.StatusNotFound, nil)
+	}
+}
+
 // Another site's page cannot read the conversation or run a query through
 // the browser: the dashboard answers only under its own name, to its own
 // origin, and takes a body only as JSON.
@@ -122,6 +197,8 @@ func TestUIEndpoints(t *testing.T) {
 		"/api/receipt/" + rcpt.ID + "/diff",
 		"/api/runs",
 		"/api/stats",
+		"/api/sessions",
+		"/api/sessions/search?q=pool_size",
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, localReq("GET", path, nil))
@@ -163,6 +240,18 @@ func TestUIEndpoints(t *testing.T) {
 	h.ServeHTTP(w, localReq("GET", "/api/views?key=pool_size", nil))
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"20"`) {
 		t.Fatalf("GET /api/views failed: %d %s", w.Code, w.Body.String())
+	}
+
+	// POST /api/sql (valid SELECT succeeds; mutating SQL rejected with 400)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, localReq("POST", "/api/sql", bytes.NewBufferString(`{"sql":"SELECT id, role FROM turns WHERE seq = 1"}`)))
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "t000001") {
+		t.Fatalf("POST /api/sql SELECT failed: %d %s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, localReq("POST", "/api/sql", bytes.NewBufferString(`{"sql":"DROP TABLE turns"}`)))
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("POST /api/sql DROP TABLE expected 400, got %d %s", w.Code, w.Body.String())
 	}
 
 	// Seed an Atlas note on t1 + a silent key=value update in t3 + a superseded decision, then verify GET /api/atlas

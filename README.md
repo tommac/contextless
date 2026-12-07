@@ -23,9 +23,10 @@ Read every claim in this file at the level of evidence given here.
 | On public LongMemEval-S questions, the engine's packets answer at least as well as the whole history at about a third of the tokens | Stage 1 of a test with a fixed rule: 100 of 500 questions, the engine's own indexer, the benchmark's own judge | Observed on 100 public questions. Every arm is at the benchmark's ceiling, so the declared tests are undecided |
 | Session routing and reply adjacency raise source coverage on LongMemEval-S and LoCoMo | Replay scripts on public data, no model. On LongMemEval-S the Go engine's port of routing and query-grown packing gives the same count | Retrieval only |
 | Quote checking, independent review, worktree isolation, sizing and omission accounting behave as specified | The test suite, with scripted stand-ins for the model tools | Behaviour tested. Effect on answer quality not measured |
-| This is better than a tool that compacts | None yet. A synthetic 120-turn benchmark with a simulated compaction arm exists ([examples/public-benchmark/](examples/public-benchmark/README.md)), written by the same agent as the feature it tests | Not measured. No live head-to-head run exists |
+| Keeping raw tool events, snapshot-isolated read-only SQL/FTS5 (`cx sql`, `cx sessions`), and `cx evolve` 3-way split tuning improve both 1-pass retrieval and live answers over raw FTS5 and multi-step SQL | `Chronos-180` blind held-out (60 unseen questions): live answers 0.333 (`cx_base_900`) and 0.500 (`tardigrade_fts5`) to 0.983 (`cx_evolved_900`, Holm p 1.1e-8) at 1,179 input tokens; `cx_full` 1.000 against 0.750 `tardigrade_sql` (Holm p 1.2e-4) | Measured on blind-judged answers, two public synthetic corpora |
+| Zero-write `cx` beats iterative LLM compaction once cross-session supersession density outgrows the summary | `Chronos-180` (24 sessions, 60 held-out questions): `cx_evolved_900` 0.983 (0 write tokens) against 0.833 for real `gpt-5.4` rolling compaction (85,639 write tokens, Holm p 0.0039). On 6-session `Helios-120` (40 questions), rolling compaction (24,615 write tokens) tied `atlas_full` at 1.000 | Measured on blind-judged answers, synthetic engineering corpora; organic multi-week logs not tested yet |
 
-The two tests of the map used two private conversations. Their questions, packets and transcripts are not in this repository, so an outside reader cannot rerun them. The LongMemEval-S answer test uses public data: its rule, scripts, answers and judgments are in [reports/2026-11-28-longmemeval-answers/](reports/2026-11-28-longmemeval-answers/README.md) and can be rerun. The retrieval measurements and the replays use public data or synthetic fixtures and can be rerun too.
+The two tests of the map used two private conversations. Their questions, packets and transcripts are not in this repository, so an outside reader cannot rerun them. The LongMemEval-S answer test uses public data: its rule, scripts, answers and judgments are in [reports/2026-11-28-longmemeval-answers/](reports/2026-11-28-longmemeval-answers/README.md) and can be rerun. The multi-session tool-event, SQL and compaction answer tests use redistributable Apache-2.0 fixtures: their rule, scripts, answers and blind judgments are in [reports/2026-12-06-bitter-lesson-live-answers/](reports/2026-12-06-bitter-lesson-live-answers/README.md) and [examples/bitter-lesson-bench/](examples/bitter-lesson-bench/README.md) and can be rerun too.
 
 ## How this repository was written
 
@@ -35,7 +36,7 @@ The code and most of the documents were written with AI coding agents, directed 
 - Each number under [Measurements](#measurements) names the script or report it came from.
 - For both answer tests the questions, the arms and the pass rule were written down before the run. The first test's rule failed, and that result is reported first.
 - The code added on 2026-11-24 was reviewed twice, independently, and each review had to reproduce the defects it reported. The fixes have tests. The defects still open are under [Known defects](#known-defects).
-- Claude, Codex and Gemini each wrote parts. Gemini (Antigravity) wrote the fixes of 2026-11-30 for most of those defects, `cx sync`, the Delta-Guard check, the container recipe, the Go port of the routed packer and the synthetic benchmark, on 2026-11-30 and 2026-12-01, without model calls. That work was done in the private repository and moved here on 2026-12-02; its own description is in [docs/ROADMAP.md](docs/ROADMAP.md).
+- Claude, Codex and Gemini each wrote parts. Gemini (Antigravity) wrote the fixes of 2026-11-30 for most of those defects, `cx sync`, the Delta-Guard check, the container recipe, the Go port of the routed packer and the synthetic benchmark, on 2026-11-30 and 2026-12-01, without model calls. That work was done in the private repository and moved here on 2026-12-02; the Living Answers demo (`cx demo workbench`), raw tool-event sync, snapshot SQL/FTS5 (`cx sql`, `cx sessions`), `cx evolve` and the 2026-12-06 multi-session benchmarks followed in December 2026. Their descriptions are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Some folders hold reading material written with model assistance. They are sources and data, not findings: `research_notes/`, the two literature reports in `reports/`, the notes in `idea-vault/`, and the design proposals in the Obsidian study, which are that study's data. The [repository map](#repository-map) says which is which.
 
@@ -56,11 +57,18 @@ To install the binary alone, without the repository:
 go install github.com/tommac/contextless/cmd/cx@latest
 ```
 
-To try an editable design experiment, run `bin/cx demo creativity -out ./cache-workshop` after building. Open the directory in Obsidian, change a source assumption, then replay the old and new cache policies. The board retains the exact passage behind each revision. [Five-minute walkthrough](examples/creativity-demo/README.md) · [Working-prototype study](examples/obsidian/creativity-study5/README.md)
+To try an editable design experiment, run `bin/cx demo creativity -out ./cache-workshop` after building. Open the directory in Obsidian, change a source assumption, then replay the old and new cache policies. The board retains the exact passage behind each revision. [Five-minute walkthrough](examples/creativity-demo/README.md) · [Working-prototype study](examples/obsidian/creativity-study5/README.md). To inspect how a silent source correction flags a watched live answer while leaving an earlier snapshot receipt intact, run `bin/cx demo workbench` and open the local URL it prints.
 
-The replays below also start no model. The last one downloads three public Go API files.
+The replays below also start no model. The Go API replay downloads three public Go API files.
 
 ```sh
+# Raw tool-event sync, snapshot SQL isolation (24/24) and Chronos-180 cx evolve (30/60 -> 59/60, $0)
+python3 examples/bitter-lesson-bench/study.py --cx ./bin/cx
+python3 examples/bitter-lesson-bench/evolve_bench.py --cx ./bin/cx
+
+# Verify all 780 committed Chronos-180 & Helios-120 blind-judged answers, kappa and Holm p-values ($0)
+python3 reports/2026-12-06-bitter-lesson-live-answers/scripts/run_live_eval.py --verify-results
+
 # A scripted conversation in which a meeting is moved, with quote checks
 python3 examples/replay/run.py
 
@@ -108,9 +116,12 @@ bin/cx import arch-review ~/transcripts/session.jsonl
 # Or keep importing what is new in a session file or folder (Claude Code, Codex, JSONL or Markdown)
 bin/cx sync arch-review ~/.claude/projects/my-repo -watch
 
-# See the packet a question would get, and why each part is in it (no model call)
+# See the packet a question would get, why each part is in it, or query sessions and raw tool events by SQL (no model call)
 bin/cx packet arch-review -brief "What did we decide about WAL group commit latency?"
 bin/cx explain arch-review "What did we decide about WAL group commit latency?"
+bin/cx sessions arch-review list
+bin/cx sessions arch-review search "EADDRINUSE OR wal"
+bin/cx sql arch-review "SELECT session_id, COUNT(*) AS errs FROM events WHERE kind='error' GROUP BY session_id"
 
 # Import notes, list them, and try a request for paragraphs by hand
 bin/cx notes arch-review import notes.jsonl
@@ -130,10 +141,10 @@ docker build -t contextlessai . && docker run --rm contextlessai demo
 
 | Area | Commands |
 |---|---|
-| Conversation | `new`, `chat`, `say`, `retry`, `show`, `import`, `list`, `fork` (`-as-of` is experimental) |
+| Conversation | `new`, `chat`, `say`, `retry`, `show`, `import`, `sync` (`-watch`), `list`, `fork` (`-as-of` is experimental) |
 | Packets and notes | `packet` (`-brief`, `-adaptive`, `-pull`, `-ask`, `-json`), `explain`, `notes`, `index`, `reindex`, `pack` |
-| Stored queries | `query` (`-strict`, `-as-of`, `-resume`), `views` (experimental), `watch`, `stale`, `receipt`, `refresh` |
-| Measurement | `probe`, `floor`, `zoom`, `pull`, `compare` (`-yes`), `cache`, `gaps`, `tune`, `runs`, `stats`, `demo` |
+| Stored queries and SQL | `sql` (`-as-of`), `sessions` (`list\|search\|read`), `query` (`-strict`, `-as-of`, `-resume`), `views` (experimental), `watch`, `stale`, `receipt`, `refresh` |
+| Measurement | `probe`, `floor`, `zoom`, `pull`, `compare` (`-yes`), `cache`, `gaps`, `tune`, `evolve`, `runs`, `stats`, `demo` (`creativity`, `workbench`) |
 | Repositories and other tools | `attach`, `merge`, `resume`, `providers`, `serve -mcp`, `ui`, `obsidian export\|brief` |
 
 ## How it works
@@ -143,12 +154,13 @@ docker build -t contextlessai . && docker run --rm contextlessai demo
 ```text
 ~/.contextless/workspaces/<name>/        a Git repository
 ├── session.md          standing instructions and attached repositories
-├── turns/tNNNNNN.md    every message, word for word, never rewritten
+├── turns/tNNNNNN.md    every message, word for word, never rewritten (+ session_id)
+├── events/events.jsonl raw tool calls, shell outputs and errors, hash-checked
 ├── cards/tNNNNNN.md    a one-line catalog entry per turn, pinned to the turn's hash
 ├── decisions/de-*.md   decisions in force and the ones they replaced, each with a quote
 ├── facts/fa-*.md       stated facts, each with a quote, and which fact replaced which
 ├── notes/no-*.md       notes for the map, each kept only through quotes found in the turns
-└── .cx/state.db        SQLite search index, rebuilt from the files above
+└── .cx/state.db        SQLite search index (FTS5, sessions, events_fts, views), rebuilt from the files above
 ```
 
 The engine keeps five rules:
@@ -227,8 +239,8 @@ Whether plans or review improve answers has not been measured. `cx compare` exis
 These were added late, none has a retrieval or answer measurement, and several have defects listed below.
 
 - `cx explain` shows, for a question, which search proposed which paragraph, how the token budget was split, and how much of the prefix would be reused.
-- `cx query`, `watch`, `stale`, `refresh`, `views` and `fork` store a question with the condition its answer depends on, so that a later change can reopen it, and answer simple count and history questions by code.
-- `cx serve <workspace> -mcp` is an MCP server over stdio with 14 tools, including the map of notes (`cx_atlas_map`) and notes about past failures (`cx_failure_notes`). `cx ui` is a local page for inspecting packets and the map, limited to its own address and origin; `-writable` lets it append turns. `cx sync` imports what is new in a session file, once or with `-watch`. `cx obsidian` exports a workspace to an Obsidian vault and builds a packet from a canvas. There are also body packs (`cx pack`), weight tuning on probes (`cx tune`), and opt-in HTTP adapters for three vendor APIs.
+- `cx query`, `sql`, `sessions`, `watch`, `stale`, `refresh`, `views` and `fork` store a question with the condition its answer depends on, answer scoped count and history questions by code, and run read-only, snapshot-isolated SQLite/FTS5 queries (`-as-of`) over sessions, turns, paragraphs, raw tool events and negation-filtered `key_history`.
+- `cx serve <workspace> -mcp` is an MCP server over stdio with 18 tools, including session/SQL queries (`cx_sessions_*`), the map of notes (`cx_atlas_map`) and notes about past failures (`cx_failure_notes`). `cx ui` is a local page for inspecting packets, watched answers and the map, limited to its own address and origin; `-writable` lets it append turns. `cx sync` imports newly appended turns and raw tool events from Claude Code, Codex, JSONL or Markdown transcripts, once or with `-watch`, and `index_policy: manual|off` runs with zero write-time model calls. `cx obsidian` exports a workspace to an Obsidian vault and builds a packet from a canvas. There are also body packs (`cx pack`), weight tuning (`cx tune`), 3-way split hill-climbing selector optimization (`cx evolve`), and opt-in HTTP adapters for three vendor APIs.
 - `apps/macos` is a small SwiftUI window over the `cx` binary.
 
 ## Measurements
@@ -290,6 +302,29 @@ The first answer test on public data, and the first in which the engine's own in
 - **At the ceiling.** Every arm that sees the conversation scores 0.96 to 1.00. The map against no map was 1 to 0 on the questions where the arms differ, and the map against a packet of the same size 2 to 0. Neither test is decided, and at this accuracy 500 questions are unlikely to decide them.
 - **Smaller than the whole history, and no worse.** The engine's packets, about a third of the tokens, missed 0 to 2 questions. The whole history missed 4.
 - **Limits.** The audit dropped 22 answers whose readers ran `grep` or `sed` on their own packet, or whose answer came from a fallback model: 8 percent of two arms, above the 5 percent the rule allows, so stage 1 would not be trusted on its own. Counting those answers changes no conclusion. One reader, and a benchmark that this reader nearly saturates.
+
+### Multi-session tool logs, compaction and selector tuning (2026-12-06)
+
+Two public Apache-2.0 synthetic multi-session engineering corpora test raw tool-event sync, snapshot-isolated SQL/FTS5, `cx evolve` compiler optimization, and real iterative LLM compaction ([protocol, scripts and all 780 answers](reports/2026-12-06-bitter-lesson-live-answers/README.md); [zero-model benchmark](examples/bitter-lesson-bench/README.md)). `Chronos-180` has 24 sessions, 342 turns, 60 raw Bash/error tool events (about 95,000 tokens) and 180 questions across six failure families under a 900-token ranked cap: `cx evolve` tuned strictly on 60 Train + 60 Validation questions (0 model calls, stopping after 5 non-improving mutations), and only the 60 Locked Blind Held-Out questions entered live answer evaluation. `Helios-120` has 6 sessions, 120 turns (about 68,000 tokens) and 40 questions. Every live arm used `gpt-5.4-2026-03-05` as reader and was graded blind by Moonshot `kimi-code/k3.1-pro-highspeed` (disjoint vendor family) and `gpt-4o-2024-08-06`, which agreed on 540 of 540 `Chronos-180` verdicts (kappa 1.000) and 0.979 of `Helios-120` verdicts (kappa 0.941), with 0 dropped runs.
+
+| Study and arm | What the reader was given | n | Blind accuracy (`kimi` / `gpt-4o`) | Mean reader tokens | Mean calls | Write LLM tokens |
+|---|---|---:|---:|---:|---:|---:|
+| `Chronos-180` · `none` | The question only | 60 | 0.000 / 0.000 | 60 | 1.00 | 0 |
+| `cx_base_900` | Pre-evolve compiler, 900-token ranked cap | 60 | 0.333 / 0.333 | 1,125 | 1.00 | 0 |
+| `tardigrade_fts5` | 1-pass Porter FTS5 `sessions_search`, token-matched | 60 | 0.500 / 0.500 | 1,288 | 1.00 | 0 |
+| `tardigrade_sql` | Multi-step live `sessions_search`, `sessions_read` and raw SQL | 60 | 0.750 / 0.750 | 10,016 | 2.35 | 0 |
+| `compacted_llm` | Real iterative `gpt-5.4` rolling compaction (7 windows) | 60 | 0.833 / 0.833 | 5,592 | 1.00 | 85,639 |
+| `cx_evolved_900` | Post-`cx evolve` compiler, 900-token ranked cap | 60 | 0.983 / 0.983 | 1,179 | 1.00 | 0 |
+| `cx_full` | Post-`cx evolve` `cx say` with live `needs_recall` | 60 | 1.000 / 1.000 | 17,759 | 1.05 | 0 |
+| `Helios-120` · `tardigrade_sql` | Multi-step live `sessions_search`, `sessions_read` and raw SQL | 40 | 0.750 / 0.750 | 6,429 | 2.38 | 0 |
+| `cx_bitter_sql` | Zero-write `cx` with `key_supersede_tokens`, no notes | 40 | 0.975 / 0.950 | 10,310 | 1.00 | 0 |
+| `atlas_full` | Atlas notes, Delta-Guard and uncovered-turn lines | 40 | 1.000 / 1.000 | 16,137 | 1.00 | notes |
+| `compacted_llm` | Real iterative `gpt-5.4` rolling compaction (4 windows) | 40 | 1.000 / 1.000 | 2,529 | 1.00 | 24,615 |
+
+- **Offline tuning transferred 1-for-1 to held-out answers.** On `Chronos-180`, `cx evolve` converged after 18 zero-model steps (7 kept, 11 reverted), lifting offline held-out clean recovery from 20/60 (baseline) and 30/60 (Tardigrade FTS5) to 59/60. Live blind-judged answers matched those exact counts at fewer input tokens (1,179 against 1,288; 29 won, 0 lost against `tardigrade_fts5`, Holm p 1.12e-8). Allowing live recall (`cx_full`, 1.05 calls) reached 60/60, beating multi-round `tardigrade_sql` (45/60, 2.35 calls; 15 won, 0 lost, Holm p 1.22e-4).
+- **Where real LLM compaction holds up, and where it breaks.** On 6-session `Helios-120` (about 40 settings), real `gpt-5.4` rolling compaction spent 24,615 write tokens to maintain a 2,500-token bullet list and scored 40/40, tying `atlas_full` and falsifying the earlier 14/40 heuristic simulation at that scale. On 24-session `Chronos-180` (over 180 competing subsystems, error codes, tickets and terse `key=new_val` maintenance updates), the same rolling compactor spent 85,639 write tokens and dropped to 0/10 on zero-overlap supersessions (50/60 overall), losing 9 to 0 to zero-write `cx_evolved_900` (Holm p 0.00391) at 4.7 times fewer reader tokens.
+- **Model-free SQL and isolation checks.** `examples/bitter-lesson-bench/study.py` also verifies 24 deterministic queries across 12 Claude Code and Codex session files (6/6 tool-only facts, 6/6 cross-session SQL counts, 6/6 negated-lure supersessions, 6/6 `-as-of` historical cutoffs) against 6/24 for unscoped FTS5, plus 6/6 adversarial SQL and snapshot-isolation checks.
+- **Limits.** Both corpora are synthetic engineering archives rather than organic multi-week human transcripts, so their failure families are cleaner than messy real logs. One answering model (`gpt-5.4-2026-03-05`) wrote the answers in this run, and models did the judging.
 
 ### Retrieval only, on public data
 
@@ -354,12 +389,12 @@ Most of the correctness defects were fixed on 2026-11-28 and 2026-11-30, each wi
 
 - **Two conversations, one author.** Both tests of the map draw on the same two long private conversations. Nothing here shows the map's gain on another person's work, another domain or another language. The public LongMemEval-S test has not repeated it, because every arm there is at the ceiling.
 - **The map's gain is not independently reproducible yet.** The data of the two tests that showed it is private. The LongMemEval-S test can be rerun by anyone, but it is too easy for this reader to separate the arms. A harder public set is the missing piece.
-- **Models judging models.** The answers and the first judge are the same model, and the second judge is a sibling. Agreement was high (kappa 0.889 and 0.840) and the controls behaved (0.000, and above 0.98), which bounds leniency but not shared blind spots. No person graded an answer.
-- **One answering model.** All answers are from Claude Opus 5.5 at medium effort. Other models may use a map differently.
-- **The notes were written apart.** In the two tests of the map, separate writers read long stretches at once. The engine's own indexer wrote the notes only in the LongMemEval-S test, where the arms did not separate. Whether a model asks for paragraphs without being offered the step is untested.
-- **Size and selection are not fully separated.** The map packet is about twice the size of the map-off packet. Search filled to 35,000 tokens scored lower than both, and the whole conversation lower than the map, but no arm holds 58,000 tokens of search results.
-- **The held-out questions are spent.** All 150 have been answered, so they are development data for anything that follows.
-- **No comparison with compaction.** The premise is argued, and the parts are measured against search and against the whole conversation, but no run compares this with a compacting tool on the same work.
+- **Models judging models.** In the private map tests, the answers and the first judge were the same model, and the second judge was a sibling (kappa 0.889 and 0.840). In the 2026-12-06 multi-session tests, the primary blind judge (`kimi-code/k3.1-pro-highspeed`) comes from a disjoint vendor family from the reader (`gpt-5.4-2026-03-05`) and agreed with `gpt-4o-2024-08-06` at kappa 1.000 and 0.941. Even so, no person graded an answer.
+- **One answering model per study.** The private map tests and LongMemEval-S used Claude Opus 5.5; the 2026-12-06 multi-session tests used `gpt-5.4-2026-03-05`. Smaller or open-weight models may use maps, SQL or recall differently.
+- **The notes were written apart.** In the two private tests of the map and `Helios-120` `atlas_full`, separate writers or fixtures supplied the notes. The engine's own indexer wrote the notes in the LongMemEval-S test, where the arms did not separate; `Chronos-180`'s zero-write arms use no notes and test unprompted `cx say` recall.
+- **Size and selection in the map tests.** In the private map tests, the map packet is about twice the size of the map-off packet, and no arm there holds 58,000 tokens of search results. The `Chronos-180` `cx_evolved_900` test fixes this for the zero-write selector by matching input tokens below 1,200.
+- **The held-out questions are spent.** All 150 private questions and the 100 multi-session questions of 2026-12-06 have been answered, so future changes need fresh held-out data.
+- **Compaction tested on synthetic logs only.** The 2026-12-06 evaluation compares zero-write `cx` head-to-head against real iterative `gpt-5.4` rolling compaction on 6-session and 24-session synthetic engineering corpora, but no run yet compares against a vendor CLI's built-in compactor on organic multi-week human sessions.
 
 ## Related work
 
@@ -376,6 +411,7 @@ The numbers in this table are the cited papers' own and were not rerun here.
 | [TallyMem](https://arxiv.org/abs/2610.19474) (Yang et al., 2026), [Evergreen](https://arxiv.org/abs/2604.26180) (Lee et al., 2026) and [DBToaster](https://arxiv.org/abs/1207.0137) (Ahmad et al., 2012) | Counting by code over a kept source log; checking claims about aggregates; keeping views current incrementally | `cx query` answers scoped counts by code and withholds an answer when the index lags or a record's scope is unknown |
 | [Dense X](https://arxiv.org/abs/2312.06648) (Chen et al., 2023), [RAPTOR](https://arxiv.org/abs/2401.18059) (Sarthi et al., 2024) and [HippoRAG](https://arxiv.org/abs/2405.14831) (Gutiérrez et al., 2024) | Smaller retrieval units, a tree of summaries, a graph walked with personalized PageRank | Paragraphs here are exact byte ranges, not rewritten propositions. The upper levels (cards, the map) only point |
 | [Don't Break the Cache](https://arxiv.org/abs/2601.06007) (Lumer et al., 2026) and [Token Reduction Is Not Cost Reduction](https://arxiv.org/abs/2607.12161) (Weinberger and Hozez, 2026) | Prompt caching cut cost by 27.8 to 81.4 percent across the models and strategies in the first paper's Table 2. In the second, compressing tool output cut tokens and raised the bill | The packet order described above, and cost reported with cache reads counted |
+| [The Bitter Lesson for Agent Memory / Tardigrade](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) (Kumar / Hatchery, Dec 2026) | Append-only raw SQLite event log plus query-time `sessions_list`, `sessions_search`, `sessions_read` and `sessions_query` (SQL and FTS5) with zero write-time LLM calls (85.7% at \$4.73 against 70.7% at \$96.21 on DolphinBench) | `cx` adopts lossless tool-event sync (`events/events.jsonl` + `events_fts`), all four session/SQL primitives (`cx sql`, `cx sessions`, `sql` recall, MCP `cx_sessions_*`) and `index_policy: manual\|off`, and adds `seq <= cutoff` snapshot SQLite isolation, negation-aware `key_history`, and `cx evolve` compiler tuning |
 
 More sources, with their context, are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [reports/2026-11-20-large-memory/README.md](reports/2026-11-20-large-memory/README.md).
 

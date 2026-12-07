@@ -16,6 +16,9 @@ import (
 // waits for it: until a turn has a card, it is found by recency and full
 // text, and its catalog line is its opening words.
 func (e *Engine) IndexAsync(ctx context.Context) {
+	if !e.Cfg.AutoIndex() {
+		return
+	}
 	e.bg.Add(1)
 	go func() {
 		defer e.bg.Done()
@@ -31,6 +34,9 @@ func (e *Engine) IndexAsync(ctx context.Context) {
 // card and applies its ledger operations. It returns how many turns got
 // cards.
 func (e *Engine) IndexPending(ctx context.Context) (int, error) {
+	if e.Cfg.IndexDisabled() {
+		return 0, nil
+	}
 	e.indexMu.Lock()
 	defer e.indexMu.Unlock()
 	turns, err := e.V.Turns()
@@ -418,6 +424,7 @@ func buildTurnIndexRows(t vault.Turn, c *vault.Card, withAtoms bool) (store.Rec,
 	meta := store.TurnMeta{
 		Seq:       t.Seq,
 		ID:        t.ID,
+		SessionID: t.SessionID,
 		Role:      t.Role,
 		Author:    t.Author,
 		ReplyTo:   t.ReplyTo,
@@ -643,6 +650,44 @@ func (e *Engine) Reindex() error {
 	}
 	if err := flush(); err != nil {
 		return err
+	}
+	if evs, eerr := e.V.Events(); eerr != nil {
+		return eerr
+	} else if len(evs) > 0 {
+		rows := make([]store.EventRow, 0, len(evs))
+		for _, ev := range evs {
+			ec, hasExit := 0, false
+			if ev.ExitCode != nil {
+				ec, hasExit = *ev.ExitCode, true
+			}
+			rows = append(rows, store.EventRow{
+				Seq:       ev.Seq,
+				ID:        ev.ID,
+				SessionID: ev.SessionID,
+				TurnSeq:   ev.TurnSeq,
+				TurnID:    ev.TurnID,
+				Kind:      ev.Kind,
+				ToolName:  ev.ToolName,
+				CallID:    ev.CallID,
+				ExitCode:  ec,
+				HasExit:   hasExit,
+				Timestamp: ev.Timestamp,
+				Bytes:     ev.Bytes,
+				BodySHA:   ev.BodySHA,
+				Content:   ev.Content,
+			})
+			if len(rows) >= batchSize {
+				if berr := e.S.BatchWriteEvents(rows); berr != nil {
+					return berr
+				}
+				rows = rows[:0]
+			}
+		}
+		if len(rows) > 0 {
+			if berr := e.S.BatchWriteEvents(rows); berr != nil {
+				return berr
+			}
+		}
 	}
 	if withAtoms {
 		if err := e.S.SetMeta("value_postings_ver", "1"); err != nil {

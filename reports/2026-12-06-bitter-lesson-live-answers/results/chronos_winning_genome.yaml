@@ -1,0 +1,16 @@
+adaptive_pack: false
+atom_value_top: 2
+auto_reply_window: true
+event_recall_tokens: 320
+event_top_k: 3
+key_supersede_tokens: 360
+lane_weights:
+    episode: 0.75
+    exact: 1
+    full_text: 0.85
+    rare_bridge: 0.85
+    value: 1
+    working_set: 0.5
+rare_bridge_top: 4
+rrf_k: 100
+session_route: true

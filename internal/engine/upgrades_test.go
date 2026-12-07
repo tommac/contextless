@@ -121,7 +121,7 @@ func TestLivingAnswersRefreshDeltaResume(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(refreshBrief, "pool_size=64") || !strings.Contains(refreshBrief, "Prior verified answer") {
+	if !strings.Contains(refreshBrief, "pool_size=64") || !strings.Contains(refreshBrief, "Prior recorded answer") {
 		t.Fatalf("refresh brief missing expected delta resume content:\n%s", refreshBrief)
 	}
 	if updated.ParentID != rcpt.ID || !strings.Contains(o.Answer, "64") {

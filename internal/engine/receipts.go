@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -36,8 +37,21 @@ type ReceiptDiff struct {
 	CurrentRoot       string        `json:"current_root"`
 	DeltaTurns        []vault.Turn  `json:"delta_turns,omitempty"`
 	VerifiedQuotes    []string      `json:"verified_quotes,omitempty"`
+	VerifiedSpans     []ReceiptSpan `json:"verified_spans,omitempty"`
 	VerificationNotes []string      `json:"verification_notes,omitempty"`
 }
+
+// ReceiptSpan identifies a verified citation without sending its complete text.
+type ReceiptSpan struct {
+	Index   int    `json:"index"`
+	Turn    string `json:"turn"`
+	BodySHA string `json:"body_sha"`
+	Start   int    `json:"start"`
+	End     int    `json:"end"`
+	Preview string `json:"preview"`
+}
+
+const receiptKeyValue = "key_value"
 
 // CreateReceipt saves a snapshot-bound Query Receipt in SQLite and under
 // artifacts/receipts/<id>.json. Set asOfSeq > 0 for a historical cutoff
@@ -110,6 +124,10 @@ func derivePredicates(e *Engine, question, answerText string, evidence []store.R
 		out = append(out, store.ReceiptPredicate{Kind: kind, Key: key, Value: val})
 	}
 	for _, p := range extra {
+		// Rebuild this derived predicate against the new answer and verified spans.
+		if p.Kind == receiptKeyValue {
+			continue
+		}
 		add(p.Kind, p.Key, p.Value)
 	}
 	// Content words of the question watch for future turns discussing the same subject.
@@ -153,9 +171,25 @@ func derivePredicates(e *Engine, question, answerText string, evidence []store.R
 	for _, v := range packet.Values(answerText) {
 		add("value", v, "")
 	}
+	answerValues := map[string]string{}
+	for _, a := range store.ExtractKeyAssertions(0, 0, answerText) {
+		answerValues[a.Key] = a.RawValue
+	}
 	for _, ev := range evidence {
 		if ev.Turn != "" {
 			add("source_turn", ev.Turn, ev.BodySHA)
+		}
+		if len(answerValues) == 0 {
+			continue
+		}
+		text, err := e.verifyReceiptEvidence(ev)
+		if err != nil {
+			continue
+		}
+		for _, a := range store.ExtractKeyAssertions(0, 0, text) {
+			if answerValues[a.Key] == a.RawValue {
+				add(receiptKeyValue, a.Key, a.RawValue)
+			}
 		}
 	}
 	return out
@@ -193,9 +227,14 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 	}
 	pureQuestion := isPureInterrogativeTurn(newTurn)
 	var pairs [][2]string
+	newValues := map[string]string{}
 	turnWords := packet.ContentWords(newTurn.Body)
 	turnVals := packet.Values(newTurn.Body)
 	if !pureQuestion {
+		for _, a := range store.ExtractKeyAssertions(newTurn.Seq, 0, newTurn.Body) {
+			newValues[a.Key] = a.RawValue
+			pairs = append(pairs, [2]string{receiptKeyValue, a.Key})
+		}
 		for w := range turnWords {
 			pairs = append(pairs, [2]string{"term", w})
 		}
@@ -255,6 +294,11 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 		hasEntityMatch := false
 		for _, p := range r.Predicates {
 			switch p.Kind {
+			case receiptKeyValue:
+				if value, ok := newValues[p.Key]; ok && value != p.Value {
+					reasons = append(reasons, fmt.Sprintf("cited setting %s has a different value in %s (%q → %q)", p.Key, newTurn.ID, p.Value, value))
+					matchedKeys = append(matchedKeys, receiptKeyValue+":"+p.Key)
+				}
 			case "fact":
 				if supFactSet[p.Key] {
 					reasons = append(reasons, fmt.Sprintf("watched fact %s was superseded by %s", p.Key, newTurn.ID))
@@ -353,9 +397,41 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 	return alerts, nil
 }
 
-// DiffReceiptSince verifies a receipt's original evidence byte-for-byte against
-// the immutable vault and returns only the new turns arriving after its
-// snapshot that affect its predicates (zero model calls).
+// OpenReceiptEvidence rechecks one recorded citation and returns its exact span.
+func (e *Engine) OpenReceiptEvidence(receiptID string, index int) (string, error) {
+	if e.S == nil {
+		return "", fs.ErrNotExist
+	}
+	r, ok, err := e.S.GetReceipt(receiptID)
+	if err != nil {
+		return "", err
+	}
+	if !ok || index < 0 || index >= len(r.Evidence) {
+		return "", fs.ErrNotExist
+	}
+	return e.verifyReceiptEvidence(r.Evidence[index])
+}
+
+func (e *Engine) verifyReceiptEvidence(ev store.ReceiptEvidence) (string, error) {
+	t, err := e.V.Turn(ev.Turn)
+	if err != nil {
+		return "", fmt.Errorf("%s unreadable: %w", ev.Turn, err)
+	}
+	anc := vault.EvidenceAnchor{Turn: ev.Turn, BodySHA: ev.BodySHA, Start: ev.Start, End: ev.End, Seg: ev.Seg, AtomRef: ev.AtomRef}
+	txt, ok := vault.VerifyAnchor(t.Body, t.BodySHA, anc)
+	if !ok || ev.BodySHA == "" || ev.BodySHA != t.BodySHA {
+		return "", fmt.Errorf("anchor %s[%d:%d] failed SHA/range verification", ev.Turn, ev.Start, ev.End)
+	}
+	quote := strings.Join(strings.Fields(ev.Quote), " ")
+	// Existing receipts may store the 180-rune display excerpt, including its ellipsis.
+	if quote != "" && !strings.Contains(strings.Join(strings.Fields(txt), " "), quote) && quote != oneLine(txt, 180) {
+		return "", fmt.Errorf("anchor %s[%d:%d] does not contain the recorded quote", ev.Turn, ev.Start, ev.End)
+	}
+	return txt, nil
+}
+
+// DiffReceiptSince verifies original evidence against the vault and returns
+// recorded triggers and related post-snapshot search hits without a model.
 func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
 	r, ok, err := e.S.GetReceipt(receiptID)
 	if err != nil {
@@ -373,29 +449,17 @@ func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
 		d.VerificationNotes = append(d.VerificationNotes, "snapshot root differs from recorded receipt root")
 	}
 	// Verify every recorded evidence anchor byte-for-byte on disk.
-	for _, ev := range r.Evidence {
-		t, terr := e.V.Turn(ev.Turn)
-		if terr != nil {
+	for i, ev := range r.Evidence {
+		txt, err := e.verifyReceiptEvidence(ev)
+		if err != nil {
 			d.OriginalVerified = false
-			d.VerificationNotes = append(d.VerificationNotes, fmt.Sprintf("%s unreadable: %v", ev.Turn, terr))
+			d.VerificationNotes = append(d.VerificationNotes, err.Error())
 			continue
 		}
-		anc := vault.EvidenceAnchor{Turn: ev.Turn, BodySHA: ev.BodySHA, Start: ev.Start, End: ev.End, Seg: ev.Seg, AtomRef: ev.AtomRef}
-		// Evidence is verified only if it names the body it was taken from
-		// and the quote recorded with it is still inside its span (the span
-		// may be the whole paragraph around the quote). A span with no hash
-		// and any quote at all used to pass on its byte range alone.
-		txt, ok := vault.VerifyAnchor(t.Body, t.BodySHA, anc)
-		if ok && (ev.BodySHA == "" || (strings.TrimSpace(ev.Quote) != "" &&
-			!strings.Contains(strings.Join(strings.Fields(txt), " "), strings.Join(strings.Fields(ev.Quote), " ")))) {
-			ok = false
-		}
-		if ok {
-			d.VerifiedQuotes = append(d.VerifiedQuotes, fmt.Sprintf("%s [%d:%d]: %s", ev.Turn, ev.Start, ev.End, oneLine(txt, 140)))
-		} else {
-			d.OriginalVerified = false
-			d.VerificationNotes = append(d.VerificationNotes, fmt.Sprintf("anchor %s[%d:%d] failed SHA/range verification", ev.Turn, ev.Start, ev.End))
-		}
+		preview := oneLine(txt, 140)
+		d.VerifiedQuotes = append(d.VerifiedQuotes, fmt.Sprintf("%s [%d:%d]: %s", ev.Turn, ev.Start, ev.End, preview))
+		d.VerifiedSpans = append(d.VerifiedSpans, ReceiptSpan{Index: i, Turn: ev.Turn,
+			BodySHA: ev.BodySHA, Start: ev.Start, End: ev.End, Preview: preview})
 	}
 	d.CurrentSeq, d.CurrentRoot, _ = e.S.SnapshotRoot(0)
 	// Collect delta turns after r.SnapshotSeq (respecting historical AsOfSeq).
@@ -425,10 +489,13 @@ func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
 			ids = append(ids, id)
 		}
 		sort.Strings(ids)
-		if loaded, lerr := e.V.TurnsByIDs(ids); lerr == nil {
-			for _, id := range ids {
-				d.DeltaTurns = append(d.DeltaTurns, loaded[id])
+		for _, id := range ids {
+			t, err := e.V.Turn(id)
+			if err != nil {
+				d.VerificationNotes = append(d.VerificationNotes, fmt.Sprintf("later record %s unreadable: %v", id, err))
+				continue
 			}
+			d.DeltaTurns = append(d.DeltaTurns, t)
 		}
 	}
 	return d, nil
@@ -478,7 +545,7 @@ func (e *Engine) RefreshReceipt(ctx context.Context, receiptID string) (store.Re
 		return old, outcome{}, fmt.Errorf("receipt %s is pinned to historical cutoff seq %d and does not refresh", old.ID, old.AsOfSeq)
 	}
 	var deltaText strings.Builder
-	fmt.Fprintf(&deltaText, "Prior verified answer (snapshot seq %d, root %s):\n%s\n\nVerified original evidence:\n",
+	fmt.Fprintf(&deltaText, "Prior recorded answer (snapshot seq %d, root %s):\n%s\n\nVerified original evidence excerpts:\n",
 		old.SnapshotSeq, short(old.SnapshotRoot), old.AnswerText)
 	for _, q := range diff.VerifiedQuotes {
 		fmt.Fprintf(&deltaText, "- %s\n", q)
@@ -512,7 +579,7 @@ func (e *Engine) RefreshReceipt(ctx context.Context, receiptID string) (store.Re
 		Extra:     []packet.Item{deltaItem},
 		Instructions: func(id string) string {
 			return fmt.Sprintf(`You are resuming a previously answered question after new records arrived in the archive.
-The prior verified answer, its verified evidence, and the exact new turns since its snapshot are under "Supplied records".
+The prior recorded answer, its verified evidence excerpts, and exact later turns are under "Supplied records".
 State clearly whether the answer changed, what exact new turn/statement changed it (or why the prior answer still stands), and note any remaining unresolved scope.
 If you need an earlier turn not shown here, return status needs_recall with recall_ids, recall_queries, or recall_ops.
 Status completed with the updated reply in `+"`answer`"+`. Set run_id to "%s". Fill every field you do not use with an empty string or an empty array.`, id)
