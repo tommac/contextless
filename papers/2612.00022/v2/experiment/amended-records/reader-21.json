@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "c3b23bfa025ae0": "Ed Sheeran.",
+    "ca7cba37739b88": "Winning a championship.",
+    "e1350fb7c9f538": "A movie script shown on the big screen for the first time on October 23, 2022.",
+    "ed09c8d6ce95a3": "They volunteered at a pet shelter."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "9843867e533f3844bc2ffc815855c8fbe119a1ffe84da7be6f0ee18ddca1773c",
+  "usage": {
+    "input_tokens": 11090,
+    "output_tokens": 144
+  }
+}

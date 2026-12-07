@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "1db6c7846138a2": "John made his first mobile game, scheduled to launch in October 2022.",
+    "4af6664fa11ea9": "February 2023, before his update on 8 February.",
+    "8c9b9511e05184": "Andrew is taking Scout, Toby, and Buddy to an agility class.",
+    "d5927804443b6d": "Veterans and their families."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "3eb8c3fb3aa52a6d4b52baf8ad6a91c7cc31e437eb8439230d6c893546d3d32b",
+  "usage": {
+    "input_tokens": 11198,
+    "output_tokens": 145
+  }
+}

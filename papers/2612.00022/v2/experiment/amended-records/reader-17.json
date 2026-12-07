@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "154faec2dff66a": "October 2023.",
+    "409bb4dba9c177": "The week before July 7, 2023.",
+    "63a3af27a0aa2f": "The film's score.",
+    "d0798b81d1ffc5": "September 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "262401f9ea0507a53aebc0e4ba9fed33e5ca34a7b83ed909aace570eb274dc92",
+  "usage": {
+    "input_tokens": 11133,
+    "output_tokens": 227
+  }
+}

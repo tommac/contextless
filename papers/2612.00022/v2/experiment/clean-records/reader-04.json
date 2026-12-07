@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "96595b1a21630a": "unknown",
+    "a51ca259042bd4": "Her cousin had to leave her previous place and find a new home in a hurry, which was stressful.",
+    "a79320b6dd6c06": "unknown",
+    "c1ff992bec0165": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "e6bf50e18d7c4d1999b31d4c1aa9b12ee7624d65e4329caf5ad1be690105adb2",
+  "usage": {
+    "input_tokens": 10895,
+    "output_tokens": 138
+  }
+}

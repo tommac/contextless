@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "011cf83ea1a66e": "The week before July 9, 2023.",
+    "73872bc1289a86": "A vibrant rainbow sidewalk for Pride Month.",
+    "a9f217b03a551f": "unknown",
+    "b7d020e76b72a4": "They volunteered at a pet shelter and spent time with the animals."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "d4f95033fb6117d3436aee376546ee85015fc021cf1c9fa3802a10a523bd626b",
+  "usage": {
+    "input_tokens": 11137,
+    "output_tokens": 200
+  }
+}

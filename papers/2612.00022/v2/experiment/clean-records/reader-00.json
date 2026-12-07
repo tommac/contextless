@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "3b36ed97f6fb1e": "A basketball signed by his favorite player.",
+    "62e76feeebcb13": "unknown",
+    "6fefdc8d44e8a5": "Freedom to dance without worrying what others think, follow her passions, and express herself.",
+    "c8a6c1bacccb5b": "September 2022."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "13f5d830fd19ab87505525c147716ac11edf9a671c37689edababf8a46e82c01",
+  "usage": {
+    "input_tokens": 10906,
+    "output_tokens": 92
+  }
+}

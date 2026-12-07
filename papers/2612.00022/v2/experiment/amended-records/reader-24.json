@@ -1,0 +1,14 @@
+{
+  "answers": {
+    "01011378246882": "Chess.",
+    "398138335b7835": "By July 9, 2023.",
+    "8966127ef094ce": "January 5, 2024."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "5e2d0fdeee8abf425477b160b9c0a23e7ea3a89c2759a85ed1d11dd5caca7b2c",
+  "usage": {
+    "input_tokens": 10810,
+    "output_tokens": 160
+  }
+}

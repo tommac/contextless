@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "150dbdc3413900": "The week before July 7, 2023.",
+    "2e11a03bdd98ae": "September 2022.",
+    "48ce52d5c5c4a2": "February 2023.",
+    "7b1b69821f988b": "Take Scout, Toby, and Buddy to a nearby park for fun and fresh air."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "0460b7648a05ecd6ff318f8ed44d6dc28cf6c8adb85438518de7d2ad585d8683",
+  "usage": {
+    "input_tokens": 11032,
+    "output_tokens": 174
+  }
+}

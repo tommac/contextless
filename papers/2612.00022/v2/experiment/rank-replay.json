@@ -1,0 +1,9 @@
+{
+  "pub_commit": "c6f5687810a324de3fdbb0e24d9f7cffe5293f36",
+  "current_commit": "f875c4c75eb0cd0e94dfaf072c87bb8798bf551a",
+  "identical_question_count": 80,
+  "identical_packet_records": 160,
+  "archived_case_manifest_sha256": "b21b7d45de7ebb7473daaf2b1a7e5a325af0daa5353907f628b67bc64dbb253d",
+  "current_case_manifest_sha256": "85dc329c8e0a4cfc687491c576a9e750f6fb47d562c2f12a5e2f83fcd57c353e",
+  "all_packet_fields_match": true
+}

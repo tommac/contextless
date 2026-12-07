@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "075bbe774e805a": "unknown",
+    "07d4081b39462d": "Winning a championship.",
+    "c08f4dc8dabe18": "19 October, 2022.",
+    "f7b79e0d64a59b": "He digs deeper into his music to capture feelings inspired by people's struggles."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "463d616d0ac00bcac915844643055e67674274e0be65feb454f0633fdb2edd5c",
+  "usage": {
+    "input_tokens": 10860,
+    "output_tokens": 277
+  }
+}

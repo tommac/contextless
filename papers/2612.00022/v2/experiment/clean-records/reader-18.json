@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "6381c8635bdbc1": "A family outing or a special outing with Melanie to catch up and explore nature.",
+    "6a314842c00c58": "Bring it on Home",
+    "7054603fe670ec": "Growth, improvement, and greater confidence through mentoring.",
+    "ec44a0057be096": "Take them to a nearby park to have fun and get fresh air."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "e0bd7916ed3a64562908c8afc14a9b8203295b536f2d1ee27c542fc1543eb17b",
+  "usage": {
+    "input_tokens": 10993,
+    "output_tokens": 131
+  }
+}

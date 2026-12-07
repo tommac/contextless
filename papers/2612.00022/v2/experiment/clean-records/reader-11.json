@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "3ed953541e8000": "Helping lost tourists is becoming a recurring theme in Evan's life.",
+    "7a25dbeac8e0f7": "unknown",
+    "9e66f6033ece83": "unknown",
+    "cf1fd264a7a943": "Gina says the studio looks amazing."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "0436aff392b977250db4dc5da3dcbdb4d9caa1a4d5fb50e781ab81b64ad8b358",
+  "usage": {
+    "input_tokens": 10936,
+    "output_tokens": 204
+  }
+}

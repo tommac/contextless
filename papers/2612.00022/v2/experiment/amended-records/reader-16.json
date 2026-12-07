@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "4b9b88382158eb": "He published his first graphic novel in September 2022.",
+    "917d2f02e7bb1a": "Surfing.",
+    "9f0b17655770c0": "Painting.",
+    "fa1ae3c0ae8b17": "Games, taking turns playing."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "98b5d86f7a857d1bf356005d2b00fe544e2a335d0cd4238bdee68ff6aff5f3e0",
+  "usage": {
+    "input_tokens": 11153,
+    "output_tokens": 121
+  }
+}

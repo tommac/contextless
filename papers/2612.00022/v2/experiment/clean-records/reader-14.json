@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "51f8723cac9480": "A service-focused online group.",
+    "a455affbbcd3af": "The news that he was getting married.",
+    "a97e5ca729a17b": "The week before 22 August 2022.",
+    "b759715aa62947": "unknown"
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "edb6979bc24f3069f97bce8a43d6f2daf5d1d2d35ce6ba46780bcf4238e75e52",
+  "usage": {
+    "input_tokens": 10958,
+    "output_tokens": 133
+  }
+}

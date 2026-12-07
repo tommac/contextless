@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "398097017ba1a2": "Winning a championship.",
+    "449ef305fd1ff7": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+    "b5c57451180121": "February 2023; the performance had taken place by February 8.",
+    "e4d607c3ca224e": "San Francisco."
+  },
+  "family": "openai",
+  "model": "gpt-6.1-sol",
+  "request_sha256": "292e42d15abaa61c7a812ed1c37f1cb2b5ec7fdc0da61962d268d100f5e6d7b9",
+  "usage": {
+    "input_tokens": 11141,
+    "output_tokens": 140
+  }
+}

@@ -245,6 +245,8 @@ These were added late, none has a retrieval or answer measurement, and several h
 
 ## Measurements
 
+The [revised research paper and reproducible reader study](papers/2612.00022/v2/README.md) report final answers on LoCoMo, review of amended evidence, and verification against historical time-zone releases.
+
 Two kinds of number appear below and they are kept apart. Packet coverage asks whether the needed text reached the prompt. Answer quality asks whether a model then stated it.
 
 ### Answer test, 30 questions (2026-11-25)

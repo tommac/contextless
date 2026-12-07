@@ -1,0 +1,11 @@
+{
+  "answers": {
+    "check": "ready"
+  },
+  "family": "openai",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 11305,
+    "output_tokens": 9
+  }
+}

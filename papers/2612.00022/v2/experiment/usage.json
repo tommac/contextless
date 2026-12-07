@@ -1,0 +1,30 @@
+{
+  "clean-records": {
+    "reader": {
+      "accepted_batches": 21,
+      "distinct_inputs": 80,
+      "input_tokens": 228932,
+      "output_tokens": 3043
+    },
+    "judge": {
+      "accepted_batches": 27,
+      "distinct_inputs": 105,
+      "input_tokens": 311971,
+      "output_tokens": 1793
+    }
+  },
+  "amended-records": {
+    "reader": {
+      "accepted_batches": 26,
+      "distinct_inputs": 100,
+      "input_tokens": 288346,
+      "output_tokens": 4053
+    },
+    "judge": {
+      "accepted_batches": 26,
+      "distinct_inputs": 102,
+      "input_tokens": 304794,
+      "output_tokens": 2334
+    }
+  }
+}

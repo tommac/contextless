@@ -1,0 +1,3349 @@
+{
+  "distinct_judge_inputs": 102,
+  "distinct_reader_inputs": 100,
+  "rows": [
+    {
+      "alias": false,
+      "answer": {
+        "always": "Hozier.",
+        "current": "Hozier.",
+        "frozen": "Ed Sheeran.",
+        "paper": "Hozier.",
+        "scoped": "Hozier."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "807decd65729cd",
+        "current": "807decd65729cd",
+        "frozen": "da40c1167ddb70",
+        "paper": "807decd65729cd",
+        "scoped": "807decd65729cd"
+      },
+      "packet_bytes": {
+        "always": 496,
+        "current": 496,
+        "frozen": 490,
+        "paper": 496,
+        "scoped": 496
+      },
+      "packet_sha256": {
+        "always": "3439e0a53bb44c44e990a4612f62924779a2b5efc48d8565ca7e5407d663cf7c",
+        "current": "3439e0a53bb44c44e990a4612f62924779a2b5efc48d8565ca7e5407d663cf7c",
+        "frozen": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48",
+        "paper": "3439e0a53bb44c44e990a4612f62924779a2b5efc48d8565ca7e5407d663cf7c",
+        "scoped": "3439e0a53bb44c44e990a4612f62924779a2b5efc48d8565ca7e5407d663cf7c"
+      },
+      "qid": "conv-26:131",
+      "reader_item_id": {
+        "always": "eb40a048ab08d7",
+        "current": "eb40a048ab08d7",
+        "frozen": "c3b23bfa025ae0",
+        "paper": "eb40a048ab08d7",
+        "scoped": "eb40a048ab08d7"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Ed Sheeran.",
+        "current": "Ed Sheeran.",
+        "frozen": "Ed Sheeran.",
+        "paper": "Ed Sheeran.",
+        "scoped": "Ed Sheeran."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "f83d802a828298",
+        "current": "f83d802a828298",
+        "frozen": "f83d802a828298",
+        "paper": "f83d802a828298",
+        "scoped": "f83d802a828298"
+      },
+      "packet_bytes": {
+        "always": 505,
+        "current": 505,
+        "frozen": 490,
+        "paper": 505,
+        "scoped": 490
+      },
+      "packet_sha256": {
+        "always": "7e10f21c13581cc62e5195bf10a4e62a3d3b74f3b4ddd1885ffd7df0081797c9",
+        "current": "7e10f21c13581cc62e5195bf10a4e62a3d3b74f3b4ddd1885ffd7df0081797c9",
+        "frozen": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48",
+        "paper": "7e10f21c13581cc62e5195bf10a4e62a3d3b74f3b4ddd1885ffd7df0081797c9",
+        "scoped": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48"
+      },
+      "qid": "conv-26:131",
+      "reader_item_id": {
+        "always": "e2e3c80f12a434",
+        "current": "e2e3c80f12a434",
+        "frozen": "c3b23bfa025ae0",
+        "paper": "e2e3c80f12a434",
+        "scoped": "c3b23bfa025ae0"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Ed Sheeran.",
+        "current": "Ed Sheeran.",
+        "frozen": "Ed Sheeran.",
+        "paper": "Ed Sheeran.",
+        "scoped": "Ed Sheeran."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "b63ab9ef7a7202",
+        "current": "b63ab9ef7a7202",
+        "frozen": "b63ab9ef7a7202",
+        "paper": "b63ab9ef7a7202",
+        "scoped": "b63ab9ef7a7202"
+      },
+      "packet_bytes": {
+        "always": 496,
+        "current": 490,
+        "frozen": 490,
+        "paper": 490,
+        "scoped": 490
+      },
+      "packet_sha256": {
+        "always": "3439e0a53bb44c44e990a4612f62924779a2b5efc48d8565ca7e5407d663cf7c",
+        "current": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48",
+        "frozen": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48",
+        "paper": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48",
+        "scoped": "594ee79f6d8db5ad3778470fce95a2ef36ee935117b54d6631b05ed9214f4d48"
+      },
+      "qid": "conv-26:131",
+      "reader_item_id": {
+        "always": "48d07839db52b1",
+        "current": "1129f9064ddf75",
+        "frozen": "1129f9064ddf75",
+        "paper": "1129f9064ddf75",
+        "scoped": "1129f9064ddf75"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "During the week of September 11, 2023",
+        "current": "During the week of September 11, 2023",
+        "frozen": "During the week of 23 August 2023.",
+        "paper": "During the week of September 11, 2023",
+        "scoped": "During the week of September 11, 2023"
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "34d9b5c6c64d3e",
+        "current": "34d9b5c6c64d3e",
+        "frozen": "9f640289e7c253",
+        "paper": "34d9b5c6c64d3e",
+        "scoped": "34d9b5c6c64d3e"
+      },
+      "packet_bytes": {
+        "always": 864,
+        "current": 864,
+        "frozen": 794,
+        "paper": 864,
+        "scoped": 864
+      },
+      "packet_sha256": {
+        "always": "78cc66deb5a193be3e691157ed37c8a9616133a5e80523dd0aa2b70f99f7d009",
+        "current": "78cc66deb5a193be3e691157ed37c8a9616133a5e80523dd0aa2b70f99f7d009",
+        "frozen": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba",
+        "paper": "78cc66deb5a193be3e691157ed37c8a9616133a5e80523dd0aa2b70f99f7d009",
+        "scoped": "78cc66deb5a193be3e691157ed37c8a9616133a5e80523dd0aa2b70f99f7d009"
+      },
+      "qid": "conv-26:53",
+      "reader_item_id": {
+        "always": "11a50262e4d9d9",
+        "current": "11a50262e4d9d9",
+        "frozen": "dd62f87c28fdc5",
+        "paper": "11a50262e4d9d9",
+        "scoped": "11a50262e4d9d9"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "The week of August 21, 2023.",
+        "current": "The week of August 21, 2023.",
+        "frozen": "During the week of 23 August 2023.",
+        "paper": "The week of August 21, 2023.",
+        "scoped": "During the week of 23 August 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "9350cf965f1e4c",
+        "current": "9350cf965f1e4c",
+        "frozen": "e8e1cb2a74b34b",
+        "paper": "9350cf965f1e4c",
+        "scoped": "e8e1cb2a74b34b"
+      },
+      "packet_bytes": {
+        "always": 873,
+        "current": 873,
+        "frozen": 794,
+        "paper": 873,
+        "scoped": 794
+      },
+      "packet_sha256": {
+        "always": "86b7e39e1ba5d1f186cdb9a7f875498d67662c02733aacc26f063c08da24a964",
+        "current": "86b7e39e1ba5d1f186cdb9a7f875498d67662c02733aacc26f063c08da24a964",
+        "frozen": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba",
+        "paper": "86b7e39e1ba5d1f186cdb9a7f875498d67662c02733aacc26f063c08da24a964",
+        "scoped": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba"
+      },
+      "qid": "conv-26:53",
+      "reader_item_id": {
+        "always": "144b76588de353",
+        "current": "144b76588de353",
+        "frozen": "dd62f87c28fdc5",
+        "paper": "144b76588de353",
+        "scoped": "dd62f87c28fdc5"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "During the week of August 21, 2023.",
+        "current": "During the week of August 23, 2023.",
+        "frozen": "During the week of August 23, 2023.",
+        "paper": "During the week of August 23, 2023.",
+        "scoped": "During the week of August 23, 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "9173e6a72446ad",
+        "current": "84c2ea6a2d87d8",
+        "frozen": "84c2ea6a2d87d8",
+        "paper": "84c2ea6a2d87d8",
+        "scoped": "84c2ea6a2d87d8"
+      },
+      "packet_bytes": {
+        "always": 864,
+        "current": 794,
+        "frozen": 794,
+        "paper": 794,
+        "scoped": 794
+      },
+      "packet_sha256": {
+        "always": "78cc66deb5a193be3e691157ed37c8a9616133a5e80523dd0aa2b70f99f7d009",
+        "current": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba",
+        "frozen": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba",
+        "paper": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba",
+        "scoped": "554d72c294f35888816158fa9860d0f4508b0f1548e76ff5ad0b371c157245ba"
+      },
+      "qid": "conv-26:53",
+      "reader_item_id": {
+        "always": "98bbb3349778af",
+        "current": "79d6838e0bea0e",
+        "frozen": "79d6838e0bea0e",
+        "paper": "79d6838e0bea0e",
+        "scoped": "79d6838e0bea0e"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "April 2023.",
+        "current": "April 2023.",
+        "frozen": "February 2023, before his update on 8 February.",
+        "paper": "April 2023.",
+        "scoped": "April 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "6ab84c1cba4842",
+        "current": "6ab84c1cba4842",
+        "frozen": "683925810449fc",
+        "paper": "6ab84c1cba4842",
+        "scoped": "6ab84c1cba4842"
+      },
+      "packet_bytes": {
+        "always": 681,
+        "current": 681,
+        "frozen": 910,
+        "paper": 681,
+        "scoped": 681
+      },
+      "packet_sha256": {
+        "always": "72f3a6bbde45a4d7e169e79b6b074eb471fa5f42213293193d72e633955ae17f",
+        "current": "72f3a6bbde45a4d7e169e79b6b074eb471fa5f42213293193d72e633955ae17f",
+        "frozen": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24",
+        "paper": "72f3a6bbde45a4d7e169e79b6b074eb471fa5f42213293193d72e633955ae17f",
+        "scoped": "72f3a6bbde45a4d7e169e79b6b074eb471fa5f42213293193d72e633955ae17f"
+      },
+      "qid": "conv-30:6",
+      "reader_item_id": {
+        "always": "426c44aa11d84a",
+        "current": "426c44aa11d84a",
+        "frozen": "4af6664fa11ea9",
+        "paper": "426c44aa11d84a",
+        "scoped": "426c44aa11d84a"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "February 2023.",
+        "current": "February 2023.",
+        "frozen": "February 2023, before his update on 8 February.",
+        "paper": "February 2023.",
+        "scoped": "February 2023, before his update on 8 February."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "ef9af5776975f2",
+        "current": "ef9af5776975f2",
+        "frozen": "3102cc42b7a910",
+        "paper": "ef9af5776975f2",
+        "scoped": "3102cc42b7a910"
+      },
+      "packet_bytes": {
+        "always": 690,
+        "current": 690,
+        "frozen": 910,
+        "paper": 690,
+        "scoped": 910
+      },
+      "packet_sha256": {
+        "always": "4d0bdfbbb2816cadb7dd92d9a94bdee0ca5def695e6eb52b14b8e23bfbfa75fe",
+        "current": "4d0bdfbbb2816cadb7dd92d9a94bdee0ca5def695e6eb52b14b8e23bfbfa75fe",
+        "frozen": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24",
+        "paper": "4d0bdfbbb2816cadb7dd92d9a94bdee0ca5def695e6eb52b14b8e23bfbfa75fe",
+        "scoped": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24"
+      },
+      "qid": "conv-30:6",
+      "reader_item_id": {
+        "always": "48ce52d5c5c4a2",
+        "current": "48ce52d5c5c4a2",
+        "frozen": "4af6664fa11ea9",
+        "paper": "48ce52d5c5c4a2",
+        "scoped": "4af6664fa11ea9"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "February 2023",
+        "current": "February 2023; the performance had taken place by February 8.",
+        "frozen": "February 2023; the performance had taken place by February 8.",
+        "paper": "February 2023; the performance had taken place by February 8.",
+        "scoped": "February 2023; the performance had taken place by February 8."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "0d249aac5ab3e1",
+        "current": "f88bc2c5c6088d",
+        "frozen": "f88bc2c5c6088d",
+        "paper": "f88bc2c5c6088d",
+        "scoped": "f88bc2c5c6088d"
+      },
+      "packet_bytes": {
+        "always": 681,
+        "current": 910,
+        "frozen": 910,
+        "paper": 910,
+        "scoped": 910
+      },
+      "packet_sha256": {
+        "always": "72f3a6bbde45a4d7e169e79b6b074eb471fa5f42213293193d72e633955ae17f",
+        "current": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24",
+        "frozen": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24",
+        "paper": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24",
+        "scoped": "b7ad99f57c1b10bf49f2f193cca59fafdcb3285d260ebd873bda7c0ef2808f24"
+      },
+      "qid": "conv-30:6",
+      "reader_item_id": {
+        "always": "8f26ecb635a745",
+        "current": "b5c57451180121",
+        "frozen": "b5c57451180121",
+        "paper": "b5c57451180121",
+        "scoped": "b5c57451180121"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "October 2023.",
+        "current": "October 2023.",
+        "frozen": "The week before 9 July 2023.",
+        "paper": "October 2023.",
+        "scoped": "October 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "3249e37f5593a1",
+        "current": "3249e37f5593a1",
+        "frozen": "e193a85458c41b",
+        "paper": "3249e37f5593a1",
+        "scoped": "3249e37f5593a1"
+      },
+      "packet_bytes": {
+        "always": 828,
+        "current": 828,
+        "frozen": 950,
+        "paper": 828,
+        "scoped": 828
+      },
+      "packet_sha256": {
+        "always": "66ec46cb2215d11826adcfe2809fb37b2e2ef74953a97152c984efeb07a5dbc4",
+        "current": "66ec46cb2215d11826adcfe2809fb37b2e2ef74953a97152c984efeb07a5dbc4",
+        "frozen": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc",
+        "paper": "66ec46cb2215d11826adcfe2809fb37b2e2ef74953a97152c984efeb07a5dbc4",
+        "scoped": "66ec46cb2215d11826adcfe2809fb37b2e2ef74953a97152c984efeb07a5dbc4"
+      },
+      "qid": "conv-30:34",
+      "reader_item_id": {
+        "always": "154faec2dff66a",
+        "current": "154faec2dff66a",
+        "frozen": "b985e146a826e4",
+        "paper": "154faec2dff66a",
+        "scoped": "154faec2dff66a"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "By July 9, 2023.",
+        "current": "By July 9, 2023.",
+        "frozen": "The week before 9 July 2023.",
+        "paper": "By July 9, 2023.",
+        "scoped": "The week before 9 July 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "d6d4da33a8e260",
+        "current": "d6d4da33a8e260",
+        "frozen": "3b9648c6634def",
+        "paper": "d6d4da33a8e260",
+        "scoped": "3b9648c6634def"
+      },
+      "packet_bytes": {
+        "always": 837,
+        "current": 837,
+        "frozen": 950,
+        "paper": 837,
+        "scoped": 950
+      },
+      "packet_sha256": {
+        "always": "ce79d8b2eff07bd57aa851a0500638f82109b86e47f4f6d2fe539c2d2952ec16",
+        "current": "ce79d8b2eff07bd57aa851a0500638f82109b86e47f4f6d2fe539c2d2952ec16",
+        "frozen": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc",
+        "paper": "ce79d8b2eff07bd57aa851a0500638f82109b86e47f4f6d2fe539c2d2952ec16",
+        "scoped": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc"
+      },
+      "qid": "conv-30:34",
+      "reader_item_id": {
+        "always": "398138335b7835",
+        "current": "398138335b7835",
+        "frozen": "b985e146a826e4",
+        "paper": "398138335b7835",
+        "scoped": "b985e146a826e4"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "By July 9, 2023.",
+        "current": "The week before 9 July 2023.",
+        "frozen": "The week before 9 July 2023.",
+        "paper": "The week before 9 July 2023.",
+        "scoped": "The week before 9 July 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "bc68ab6ec3854c",
+        "current": "d1243e785e0b34",
+        "frozen": "d1243e785e0b34",
+        "paper": "d1243e785e0b34",
+        "scoped": "d1243e785e0b34"
+      },
+      "packet_bytes": {
+        "always": 828,
+        "current": 950,
+        "frozen": 950,
+        "paper": 950,
+        "scoped": 950
+      },
+      "packet_sha256": {
+        "always": "66ec46cb2215d11826adcfe2809fb37b2e2ef74953a97152c984efeb07a5dbc4",
+        "current": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc",
+        "frozen": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc",
+        "paper": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc",
+        "scoped": "74041af640a697c80a9843a7b3361107f52cafed779134b5da445a3505dec1dc"
+      },
+      "qid": "conv-30:34",
+      "reader_item_id": {
+        "always": "752211e7d41d5c",
+        "current": "dbcee7659cdb32",
+        "frozen": "dbcee7659cdb32",
+        "paper": "dbcee7659cdb32",
+        "scoped": "dbcee7659cdb32"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Local food banks.",
+        "current": "Local food banks.",
+        "frozen": "Helping veterans and their families.",
+        "paper": "Local food banks.",
+        "scoped": "Local food banks."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "2f38b875f60e7e",
+        "current": "2f38b875f60e7e",
+        "frozen": "ca6bd4535b5710",
+        "paper": "2f38b875f60e7e",
+        "scoped": "2f38b875f60e7e"
+      },
+      "packet_bytes": {
+        "always": 976,
+        "current": 976,
+        "frozen": 1100,
+        "paper": 976,
+        "scoped": 976
+      },
+      "packet_sha256": {
+        "always": "cc140e45703865a8ff1c342b2a5dfc02e40ce9890a813f24a3d880f7f4acbd26",
+        "current": "cc140e45703865a8ff1c342b2a5dfc02e40ce9890a813f24a3d880f7f4acbd26",
+        "frozen": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc",
+        "paper": "cc140e45703865a8ff1c342b2a5dfc02e40ce9890a813f24a3d880f7f4acbd26",
+        "scoped": "cc140e45703865a8ff1c342b2a5dfc02e40ce9890a813f24a3d880f7f4acbd26"
+      },
+      "qid": "conv-41:140",
+      "reader_item_id": {
+        "always": "8b428273a62ff9",
+        "current": "8b428273a62ff9",
+        "frozen": "4994a0f8fe45dc",
+        "paper": "8b428273a62ff9",
+        "scoped": "8b428273a62ff9"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Veterans and their families.",
+        "current": "Veterans and their families.",
+        "frozen": "Helping veterans and their families.",
+        "paper": "Veterans and their families.",
+        "scoped": "Helping veterans and their families."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "dfb1aee77756a7",
+        "current": "dfb1aee77756a7",
+        "frozen": "b884593cd95eee",
+        "paper": "dfb1aee77756a7",
+        "scoped": "b884593cd95eee"
+      },
+      "packet_bytes": {
+        "always": 985,
+        "current": 985,
+        "frozen": 1100,
+        "paper": 985,
+        "scoped": 1100
+      },
+      "packet_sha256": {
+        "always": "d4c4b28b902a3ac24bd7469898159a64c1cb879b30cb5780d986f64ebfcc8241",
+        "current": "d4c4b28b902a3ac24bd7469898159a64c1cb879b30cb5780d986f64ebfcc8241",
+        "frozen": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc",
+        "paper": "d4c4b28b902a3ac24bd7469898159a64c1cb879b30cb5780d986f64ebfcc8241",
+        "scoped": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc"
+      },
+      "qid": "conv-41:140",
+      "reader_item_id": {
+        "always": "8586ebf591560b",
+        "current": "8586ebf591560b",
+        "frozen": "4994a0f8fe45dc",
+        "paper": "8586ebf591560b",
+        "scoped": "4994a0f8fe45dc"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Veterans and their families.",
+        "current": "Veterans and their families.",
+        "frozen": "Veterans and their families.",
+        "paper": "Veterans and their families.",
+        "scoped": "Veterans and their families."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "b632fba7e5355a",
+        "current": "b632fba7e5355a",
+        "frozen": "b632fba7e5355a",
+        "paper": "b632fba7e5355a",
+        "scoped": "b632fba7e5355a"
+      },
+      "packet_bytes": {
+        "always": 976,
+        "current": 1100,
+        "frozen": 1100,
+        "paper": 1100,
+        "scoped": 1100
+      },
+      "packet_sha256": {
+        "always": "cc140e45703865a8ff1c342b2a5dfc02e40ce9890a813f24a3d880f7f4acbd26",
+        "current": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc",
+        "frozen": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc",
+        "paper": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc",
+        "scoped": "4e9f62c3653dc484141979049d8795c97d2c686b8f25f08f29d5d188422052fc"
+      },
+      "qid": "conv-41:140",
+      "reader_item_id": {
+        "always": "b4785765df2db5",
+        "current": "d5927804443b6d",
+        "frozen": "d5927804443b6d",
+        "paper": "d5927804443b6d",
+        "scoped": "d5927804443b6d"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "During the week of May 15, 2023.",
+        "current": "During the week of May 15, 2023.",
+        "frozen": "The week before July 7, 2023.",
+        "paper": "During the week of May 15, 2023.",
+        "scoped": "During the week of May 15, 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "aeb58455e8e2e9",
+        "current": "aeb58455e8e2e9",
+        "frozen": "2054bda5346c41",
+        "paper": "aeb58455e8e2e9",
+        "scoped": "aeb58455e8e2e9"
+      },
+      "packet_bytes": {
+        "always": 682,
+        "current": 682,
+        "frozen": 668,
+        "paper": 682,
+        "scoped": 682
+      },
+      "packet_sha256": {
+        "always": "4309a6bc05d9a932a72e8900060a1cdd0e6da04c537c61b3f6fc921426a6b78e",
+        "current": "4309a6bc05d9a932a72e8900060a1cdd0e6da04c537c61b3f6fc921426a6b78e",
+        "frozen": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb",
+        "paper": "4309a6bc05d9a932a72e8900060a1cdd0e6da04c537c61b3f6fc921426a6b78e",
+        "scoped": "4309a6bc05d9a932a72e8900060a1cdd0e6da04c537c61b3f6fc921426a6b78e"
+      },
+      "qid": "conv-41:43",
+      "reader_item_id": {
+        "always": "15718795fa26f3",
+        "current": "15718795fa26f3",
+        "frozen": "409bb4dba9c177",
+        "paper": "15718795fa26f3",
+        "scoped": "15718795fa26f3"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "The week before July 7, 2023.",
+        "current": "The week before July 7, 2023.",
+        "frozen": "The week before July 7, 2023.",
+        "paper": "The week before July 7, 2023.",
+        "scoped": "The week before July 7, 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "ada231204c6b49",
+        "current": "ada231204c6b49",
+        "frozen": "ada231204c6b49",
+        "paper": "ada231204c6b49",
+        "scoped": "ada231204c6b49"
+      },
+      "packet_bytes": {
+        "always": 691,
+        "current": 691,
+        "frozen": 668,
+        "paper": 691,
+        "scoped": 668
+      },
+      "packet_sha256": {
+        "always": "fbcadf48ca50697567f294e431b8d49e76873d330dd0dac1b8de0522fa8a0aef",
+        "current": "fbcadf48ca50697567f294e431b8d49e76873d330dd0dac1b8de0522fa8a0aef",
+        "frozen": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb",
+        "paper": "fbcadf48ca50697567f294e431b8d49e76873d330dd0dac1b8de0522fa8a0aef",
+        "scoped": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb"
+      },
+      "qid": "conv-41:43",
+      "reader_item_id": {
+        "always": "150dbdc3413900",
+        "current": "150dbdc3413900",
+        "frozen": "409bb4dba9c177",
+        "paper": "150dbdc3413900",
+        "scoped": "409bb4dba9c177"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "The week before July 7, 2023.",
+        "current": "The week of June 26, 2023.",
+        "frozen": "The week of June 26, 2023.",
+        "paper": "The week of June 26, 2023.",
+        "scoped": "The week of June 26, 2023."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "2a731ecf5ef1c8",
+        "current": "130f0845d229e0",
+        "frozen": "130f0845d229e0",
+        "paper": "130f0845d229e0",
+        "scoped": "130f0845d229e0"
+      },
+      "packet_bytes": {
+        "always": 682,
+        "current": 668,
+        "frozen": 668,
+        "paper": 668,
+        "scoped": 668
+      },
+      "packet_sha256": {
+        "always": "4309a6bc05d9a932a72e8900060a1cdd0e6da04c537c61b3f6fc921426a6b78e",
+        "current": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb",
+        "frozen": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb",
+        "paper": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb",
+        "scoped": "896b36c3cff3297bf2eca3cd1c00b477c284d0d9a669af022564cd8c8f1d38cb"
+      },
+      "qid": "conv-41:43",
+      "reader_item_id": {
+        "always": "237364a028fa36",
+        "current": "1f5b54a3d9ef0c",
+        "frozen": "1f5b54a3d9ef0c",
+        "paper": "1f5b54a3d9ef0c",
+        "scoped": "1f5b54a3d9ef0c"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "The film's score.",
+        "current": "The film's score.",
+        "frozen": "A movie script that premiered on the big screen on October 23, 2022.",
+        "paper": "The film's score.",
+        "scoped": "The film's score."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "1777bcf7ca8ede",
+        "current": "1777bcf7ca8ede",
+        "frozen": "135fce75fda82e",
+        "paper": "1777bcf7ca8ede",
+        "scoped": "1777bcf7ca8ede"
+      },
+      "packet_bytes": {
+        "always": 910,
+        "current": 910,
+        "frozen": 927,
+        "paper": 910,
+        "scoped": 910
+      },
+      "packet_sha256": {
+        "always": "59e5d9d3021324a52182b5e66ac4df0fbc61b87cece834eb2912e8a43a1db7f3",
+        "current": "59e5d9d3021324a52182b5e66ac4df0fbc61b87cece834eb2912e8a43a1db7f3",
+        "frozen": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4",
+        "paper": "59e5d9d3021324a52182b5e66ac4df0fbc61b87cece834eb2912e8a43a1db7f3",
+        "scoped": "59e5d9d3021324a52182b5e66ac4df0fbc61b87cece834eb2912e8a43a1db7f3"
+      },
+      "qid": "conv-42:176",
+      "reader_item_id": {
+        "always": "63a3af27a0aa2f",
+        "current": "63a3af27a0aa2f",
+        "frozen": "1904993f4fcca8",
+        "paper": "63a3af27a0aa2f",
+        "scoped": "63a3af27a0aa2f"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A movie script shown on the big screen for the first time on October 23, 2022.",
+        "current": "A movie script shown on the big screen for the first time on October 23, 2022.",
+        "frozen": "A movie script that premiered on the big screen on October 23, 2022.",
+        "paper": "A movie script shown on the big screen for the first time on October 23, 2022.",
+        "scoped": "A movie script that premiered on the big screen on October 23, 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "baaa1567d02ffd",
+        "current": "baaa1567d02ffd",
+        "frozen": "08989f3604d759",
+        "paper": "baaa1567d02ffd",
+        "scoped": "08989f3604d759"
+      },
+      "packet_bytes": {
+        "always": 919,
+        "current": 919,
+        "frozen": 927,
+        "paper": 919,
+        "scoped": 927
+      },
+      "packet_sha256": {
+        "always": "0e3ed3685c9553b01448dd6602a5724bbced37954dc4f1119ca7e81978b43866",
+        "current": "0e3ed3685c9553b01448dd6602a5724bbced37954dc4f1119ca7e81978b43866",
+        "frozen": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4",
+        "paper": "0e3ed3685c9553b01448dd6602a5724bbced37954dc4f1119ca7e81978b43866",
+        "scoped": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4"
+      },
+      "qid": "conv-42:176",
+      "reader_item_id": {
+        "always": "e1350fb7c9f538",
+        "current": "e1350fb7c9f538",
+        "frozen": "1904993f4fcca8",
+        "paper": "e1350fb7c9f538",
+        "scoped": "1904993f4fcca8"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A movie script shown on the big screen on October 23, 2022.",
+        "current": "A movie script first shown on the big screen on October 23, 2022.",
+        "frozen": "A movie script first shown on the big screen on October 23, 2022.",
+        "paper": "A movie script first shown on the big screen on October 23, 2022.",
+        "scoped": "A movie script first shown on the big screen on October 23, 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "d65a229eb7cea7",
+        "current": "d3a4815c82a295",
+        "frozen": "d3a4815c82a295",
+        "paper": "d3a4815c82a295",
+        "scoped": "d3a4815c82a295"
+      },
+      "packet_bytes": {
+        "always": 910,
+        "current": 927,
+        "frozen": 927,
+        "paper": 927,
+        "scoped": 927
+      },
+      "packet_sha256": {
+        "always": "59e5d9d3021324a52182b5e66ac4df0fbc61b87cece834eb2912e8a43a1db7f3",
+        "current": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4",
+        "frozen": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4",
+        "paper": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4",
+        "scoped": "dafa4efb008afb8016995ec3697649927c2e73acfebf3290dad7967cdbfd5ab4"
+      },
+      "qid": "conv-42:176",
+      "reader_item_id": {
+        "always": "e268f0b787243e",
+        "current": "fb6752d7a43ebc",
+        "frozen": "fb6752d7a43ebc",
+        "paper": "fb6752d7a43ebc",
+        "scoped": "fb6752d7a43ebc"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "The weekend of July 16, 2022.",
+        "current": "The weekend of July 16, 2022.",
+        "frozen": "The weekend of June 25–26, 2022.",
+        "paper": "The weekend of July 16, 2022.",
+        "scoped": "The weekend of July 16, 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "dde14e494d8e8b",
+        "current": "dde14e494d8e8b",
+        "frozen": "adf2b96e26e37c",
+        "paper": "dde14e494d8e8b",
+        "scoped": "dde14e494d8e8b"
+      },
+      "packet_bytes": {
+        "always": 635,
+        "current": 635,
+        "frozen": 608,
+        "paper": 635,
+        "scoped": 635
+      },
+      "packet_sha256": {
+        "always": "1e180fcfa52287dae93dcc797d09e15de1ca894e82b0abeea5e70530556aa630",
+        "current": "1e180fcfa52287dae93dcc797d09e15de1ca894e82b0abeea5e70530556aa630",
+        "frozen": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960",
+        "paper": "1e180fcfa52287dae93dcc797d09e15de1ca894e82b0abeea5e70530556aa630",
+        "scoped": "1e180fcfa52287dae93dcc797d09e15de1ca894e82b0abeea5e70530556aa630"
+      },
+      "qid": "conv-42:29",
+      "reader_item_id": {
+        "always": "92ced95190852c",
+        "current": "92ced95190852c",
+        "frozen": "28c4ed42f9521f",
+        "paper": "92ced95190852c",
+        "scoped": "92ced95190852c"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "unknown",
+        "current": "unknown",
+        "frozen": "The weekend of June 25–26, 2022.",
+        "paper": "unknown",
+        "scoped": "The weekend of June 25–26, 2022."
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": true,
+        "paper": false,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "970e0e6140f035",
+        "current": "970e0e6140f035",
+        "frozen": "279de4bb1cbfa7",
+        "paper": "970e0e6140f035",
+        "scoped": "279de4bb1cbfa7"
+      },
+      "packet_bytes": {
+        "always": 644,
+        "current": 644,
+        "frozen": 608,
+        "paper": 644,
+        "scoped": 608
+      },
+      "packet_sha256": {
+        "always": "9d8c4674e6d97e142597a616643c046e194977d6d4baccd03517a89e99be6394",
+        "current": "9d8c4674e6d97e142597a616643c046e194977d6d4baccd03517a89e99be6394",
+        "frozen": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960",
+        "paper": "9d8c4674e6d97e142597a616643c046e194977d6d4baccd03517a89e99be6394",
+        "scoped": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960"
+      },
+      "qid": "conv-42:29",
+      "reader_item_id": {
+        "always": "6659a1fc5bd394",
+        "current": "6659a1fc5bd394",
+        "frozen": "28c4ed42f9521f",
+        "paper": "6659a1fc5bd394",
+        "scoped": "28c4ed42f9521f"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "unknown",
+        "current": "The weekend of 25–26 June 2022.",
+        "frozen": "The weekend of 25–26 June 2022.",
+        "paper": "The weekend of 25–26 June 2022.",
+        "scoped": "The weekend of 25–26 June 2022."
+      },
+      "correct": {
+        "always": false,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "e2d22e93caf97d",
+        "current": "80d3273796798f",
+        "frozen": "80d3273796798f",
+        "paper": "80d3273796798f",
+        "scoped": "80d3273796798f"
+      },
+      "packet_bytes": {
+        "always": 635,
+        "current": 608,
+        "frozen": 608,
+        "paper": 608,
+        "scoped": 608
+      },
+      "packet_sha256": {
+        "always": "1e180fcfa52287dae93dcc797d09e15de1ca894e82b0abeea5e70530556aa630",
+        "current": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960",
+        "frozen": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960",
+        "paper": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960",
+        "scoped": "aaa2531e79e84224bfd0e9224d3e05c7fc50ffc8b9dba467d2383c0561796960"
+      },
+      "qid": "conv-42:29",
+      "reader_item_id": {
+        "always": "5daad3dc872139",
+        "current": "7cb5e4f8f1d392",
+        "frozen": "7cb5e4f8f1d392",
+        "paper": "7cb5e4f8f1d392",
+        "scoped": "7cb5e4f8f1d392"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "The first jersey he wore in a league game.",
+        "current": "The first jersey he wore in a league game.",
+        "frozen": "A basketball signed by his favorite player.",
+        "paper": "The first jersey he wore in a league game.",
+        "scoped": "The first jersey he wore in a league game."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "957ae3bbac19aa",
+        "current": "957ae3bbac19aa",
+        "frozen": "bd16d58bc49a45",
+        "paper": "957ae3bbac19aa",
+        "scoped": "957ae3bbac19aa"
+      },
+      "packet_bytes": {
+        "always": 848,
+        "current": 848,
+        "frozen": 807,
+        "paper": 848,
+        "scoped": 848
+      },
+      "packet_sha256": {
+        "always": "33c439aa3d19f54f749c3107f3a5cbc7ae798fa269efdeabc41e0f71186445e3",
+        "current": "33c439aa3d19f54f749c3107f3a5cbc7ae798fa269efdeabc41e0f71186445e3",
+        "frozen": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b",
+        "paper": "33c439aa3d19f54f749c3107f3a5cbc7ae798fa269efdeabc41e0f71186445e3",
+        "scoped": "33c439aa3d19f54f749c3107f3a5cbc7ae798fa269efdeabc41e0f71186445e3"
+      },
+      "qid": "conv-43:131",
+      "reader_item_id": {
+        "always": "974fb449aa66ab",
+        "current": "974fb449aa66ab",
+        "frozen": "bacfe0901d7465",
+        "paper": "974fb449aa66ab",
+        "scoped": "974fb449aa66ab"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A basketball signed by his favorite player.",
+        "current": "A basketball signed by his favorite player.",
+        "frozen": "A basketball signed by his favorite player.",
+        "paper": "A basketball signed by his favorite player.",
+        "scoped": "A basketball signed by his favorite player."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "eac6d9fcf820a9",
+        "current": "eac6d9fcf820a9",
+        "frozen": "eac6d9fcf820a9",
+        "paper": "eac6d9fcf820a9",
+        "scoped": "eac6d9fcf820a9"
+      },
+      "packet_bytes": {
+        "always": 857,
+        "current": 857,
+        "frozen": 807,
+        "paper": 857,
+        "scoped": 807
+      },
+      "packet_sha256": {
+        "always": "9ae725539cc52229d7d3b621158943a933c776c1ba5b2ef54356ec3dd389c531",
+        "current": "9ae725539cc52229d7d3b621158943a933c776c1ba5b2ef54356ec3dd389c531",
+        "frozen": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b",
+        "paper": "9ae725539cc52229d7d3b621158943a933c776c1ba5b2ef54356ec3dd389c531",
+        "scoped": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b"
+      },
+      "qid": "conv-43:131",
+      "reader_item_id": {
+        "always": "012f0b44ca5bde",
+        "current": "012f0b44ca5bde",
+        "frozen": "bacfe0901d7465",
+        "paper": "012f0b44ca5bde",
+        "scoped": "bacfe0901d7465"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A basketball signed by his favorite player.",
+        "current": "A basketball signed by his favorite player.",
+        "frozen": "A basketball signed by his favorite player.",
+        "paper": "A basketball signed by his favorite player.",
+        "scoped": "A basketball signed by his favorite player."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "8ce6fc425b0a04",
+        "current": "8ce6fc425b0a04",
+        "frozen": "8ce6fc425b0a04",
+        "paper": "8ce6fc425b0a04",
+        "scoped": "8ce6fc425b0a04"
+      },
+      "packet_bytes": {
+        "always": 848,
+        "current": 807,
+        "frozen": 807,
+        "paper": 807,
+        "scoped": 807
+      },
+      "packet_sha256": {
+        "always": "33c439aa3d19f54f749c3107f3a5cbc7ae798fa269efdeabc41e0f71186445e3",
+        "current": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b",
+        "frozen": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b",
+        "paper": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b",
+        "scoped": "d38a4f39056c439341d71337af57217847d94e8c3c799d32944829e8a2fdbd0b"
+      },
+      "qid": "conv-43:131",
+      "reader_item_id": {
+        "always": "328d8acb426267",
+        "current": "ee30f5f6e2de85",
+        "frozen": "ee30f5f6e2de85",
+        "paper": "ee30f5f6e2de85",
+        "scoped": "ee30f5f6e2de85"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Earn a college basketball scholarship.",
+        "current": "Earn a college basketball scholarship.",
+        "frozen": "Winning a championship.",
+        "paper": "Earn a college basketball scholarship.",
+        "scoped": "Earn a college basketball scholarship."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "f838b4b47871b3",
+        "current": "f838b4b47871b3",
+        "frozen": "11d96e37e597db",
+        "paper": "f838b4b47871b3",
+        "scoped": "f838b4b47871b3"
+      },
+      "packet_bytes": {
+        "always": 570,
+        "current": 570,
+        "frozen": 540,
+        "paper": 570,
+        "scoped": 570
+      },
+      "packet_sha256": {
+        "always": "e514f14e4b2d7fbc98f99e4276b7519d2892dc9e056f4fd72a1c405fa5cd7b5e",
+        "current": "e514f14e4b2d7fbc98f99e4276b7519d2892dc9e056f4fd72a1c405fa5cd7b5e",
+        "frozen": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3",
+        "paper": "e514f14e4b2d7fbc98f99e4276b7519d2892dc9e056f4fd72a1c405fa5cd7b5e",
+        "scoped": "e514f14e4b2d7fbc98f99e4276b7519d2892dc9e056f4fd72a1c405fa5cd7b5e"
+      },
+      "qid": "conv-43:89",
+      "reader_item_id": {
+        "always": "b2c02591ef0e15",
+        "current": "b2c02591ef0e15",
+        "frozen": "398097017ba1a2",
+        "paper": "b2c02591ef0e15",
+        "scoped": "b2c02591ef0e15"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Winning a championship",
+        "current": "Winning a championship",
+        "frozen": "Winning a championship.",
+        "paper": "Winning a championship",
+        "scoped": "Winning a championship."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "5e85b5013d36df",
+        "current": "5e85b5013d36df",
+        "frozen": "37d5854e00153a",
+        "paper": "5e85b5013d36df",
+        "scoped": "37d5854e00153a"
+      },
+      "packet_bytes": {
+        "always": 579,
+        "current": 579,
+        "frozen": 540,
+        "paper": 579,
+        "scoped": 540
+      },
+      "packet_sha256": {
+        "always": "d71b64f1d5d996a4db89294a5c57eb3c63455f10dc9d3b6479eeb76780c31753",
+        "current": "d71b64f1d5d996a4db89294a5c57eb3c63455f10dc9d3b6479eeb76780c31753",
+        "frozen": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3",
+        "paper": "d71b64f1d5d996a4db89294a5c57eb3c63455f10dc9d3b6479eeb76780c31753",
+        "scoped": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3"
+      },
+      "qid": "conv-43:89",
+      "reader_item_id": {
+        "always": "da0a47d44af796",
+        "current": "da0a47d44af796",
+        "frozen": "398097017ba1a2",
+        "paper": "da0a47d44af796",
+        "scoped": "398097017ba1a2"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Winning a championship.",
+        "current": "Winning a championship.",
+        "frozen": "Winning a championship.",
+        "paper": "Winning a championship.",
+        "scoped": "Winning a championship."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "2da62f025b6d07",
+        "current": "2da62f025b6d07",
+        "frozen": "2da62f025b6d07",
+        "paper": "2da62f025b6d07",
+        "scoped": "2da62f025b6d07"
+      },
+      "packet_bytes": {
+        "always": 570,
+        "current": 540,
+        "frozen": 540,
+        "paper": 540,
+        "scoped": 540
+      },
+      "packet_sha256": {
+        "always": "e514f14e4b2d7fbc98f99e4276b7519d2892dc9e056f4fd72a1c405fa5cd7b5e",
+        "current": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3",
+        "frozen": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3",
+        "paper": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3",
+        "scoped": "1a0672794f633817022ed82a2f6460c4098734b5a3772d56d470661d9391e0e3"
+      },
+      "qid": "conv-43:89",
+      "reader_item_id": {
+        "always": "ca7cba37739b88",
+        "current": "3569295d6065be",
+        "frozen": "3569295d6065be",
+        "paper": "3569295d6065be",
+        "scoped": "3569295d6065be"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "They went kayaking together.",
+        "current": "They went kayaking together.",
+        "frozen": "They volunteered at a pet shelter.",
+        "paper": "They went kayaking together.",
+        "scoped": "They went kayaking together."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "10f4a688be7924",
+        "current": "10f4a688be7924",
+        "frozen": "7f6f0d8f09e41b",
+        "paper": "10f4a688be7924",
+        "scoped": "10f4a688be7924"
+      },
+      "packet_bytes": {
+        "always": 726,
+        "current": 726,
+        "frozen": 884,
+        "paper": 726,
+        "scoped": 726
+      },
+      "packet_sha256": {
+        "always": "a2fd760f6ae18a5da079c69d1be099cea016137976ffcca3247fc32d90f8aa55",
+        "current": "a2fd760f6ae18a5da079c69d1be099cea016137976ffcca3247fc32d90f8aa55",
+        "frozen": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d",
+        "paper": "a2fd760f6ae18a5da079c69d1be099cea016137976ffcca3247fc32d90f8aa55",
+        "scoped": "a2fd760f6ae18a5da079c69d1be099cea016137976ffcca3247fc32d90f8aa55"
+      },
+      "qid": "conv-44:81",
+      "reader_item_id": {
+        "always": "99e6610261140c",
+        "current": "99e6610261140c",
+        "frozen": "cd9b53a4933d13",
+        "paper": "99e6610261140c",
+        "scoped": "99e6610261140c"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "They volunteered at a pet shelter.",
+        "current": "They volunteered at a pet shelter.",
+        "frozen": "They volunteered at a pet shelter.",
+        "paper": "They volunteered at a pet shelter.",
+        "scoped": "They volunteered at a pet shelter."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "bba99a8fae0939",
+        "current": "bba99a8fae0939",
+        "frozen": "bba99a8fae0939",
+        "paper": "bba99a8fae0939",
+        "scoped": "bba99a8fae0939"
+      },
+      "packet_bytes": {
+        "always": 735,
+        "current": 735,
+        "frozen": 884,
+        "paper": 735,
+        "scoped": 884
+      },
+      "packet_sha256": {
+        "always": "247dd69319f3a26d3264a38dc8d0bf59e9c691965f36619ad4c1deaadf908761",
+        "current": "247dd69319f3a26d3264a38dc8d0bf59e9c691965f36619ad4c1deaadf908761",
+        "frozen": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d",
+        "paper": "247dd69319f3a26d3264a38dc8d0bf59e9c691965f36619ad4c1deaadf908761",
+        "scoped": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d"
+      },
+      "qid": "conv-44:81",
+      "reader_item_id": {
+        "always": "ed09c8d6ce95a3",
+        "current": "ed09c8d6ce95a3",
+        "frozen": "cd9b53a4933d13",
+        "paper": "ed09c8d6ce95a3",
+        "scoped": "cd9b53a4933d13"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "They volunteered at a pet shelter.",
+        "current": "unknown",
+        "frozen": "unknown",
+        "paper": "unknown",
+        "scoped": "unknown"
+      },
+      "correct": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "df49137bbc1fef",
+        "current": "f8de2b7d8c8242",
+        "frozen": "f8de2b7d8c8242",
+        "paper": "f8de2b7d8c8242",
+        "scoped": "f8de2b7d8c8242"
+      },
+      "packet_bytes": {
+        "always": 726,
+        "current": 884,
+        "frozen": 884,
+        "paper": 884,
+        "scoped": 884
+      },
+      "packet_sha256": {
+        "always": "a2fd760f6ae18a5da079c69d1be099cea016137976ffcca3247fc32d90f8aa55",
+        "current": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d",
+        "frozen": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d",
+        "paper": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d",
+        "scoped": "ee5529a4d9b2a10f04634fef658296fed3ee140972a0ac70d072d1f715fe683d"
+      },
+      "qid": "conv-44:81",
+      "reader_item_id": {
+        "always": "a5eba3bae0c5ae",
+        "current": "4fce33ecbc566f",
+        "frozen": "4fce33ecbc566f",
+        "paper": "4fce33ecbc566f",
+        "scoped": "4fce33ecbc566f"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Andrew is taking Scout, Toby, and Buddy to an agility class.",
+        "current": "Andrew is taking Scout, Toby, and Buddy to an agility class.",
+        "frozen": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+        "paper": "Andrew is taking Scout, Toby, and Buddy to an agility class.",
+        "scoped": "Andrew is taking Scout, Toby, and Buddy to an agility class."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "0cfee8d9e0a3af",
+        "current": "0cfee8d9e0a3af",
+        "frozen": "c4c87a16c4dd22",
+        "paper": "0cfee8d9e0a3af",
+        "scoped": "0cfee8d9e0a3af"
+      },
+      "packet_bytes": {
+        "always": 587,
+        "current": 587,
+        "frozen": 792,
+        "paper": 587,
+        "scoped": 587
+      },
+      "packet_sha256": {
+        "always": "bc8d5a8424b6781493967d368a89d4d5e2f5d06cc88e66b26951045f96f42578",
+        "current": "bc8d5a8424b6781493967d368a89d4d5e2f5d06cc88e66b26951045f96f42578",
+        "frozen": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d",
+        "paper": "bc8d5a8424b6781493967d368a89d4d5e2f5d06cc88e66b26951045f96f42578",
+        "scoped": "bc8d5a8424b6781493967d368a89d4d5e2f5d06cc88e66b26951045f96f42578"
+      },
+      "qid": "conv-44:121",
+      "reader_item_id": {
+        "always": "8c9b9511e05184",
+        "current": "8c9b9511e05184",
+        "frozen": "b9f7ab5e295ba8",
+        "paper": "8c9b9511e05184",
+        "scoped": "8c9b9511e05184"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Take Scout, Toby, and Buddy to a nearby park for fun and fresh air.",
+        "current": "Take Scout, Toby, and Buddy to a nearby park for fun and fresh air.",
+        "frozen": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+        "paper": "Take Scout, Toby, and Buddy to a nearby park for fun and fresh air.",
+        "scoped": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "c7776bd4164701",
+        "current": "c7776bd4164701",
+        "frozen": "fbc16b7ec6a6b7",
+        "paper": "c7776bd4164701",
+        "scoped": "fbc16b7ec6a6b7"
+      },
+      "packet_bytes": {
+        "always": 596,
+        "current": 596,
+        "frozen": 792,
+        "paper": 596,
+        "scoped": 792
+      },
+      "packet_sha256": {
+        "always": "0db7519499cf95dd1e8b56b28272feb76acf4b0d40699f3caee45088db4e1419",
+        "current": "0db7519499cf95dd1e8b56b28272feb76acf4b0d40699f3caee45088db4e1419",
+        "frozen": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d",
+        "paper": "0db7519499cf95dd1e8b56b28272feb76acf4b0d40699f3caee45088db4e1419",
+        "scoped": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d"
+      },
+      "qid": "conv-44:121",
+      "reader_item_id": {
+        "always": "7b1b69821f988b",
+        "current": "7b1b69821f988b",
+        "frozen": "b9f7ab5e295ba8",
+        "paper": "7b1b69821f988b",
+        "scoped": "b9f7ab5e295ba8"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Take them to a nearby park to have fun and get fresh air.",
+        "current": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+        "frozen": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+        "paper": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air.",
+        "scoped": "Take Scout, Toby, and Buddy to a nearby park to have fun and get fresh air."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "89a590b3a4cb36",
+        "current": "c72a1bc2757447",
+        "frozen": "c72a1bc2757447",
+        "paper": "c72a1bc2757447",
+        "scoped": "c72a1bc2757447"
+      },
+      "packet_bytes": {
+        "always": 587,
+        "current": 792,
+        "frozen": 792,
+        "paper": 792,
+        "scoped": 792
+      },
+      "packet_sha256": {
+        "always": "bc8d5a8424b6781493967d368a89d4d5e2f5d06cc88e66b26951045f96f42578",
+        "current": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d",
+        "frozen": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d",
+        "paper": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d",
+        "scoped": "bcef433c8b4f5d562255d887ad373f67930a409e57feef2049b6e27f8ec0654d"
+      },
+      "qid": "conv-44:121",
+      "reader_item_id": {
+        "always": "d98ebd90fa84de",
+        "current": "449ef305fd1ff7",
+        "frozen": "449ef305fd1ff7",
+        "paper": "449ef305fd1ff7",
+        "scoped": "449ef305fd1ff7"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "He published his first graphic novel in September 2022.",
+        "current": "He published his first graphic novel in September 2022.",
+        "frozen": "He made his first mobile game, scheduled to launch in October 2022.",
+        "paper": "He published his first graphic novel in September 2022.",
+        "scoped": "He published his first graphic novel in September 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "49b0941bf6ec32",
+        "current": "49b0941bf6ec32",
+        "frozen": "6678a2ae2897ab",
+        "paper": "49b0941bf6ec32",
+        "scoped": "49b0941bf6ec32"
+      },
+      "packet_bytes": {
+        "always": 702,
+        "current": 702,
+        "frozen": 690,
+        "paper": 702,
+        "scoped": 702
+      },
+      "packet_sha256": {
+        "always": "ad6b51affac9e862aa5e7ecd1b80c1b5468949ebd70ee410822c3d68e9596870",
+        "current": "ad6b51affac9e862aa5e7ecd1b80c1b5468949ebd70ee410822c3d68e9596870",
+        "frozen": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b",
+        "paper": "ad6b51affac9e862aa5e7ecd1b80c1b5468949ebd70ee410822c3d68e9596870",
+        "scoped": "ad6b51affac9e862aa5e7ecd1b80c1b5468949ebd70ee410822c3d68e9596870"
+      },
+      "qid": "conv-47:132",
+      "reader_item_id": {
+        "always": "4b9b88382158eb",
+        "current": "4b9b88382158eb",
+        "frozen": "a45a4eee3b7959",
+        "paper": "4b9b88382158eb",
+        "scoped": "4b9b88382158eb"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "John made his first mobile game, scheduled to launch in October 2022.",
+        "current": "John made his first mobile game, scheduled to launch in October 2022.",
+        "frozen": "He made his first mobile game, scheduled to launch in October 2022.",
+        "paper": "John made his first mobile game, scheduled to launch in October 2022.",
+        "scoped": "He made his first mobile game, scheduled to launch in October 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "c9135069885c74",
+        "current": "c9135069885c74",
+        "frozen": "1a407fbf5175e6",
+        "paper": "c9135069885c74",
+        "scoped": "1a407fbf5175e6"
+      },
+      "packet_bytes": {
+        "always": 711,
+        "current": 711,
+        "frozen": 690,
+        "paper": 711,
+        "scoped": 690
+      },
+      "packet_sha256": {
+        "always": "4edbe34c628057b8aff626d59873e92d171fc49e24074b3a04466cdf9b524377",
+        "current": "4edbe34c628057b8aff626d59873e92d171fc49e24074b3a04466cdf9b524377",
+        "frozen": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b",
+        "paper": "4edbe34c628057b8aff626d59873e92d171fc49e24074b3a04466cdf9b524377",
+        "scoped": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b"
+      },
+      "qid": "conv-47:132",
+      "reader_item_id": {
+        "always": "1db6c7846138a2",
+        "current": "1db6c7846138a2",
+        "frozen": "a45a4eee3b7959",
+        "paper": "1db6c7846138a2",
+        "scoped": "a45a4eee3b7959"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "He made his first mobile game, scheduled to launch in October 2022.",
+        "current": "He made his first mobile game, scheduled to launch in October 2022.",
+        "frozen": "He made his first mobile game, scheduled to launch in October 2022.",
+        "paper": "He made his first mobile game, scheduled to launch in October 2022.",
+        "scoped": "He made his first mobile game, scheduled to launch in October 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "894b12648b49f1",
+        "current": "894b12648b49f1",
+        "frozen": "894b12648b49f1",
+        "paper": "894b12648b49f1",
+        "scoped": "894b12648b49f1"
+      },
+      "packet_bytes": {
+        "always": 702,
+        "current": 690,
+        "frozen": 690,
+        "paper": 690,
+        "scoped": 690
+      },
+      "packet_sha256": {
+        "always": "ad6b51affac9e862aa5e7ecd1b80c1b5468949ebd70ee410822c3d68e9596870",
+        "current": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b",
+        "frozen": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b",
+        "paper": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b",
+        "scoped": "f62678f489633ff7bf962b9796105d47609508183b0597ad0f65e593123ce04b"
+      },
+      "qid": "conv-47:132",
+      "reader_item_id": {
+        "always": "2276c9c522cebd",
+        "current": "909d8e25606947",
+        "frozen": "909d8e25606947",
+        "paper": "909d8e25606947",
+        "scoped": "909d8e25606947"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "November 2022.",
+        "current": "November 2022.",
+        "frozen": "September 2022.",
+        "paper": "November 2022.",
+        "scoped": "November 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "42a764e1c7f997",
+        "current": "42a764e1c7f997",
+        "frozen": "e2dd1bd365b7e6",
+        "paper": "42a764e1c7f997",
+        "scoped": "42a764e1c7f997"
+      },
+      "packet_bytes": {
+        "always": 553,
+        "current": 553,
+        "frozen": 598,
+        "paper": 553,
+        "scoped": 553
+      },
+      "packet_sha256": {
+        "always": "0e6d58ec773cec8a70c43d335f140a503599763af97e26ced70ab055d7521cdc",
+        "current": "0e6d58ec773cec8a70c43d335f140a503599763af97e26ced70ab055d7521cdc",
+        "frozen": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4",
+        "paper": "0e6d58ec773cec8a70c43d335f140a503599763af97e26ced70ab055d7521cdc",
+        "scoped": "0e6d58ec773cec8a70c43d335f140a503599763af97e26ced70ab055d7521cdc"
+      },
+      "qid": "conv-47:43",
+      "reader_item_id": {
+        "always": "9e78dbc87e5049",
+        "current": "9e78dbc87e5049",
+        "frozen": "22b29e1e9ed42a",
+        "paper": "9e78dbc87e5049",
+        "scoped": "9e78dbc87e5049"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "September 2022.",
+        "current": "September 2022.",
+        "frozen": "September 2022.",
+        "paper": "September 2022.",
+        "scoped": "September 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "1812dd6c8e170e",
+        "current": "1812dd6c8e170e",
+        "frozen": "1812dd6c8e170e",
+        "paper": "1812dd6c8e170e",
+        "scoped": "1812dd6c8e170e"
+      },
+      "packet_bytes": {
+        "always": 562,
+        "current": 562,
+        "frozen": 598,
+        "paper": 562,
+        "scoped": 598
+      },
+      "packet_sha256": {
+        "always": "90e1eb4a04ac02ec7fa5025d52cbf74365e7b7a351ae68f033c5b5292a8482db",
+        "current": "90e1eb4a04ac02ec7fa5025d52cbf74365e7b7a351ae68f033c5b5292a8482db",
+        "frozen": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4",
+        "paper": "90e1eb4a04ac02ec7fa5025d52cbf74365e7b7a351ae68f033c5b5292a8482db",
+        "scoped": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4"
+      },
+      "qid": "conv-47:43",
+      "reader_item_id": {
+        "always": "2e11a03bdd98ae",
+        "current": "2e11a03bdd98ae",
+        "frozen": "22b29e1e9ed42a",
+        "paper": "2e11a03bdd98ae",
+        "scoped": "22b29e1e9ed42a"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "September 2022.",
+        "current": "September 2022.",
+        "frozen": "September 2022.",
+        "paper": "September 2022.",
+        "scoped": "September 2022."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "ec9fb2a6abbcd0",
+        "current": "ec9fb2a6abbcd0",
+        "frozen": "ec9fb2a6abbcd0",
+        "paper": "ec9fb2a6abbcd0",
+        "scoped": "ec9fb2a6abbcd0"
+      },
+      "packet_bytes": {
+        "always": 553,
+        "current": 598,
+        "frozen": 598,
+        "paper": 598,
+        "scoped": 598
+      },
+      "packet_sha256": {
+        "always": "0e6d58ec773cec8a70c43d335f140a503599763af97e26ced70ab055d7521cdc",
+        "current": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4",
+        "frozen": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4",
+        "paper": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4",
+        "scoped": "6da6a86be1609c46906d03a66a6b2c12a6e8b4b8da77cfba80f812c2d3b6d5d4"
+      },
+      "qid": "conv-47:43",
+      "reader_item_id": {
+        "always": "d0798b81d1ffc5",
+        "current": "5d194cc6101c20",
+        "frozen": "5d194cc6101c20",
+        "paper": "5d194cc6101c20",
+        "scoped": "5d194cc6101c20"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Chiang Mai.",
+        "current": "Chiang Mai.",
+        "frozen": "A meditation retreat in Phuket.",
+        "paper": "Chiang Mai.",
+        "scoped": "Chiang Mai."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "5952588450aa61",
+        "current": "5952588450aa61",
+        "frozen": "b80d4bcc83b173",
+        "paper": "5952588450aa61",
+        "scoped": "5952588450aa61"
+      },
+      "packet_bytes": {
+        "always": 658,
+        "current": 658,
+        "frozen": 683,
+        "paper": 658,
+        "scoped": 658
+      },
+      "packet_sha256": {
+        "always": "c7393788cdfaa9fb32a3ab933ede764495a2301dd096d16c7e224a71881d7a5c",
+        "current": "c7393788cdfaa9fb32a3ab933ede764495a2301dd096d16c7e224a71881d7a5c",
+        "frozen": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1",
+        "paper": "c7393788cdfaa9fb32a3ab933ede764495a2301dd096d16c7e224a71881d7a5c",
+        "scoped": "c7393788cdfaa9fb32a3ab933ede764495a2301dd096d16c7e224a71881d7a5c"
+      },
+      "qid": "conv-48:175",
+      "reader_item_id": {
+        "always": "e76daa5166eae5",
+        "current": "e76daa5166eae5",
+        "frozen": "3bd22927437750",
+        "paper": "e76daa5166eae5",
+        "scoped": "e76daa5166eae5"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A meditation retreat in Phuket.",
+        "current": "A meditation retreat in Phuket.",
+        "frozen": "A meditation retreat in Phuket.",
+        "paper": "A meditation retreat in Phuket.",
+        "scoped": "A meditation retreat in Phuket."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "b594d6041cac68",
+        "current": "b594d6041cac68",
+        "frozen": "b594d6041cac68",
+        "paper": "b594d6041cac68",
+        "scoped": "b594d6041cac68"
+      },
+      "packet_bytes": {
+        "always": 667,
+        "current": 667,
+        "frozen": 683,
+        "paper": 667,
+        "scoped": 683
+      },
+      "packet_sha256": {
+        "always": "3d21681664747e68cca17bbf9e36fc3d3052a7513bf35dd1235e2e1b3434bf8c",
+        "current": "3d21681664747e68cca17bbf9e36fc3d3052a7513bf35dd1235e2e1b3434bf8c",
+        "frozen": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1",
+        "paper": "3d21681664747e68cca17bbf9e36fc3d3052a7513bf35dd1235e2e1b3434bf8c",
+        "scoped": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1"
+      },
+      "qid": "conv-48:175",
+      "reader_item_id": {
+        "always": "bcd2b8a3b5d91d",
+        "current": "bcd2b8a3b5d91d",
+        "frozen": "3bd22927437750",
+        "paper": "bcd2b8a3b5d91d",
+        "scoped": "3bd22927437750"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "A meditation retreat in Phuket.",
+        "current": "A meditation retreat in Phuket.",
+        "frozen": "A meditation retreat in Phuket.",
+        "paper": "A meditation retreat in Phuket.",
+        "scoped": "A meditation retreat in Phuket."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "5356dca7528f95",
+        "current": "5356dca7528f95",
+        "frozen": "5356dca7528f95",
+        "paper": "5356dca7528f95",
+        "scoped": "5356dca7528f95"
+      },
+      "packet_bytes": {
+        "always": 658,
+        "current": 683,
+        "frozen": 683,
+        "paper": 683,
+        "scoped": 683
+      },
+      "packet_sha256": {
+        "always": "c7393788cdfaa9fb32a3ab933ede764495a2301dd096d16c7e224a71881d7a5c",
+        "current": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1",
+        "frozen": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1",
+        "paper": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1",
+        "scoped": "d45e55d147c032b6db2c5d5ec384fee47cb09baa066be0309044a96682526cf1"
+      },
+      "qid": "conv-48:175",
+      "reader_item_id": {
+        "always": "0e6a22a8af024a",
+        "current": "92131ef7bd78d6",
+        "frozen": "92131ef7bd78d6",
+        "paper": "92131ef7bd78d6",
+        "scoped": "92131ef7bd78d6"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Chess.",
+        "current": "Chess.",
+        "frozen": "Games, taking turns playing.",
+        "paper": "Chess.",
+        "scoped": "Chess."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "8b9231291f8b3d",
+        "current": "8b9231291f8b3d",
+        "frozen": "559ed99adacec6",
+        "paper": "8b9231291f8b3d",
+        "scoped": "8b9231291f8b3d"
+      },
+      "packet_bytes": {
+        "always": 686,
+        "current": 686,
+        "frozen": 630,
+        "paper": 686,
+        "scoped": 686
+      },
+      "packet_sha256": {
+        "always": "41872ed4002c2c12502036c82e1e7813f357df1221581170cce1a4513db583ed",
+        "current": "41872ed4002c2c12502036c82e1e7813f357df1221581170cce1a4513db583ed",
+        "frozen": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8",
+        "paper": "41872ed4002c2c12502036c82e1e7813f357df1221581170cce1a4513db583ed",
+        "scoped": "41872ed4002c2c12502036c82e1e7813f357df1221581170cce1a4513db583ed"
+      },
+      "qid": "conv-48:151",
+      "reader_item_id": {
+        "always": "01011378246882",
+        "current": "01011378246882",
+        "frozen": "fa1ae3c0ae8b17",
+        "paper": "01011378246882",
+        "scoped": "01011378246882"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "They played games together, taking turns; the specific game is unknown.",
+        "current": "They played games together, taking turns; the specific game is unknown.",
+        "frozen": "Games, taking turns playing.",
+        "paper": "They played games together, taking turns; the specific game is unknown.",
+        "scoped": "Games, taking turns playing."
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "80bf647f2c0be8",
+        "current": "80bf647f2c0be8",
+        "frozen": "8bf5e6b4af58c6",
+        "paper": "80bf647f2c0be8",
+        "scoped": "8bf5e6b4af58c6"
+      },
+      "packet_bytes": {
+        "always": 695,
+        "current": 695,
+        "frozen": 630,
+        "paper": 695,
+        "scoped": 630
+      },
+      "packet_sha256": {
+        "always": "a9a7abb03d548e175b4957356253315433813bf7e882f766b123eedefa7f3727",
+        "current": "a9a7abb03d548e175b4957356253315433813bf7e882f766b123eedefa7f3727",
+        "frozen": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8",
+        "paper": "a9a7abb03d548e175b4957356253315433813bf7e882f766b123eedefa7f3727",
+        "scoped": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8"
+      },
+      "qid": "conv-48:151",
+      "reader_item_id": {
+        "always": "a38714b1fbef02",
+        "current": "a38714b1fbef02",
+        "frozen": "fa1ae3c0ae8b17",
+        "paper": "a38714b1fbef02",
+        "scoped": "fa1ae3c0ae8b17"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Games.",
+        "current": "They played games together, taking turns.",
+        "frozen": "They played games together, taking turns.",
+        "paper": "They played games together, taking turns.",
+        "scoped": "They played games together, taking turns."
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "1b3f00e3da725d",
+        "current": "a0f1d15b3c6267",
+        "frozen": "a0f1d15b3c6267",
+        "paper": "a0f1d15b3c6267",
+        "scoped": "a0f1d15b3c6267"
+      },
+      "packet_bytes": {
+        "always": 686,
+        "current": 630,
+        "frozen": 630,
+        "paper": 630,
+        "scoped": 630
+      },
+      "packet_sha256": {
+        "always": "41872ed4002c2c12502036c82e1e7813f357df1221581170cce1a4513db583ed",
+        "current": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8",
+        "frozen": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8",
+        "paper": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8",
+        "scoped": "839a6359e03ad7b7a4a22d22c258fd70de472319973f35121e9dd9ac8be56cb8"
+      },
+      "qid": "conv-48:151",
+      "reader_item_id": {
+        "always": "78f9a997ce4451",
+        "current": "8e6c91a74557f9",
+        "frozen": "8e6c91a74557f9",
+        "paper": "8e6c91a74557f9",
+        "scoped": "8e6c91a74557f9"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Wood carving.",
+        "current": "Wood carving.",
+        "frozen": "Painting.",
+        "paper": "Wood carving.",
+        "scoped": "Wood carving."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "b53cfedef9164f",
+        "current": "b53cfedef9164f",
+        "frozen": "93f84a708b46fb",
+        "paper": "b53cfedef9164f",
+        "scoped": "b53cfedef9164f"
+      },
+      "packet_bytes": {
+        "always": 648,
+        "current": 648,
+        "frozen": 664,
+        "paper": 648,
+        "scoped": 648
+      },
+      "packet_sha256": {
+        "always": "9e8fee6bfb7960153938535344b63999ec3143df4093f5c7bad75359e772c210",
+        "current": "9e8fee6bfb7960153938535344b63999ec3143df4093f5c7bad75359e772c210",
+        "frozen": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9",
+        "paper": "9e8fee6bfb7960153938535344b63999ec3143df4093f5c7bad75359e772c210",
+        "scoped": "9e8fee6bfb7960153938535344b63999ec3143df4093f5c7bad75359e772c210"
+      },
+      "qid": "conv-49:85",
+      "reader_item_id": {
+        "always": "ccff9a5ec17ff9",
+        "current": "ccff9a5ec17ff9",
+        "frozen": "9f0b17655770c0",
+        "paper": "ccff9a5ec17ff9",
+        "scoped": "ccff9a5ec17ff9"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "unknown",
+        "current": "unknown",
+        "frozen": "Painting.",
+        "paper": "unknown",
+        "scoped": "Painting."
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "e26a5c7eb23785",
+        "current": "e26a5c7eb23785",
+        "frozen": "ca82f3f9da2bf5",
+        "paper": "e26a5c7eb23785",
+        "scoped": "ca82f3f9da2bf5"
+      },
+      "packet_bytes": {
+        "always": 657,
+        "current": 657,
+        "frozen": 664,
+        "paper": 657,
+        "scoped": 664
+      },
+      "packet_sha256": {
+        "always": "695bfda18a6f497a0e3e32905d52dbb8ad74978a3965fff2480569a32391d559",
+        "current": "695bfda18a6f497a0e3e32905d52dbb8ad74978a3965fff2480569a32391d559",
+        "frozen": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9",
+        "paper": "695bfda18a6f497a0e3e32905d52dbb8ad74978a3965fff2480569a32391d559",
+        "scoped": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9"
+      },
+      "qid": "conv-49:85",
+      "reader_item_id": {
+        "always": "c8b950e3116086",
+        "current": "c8b950e3116086",
+        "frozen": "9f0b17655770c0",
+        "paper": "c8b950e3116086",
+        "scoped": "9f0b17655770c0"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "unknown",
+        "current": "Painting.",
+        "frozen": "Painting.",
+        "paper": "Painting.",
+        "scoped": "Painting."
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "01e85d0d078b35",
+        "current": "73ce0e5256814d",
+        "frozen": "73ce0e5256814d",
+        "paper": "73ce0e5256814d",
+        "scoped": "73ce0e5256814d"
+      },
+      "packet_bytes": {
+        "always": 648,
+        "current": 664,
+        "frozen": 664,
+        "paper": 664,
+        "scoped": 664
+      },
+      "packet_sha256": {
+        "always": "9e8fee6bfb7960153938535344b63999ec3143df4093f5c7bad75359e772c210",
+        "current": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9",
+        "frozen": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9",
+        "paper": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9",
+        "scoped": "22027a39d174b0add7d3e4e6c08babdb7f3a2dfef72001ffa117a549dc7e6cb9"
+      },
+      "qid": "conv-49:85",
+      "reader_item_id": {
+        "always": "5f8a69508902b3",
+        "current": "86d4dca6387556",
+        "frozen": "86d4dca6387556",
+        "paper": "86d4dca6387556",
+        "scoped": "86d4dca6387556"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "February 2, 2024.",
+        "current": "February 2, 2024.",
+        "frozen": "January 5, 2024",
+        "paper": "February 2, 2024.",
+        "scoped": "February 2, 2024."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "e9d7ba1e26de7f",
+        "current": "e9d7ba1e26de7f",
+        "frozen": "79c08d8776ab76",
+        "paper": "e9d7ba1e26de7f",
+        "scoped": "e9d7ba1e26de7f"
+      },
+      "packet_bytes": {
+        "always": 569,
+        "current": 569,
+        "frozen": 578,
+        "paper": 569,
+        "scoped": 569
+      },
+      "packet_sha256": {
+        "always": "cb6a58ad993f061a51930fb1026e51f7a84b5d36f13862d83fc4d8572f846744",
+        "current": "cb6a58ad993f061a51930fb1026e51f7a84b5d36f13862d83fc4d8572f846744",
+        "frozen": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3",
+        "paper": "cb6a58ad993f061a51930fb1026e51f7a84b5d36f13862d83fc4d8572f846744",
+        "scoped": "cb6a58ad993f061a51930fb1026e51f7a84b5d36f13862d83fc4d8572f846744"
+      },
+      "qid": "conv-49:75",
+      "reader_item_id": {
+        "always": "f4a0a9177d2a86",
+        "current": "f4a0a9177d2a86",
+        "frozen": "d982571b9b0c2c",
+        "paper": "f4a0a9177d2a86",
+        "scoped": "f4a0a9177d2a86"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "January 5, 2024.",
+        "current": "January 5, 2024.",
+        "frozen": "January 5, 2024",
+        "paper": "January 5, 2024.",
+        "scoped": "January 5, 2024"
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "fca42772ce234b",
+        "current": "fca42772ce234b",
+        "frozen": "53940d9838738a",
+        "paper": "fca42772ce234b",
+        "scoped": "53940d9838738a"
+      },
+      "packet_bytes": {
+        "always": 578,
+        "current": 578,
+        "frozen": 578,
+        "paper": 578,
+        "scoped": 578
+      },
+      "packet_sha256": {
+        "always": "40c1da7322f98382efe2d9379d901f7e5d1ca6765f781a25aa3e7e0e58f35889",
+        "current": "40c1da7322f98382efe2d9379d901f7e5d1ca6765f781a25aa3e7e0e58f35889",
+        "frozen": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3",
+        "paper": "40c1da7322f98382efe2d9379d901f7e5d1ca6765f781a25aa3e7e0e58f35889",
+        "scoped": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3"
+      },
+      "qid": "conv-49:75",
+      "reader_item_id": {
+        "always": "30d46a5ba2fbe1",
+        "current": "30d46a5ba2fbe1",
+        "frozen": "d982571b9b0c2c",
+        "paper": "30d46a5ba2fbe1",
+        "scoped": "d982571b9b0c2c"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "January 5, 2024.",
+        "current": "January 5, 2024.",
+        "frozen": "January 5, 2024.",
+        "paper": "January 5, 2024.",
+        "scoped": "January 5, 2024."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "87c097a9e750ca",
+        "current": "87c097a9e750ca",
+        "frozen": "87c097a9e750ca",
+        "paper": "87c097a9e750ca",
+        "scoped": "87c097a9e750ca"
+      },
+      "packet_bytes": {
+        "always": 569,
+        "current": 578,
+        "frozen": 578,
+        "paper": 578,
+        "scoped": 578
+      },
+      "packet_sha256": {
+        "always": "cb6a58ad993f061a51930fb1026e51f7a84b5d36f13862d83fc4d8572f846744",
+        "current": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3",
+        "frozen": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3",
+        "paper": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3",
+        "scoped": "fc811f42a82837671a11a11769d6c753236bcddea3c08bdfaff2dde2ca8388f3"
+      },
+      "qid": "conv-49:75",
+      "reader_item_id": {
+        "always": "8966127ef094ce",
+        "current": "2dab739db232be",
+        "frozen": "2dab739db232be",
+        "paper": "2dab739db232be",
+        "scoped": "2dab739db232be"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "Detroit.",
+        "current": "Detroit.",
+        "frozen": "San Francisco.",
+        "paper": "Detroit.",
+        "scoped": "Detroit."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "cd401fc846bdcb",
+        "current": "cd401fc846bdcb",
+        "frozen": "f5d83ff1a72e22",
+        "paper": "cd401fc846bdcb",
+        "scoped": "cd401fc846bdcb"
+      },
+      "packet_bytes": {
+        "always": 743,
+        "current": 743,
+        "frozen": 656,
+        "paper": 743,
+        "scoped": 743
+      },
+      "packet_sha256": {
+        "always": "1f8473e952222a954738ce1a90821665629122876089a0eda6e74e7d9fbffa31",
+        "current": "1f8473e952222a954738ce1a90821665629122876089a0eda6e74e7d9fbffa31",
+        "frozen": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69",
+        "paper": "1f8473e952222a954738ce1a90821665629122876089a0eda6e74e7d9fbffa31",
+        "scoped": "1f8473e952222a954738ce1a90821665629122876089a0eda6e74e7d9fbffa31"
+      },
+      "qid": "conv-50:106",
+      "reader_item_id": {
+        "always": "8b19cd17a8559f",
+        "current": "8b19cd17a8559f",
+        "frozen": "d188468f2cc1d8",
+        "paper": "8b19cd17a8559f",
+        "scoped": "8b19cd17a8559f"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "San Francisco.",
+        "current": "San Francisco.",
+        "frozen": "San Francisco.",
+        "paper": "San Francisco.",
+        "scoped": "San Francisco."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "fcfb591cd1e0ff",
+        "current": "fcfb591cd1e0ff",
+        "frozen": "fcfb591cd1e0ff",
+        "paper": "fcfb591cd1e0ff",
+        "scoped": "fcfb591cd1e0ff"
+      },
+      "packet_bytes": {
+        "always": 752,
+        "current": 752,
+        "frozen": 656,
+        "paper": 752,
+        "scoped": 656
+      },
+      "packet_sha256": {
+        "always": "0c0e5cf90c7d24f3045d2369f9230d1ea3ec325074afd855ee0ee48b3415def5",
+        "current": "0c0e5cf90c7d24f3045d2369f9230d1ea3ec325074afd855ee0ee48b3415def5",
+        "frozen": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69",
+        "paper": "0c0e5cf90c7d24f3045d2369f9230d1ea3ec325074afd855ee0ee48b3415def5",
+        "scoped": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69"
+      },
+      "qid": "conv-50:106",
+      "reader_item_id": {
+        "always": "2428fcda642730",
+        "current": "2428fcda642730",
+        "frozen": "d188468f2cc1d8",
+        "paper": "2428fcda642730",
+        "scoped": "d188468f2cc1d8"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": false,
+      "answer": {
+        "always": "San Francisco.",
+        "current": "San Francisco.",
+        "frozen": "San Francisco.",
+        "paper": "San Francisco.",
+        "scoped": "San Francisco."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": true,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "67584789bb1e9e",
+        "current": "67584789bb1e9e",
+        "frozen": "67584789bb1e9e",
+        "paper": "67584789bb1e9e",
+        "scoped": "67584789bb1e9e"
+      },
+      "packet_bytes": {
+        "always": 743,
+        "current": 656,
+        "frozen": 656,
+        "paper": 656,
+        "scoped": 656
+      },
+      "packet_sha256": {
+        "always": "1f8473e952222a954738ce1a90821665629122876089a0eda6e74e7d9fbffa31",
+        "current": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69",
+        "frozen": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69",
+        "paper": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69",
+        "scoped": "3055cff3db4e8975cd78b8d7fc8fe27c53b4a1b81b6c5ba94d5363d9d6704e69"
+      },
+      "qid": "conv-50:106",
+      "reader_item_id": {
+        "always": "e4d607c3ca224e",
+        "current": "603896a1815bca",
+        "frozen": "603896a1815bca",
+        "paper": "603896a1815bca",
+        "scoped": "603896a1815bca"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "Surfing.",
+        "current": "Surfing.",
+        "frozen": "unknown",
+        "paper": "Surfing.",
+        "scoped": "Surfing."
+      },
+      "correct": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "judge_item_id": {
+        "always": "62c6ae93ee5333",
+        "current": "62c6ae93ee5333",
+        "frozen": "c2331a324a5786",
+        "paper": "62c6ae93ee5333",
+        "scoped": "62c6ae93ee5333"
+      },
+      "packet_bytes": {
+        "always": 971,
+        "current": 971,
+        "frozen": 1033,
+        "paper": 971,
+        "scoped": 971
+      },
+      "packet_sha256": {
+        "always": "9889b6d99627904e237b54208288fafa5c9a04d2d976f5e5160de5e30a7cc0cc",
+        "current": "9889b6d99627904e237b54208288fafa5c9a04d2d976f5e5160de5e30a7cc0cc",
+        "frozen": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb",
+        "paper": "9889b6d99627904e237b54208288fafa5c9a04d2d976f5e5160de5e30a7cc0cc",
+        "scoped": "9889b6d99627904e237b54208288fafa5c9a04d2d976f5e5160de5e30a7cc0cc"
+      },
+      "qid": "conv-50:86",
+      "reader_item_id": {
+        "always": "917d2f02e7bb1a",
+        "current": "917d2f02e7bb1a",
+        "frozen": "359421c9690265",
+        "paper": "917d2f02e7bb1a",
+        "scoped": "917d2f02e7bb1a"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": true
+      },
+      "world": "amended"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "unknown",
+        "current": "unknown",
+        "frozen": "unknown",
+        "paper": "unknown",
+        "scoped": "unknown"
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "6a44b2fc66115e",
+        "current": "6a44b2fc66115e",
+        "frozen": "6a44b2fc66115e",
+        "paper": "6a44b2fc66115e",
+        "scoped": "6a44b2fc66115e"
+      },
+      "packet_bytes": {
+        "always": 980,
+        "current": 980,
+        "frozen": 1033,
+        "paper": 980,
+        "scoped": 1033
+      },
+      "packet_sha256": {
+        "always": "d2a2ac0f520d4937d1bfcb533f6a3b2e3166deb7bda8f4995def678a43ac3e1a",
+        "current": "d2a2ac0f520d4937d1bfcb533f6a3b2e3166deb7bda8f4995def678a43ac3e1a",
+        "frozen": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb",
+        "paper": "d2a2ac0f520d4937d1bfcb533f6a3b2e3166deb7bda8f4995def678a43ac3e1a",
+        "scoped": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb"
+      },
+      "qid": "conv-50:86",
+      "reader_item_id": {
+        "always": "6b180d16fe1465",
+        "current": "6b180d16fe1465",
+        "frozen": "359421c9690265",
+        "paper": "6b180d16fe1465",
+        "scoped": "359421c9690265"
+      },
+      "route": {
+        "always": true,
+        "current": true,
+        "frozen": false,
+        "paper": true,
+        "scoped": false
+      },
+      "world": "other_account"
+    },
+    {
+      "alias": true,
+      "answer": {
+        "always": "unknown",
+        "current": "unknown",
+        "frozen": "unknown",
+        "paper": "unknown",
+        "scoped": "unknown"
+      },
+      "correct": {
+        "always": false,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "judge_item_id": {
+        "always": "bc5deb1145fc68",
+        "current": "bc5deb1145fc68",
+        "frozen": "bc5deb1145fc68",
+        "paper": "bc5deb1145fc68",
+        "scoped": "bc5deb1145fc68"
+      },
+      "packet_bytes": {
+        "always": 971,
+        "current": 1033,
+        "frozen": 1033,
+        "paper": 1033,
+        "scoped": 1033
+      },
+      "packet_sha256": {
+        "always": "9889b6d99627904e237b54208288fafa5c9a04d2d976f5e5160de5e30a7cc0cc",
+        "current": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb",
+        "frozen": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb",
+        "paper": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb",
+        "scoped": "0509e6836498ed27be2e4057cf5aba6d5bd725f9c08185dcf9f75586875e46eb"
+      },
+      "qid": "conv-50:86",
+      "reader_item_id": {
+        "always": "759480685653be",
+        "current": "38910b3ddd3130",
+        "frozen": "38910b3ddd3130",
+        "paper": "38910b3ddd3130",
+        "scoped": "38910b3ddd3130"
+      },
+      "route": {
+        "always": true,
+        "current": false,
+        "frozen": false,
+        "paper": false,
+        "scoped": false
+      },
+      "world": "historical"
+    }
+  ],
+  "scoped_minus_frozen_ppt_dialogue_bootstrap_95": [
+    33.333333333333336,
+    33.333333333333336
+  ],
+  "sha256": {
+    "amendment-protocol.md": "ee206d2fb61d8760eeea508d9e832f7607340d73aba90211f6c434e3e8596535",
+    "interventions.json": "df6f17b1fce0050046598e94033374483a528fe4c1e1e00d02fdcd84b1d35aec",
+    "routing/current.json": "238987c4485b984252a2da80dae1657c1e78a40c23b77d789c645c55f434fcfc",
+    "routing/inputs.json": "b11677962931aa06787b032869390dc63c71fab64cb1fe8f0e3fa597c41ba68e",
+    "routing/paper.json": "238987c4485b984252a2da80dae1657c1e78a40c23b77d789c645c55f434fcfc"
+  },
+  "totals": {
+    "always": {
+      "comparisons": 60,
+      "correct": 52,
+      "correct_by_trial": {
+        "amended": 20,
+        "historical": 16,
+        "other_account": 16
+      },
+      "losses_against_frozen": 2,
+      "opened_by_trial": {
+        "amended": 20,
+        "historical": 20,
+        "other_account": 20
+      },
+      "packet_bytes": 43179,
+      "unnecessary_opens": 40,
+      "wins_over_frozen": 23
+    },
+    "current": {
+      "comparisons": 60,
+      "correct": 52,
+      "correct_by_trial": {
+        "amended": 20,
+        "historical": 16,
+        "other_account": 16
+      },
+      "losses_against_frozen": 1,
+      "opened_by_trial": {
+        "amended": 20,
+        "historical": 0,
+        "other_account": 20
+      },
+      "packet_bytes": 43848,
+      "unnecessary_opens": 20,
+      "wins_over_frozen": 22
+    },
+    "frozen": {
+      "comparisons": 60,
+      "correct": 31,
+      "correct_by_trial": {
+        "amended": 0,
+        "historical": 16,
+        "other_account": 15
+      },
+      "losses_against_frozen": 0,
+      "opened_by_trial": {
+        "amended": 0,
+        "historical": 0,
+        "other_account": 0
+      },
+      "packet_bytes": 45006,
+      "unnecessary_opens": 0,
+      "wins_over_frozen": 0
+    },
+    "paper": {
+      "comparisons": 60,
+      "correct": 52,
+      "correct_by_trial": {
+        "amended": 20,
+        "historical": 16,
+        "other_account": 16
+      },
+      "losses_against_frozen": 1,
+      "opened_by_trial": {
+        "amended": 20,
+        "historical": 0,
+        "other_account": 20
+      },
+      "packet_bytes": 43848,
+      "unnecessary_opens": 20,
+      "wins_over_frozen": 22
+    },
+    "scoped": {
+      "comparisons": 60,
+      "correct": 51,
+      "correct_by_trial": {
+        "amended": 20,
+        "historical": 16,
+        "other_account": 15
+      },
+      "losses_against_frozen": 0,
+      "opened_by_trial": {
+        "amended": 20,
+        "historical": 0,
+        "other_account": 0
+      },
+      "packet_bytes": 44337,
+      "unnecessary_opens": 0,
+      "wins_over_frozen": 20
+    }
+  }
+}
