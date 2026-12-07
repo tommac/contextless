@@ -44,10 +44,10 @@ usage: cx [-config file] [-q] <command> [args]
                                        shows the packet after a recall request for those ids, -json lists
                                        the records for a script
   explain <name> [-json] [-as-of SEQ] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message...>
-                                       for a message: its query class, which lane found what, the reusable prefix,
-                                       and size estimates per profile; -drop re-selects without those ids (no model)
+                                       Context Query Planner: query class, lane hits, cache prefix,
+                                       prefix-closed optimizer, causal -drop ablation, profile estimates (no model)
   query <name> [-kind decisions|facts|turns] [-op count|list|latest|presence|absent] [-filter TEXT] [-status active|superseded|all] [-as-of SEQ] [-strict] [-resume ID] [-json]
-                                       count or list ledger records by code; resumable; withheld when unsure (no model)
+                                       exact deterministic resumable ledger query with strict withholding (no model)
   sql <name> [-as-of SEQ] [-limit N] [-json] <SELECT...>
                                        run a read-only, snapshot-isolated SQL + FTS5 query over sessions, turns, atoms, events, and views (no model)
   sessions <name> [list|search|read] [-session ID] [-scope all|turns|events] [-from SEQ] [-to SEQ] [-as-of SEQ] [-limit N] [-json] [query]
@@ -58,17 +58,19 @@ usage: cx [-config file] [-q] <command> [args]
                                        experimental: fork a workspace, or branch it at turn SEQ (known defects: docs/ROADMAP.md)
   pack <name> [-block 4096] [-verify]  build/verify a seekable 4 KiB block-compressed lossless body pack (.cx/bodies.cxp)
   watch <name> [-as-of SEQ] [-absent KEY] [-offline ANSWER] <question...>
-                                       answer, and keep a receipt pinned to the current turn number
+                                       answer and bind a snapshot-pinned Living Answer Query Receipt
   stale <name> [-all]                  list watched receipts marked stale (or all receipts with -all)
   receipt <name> <receipt-id>          verify original evidence anchors and show verbatim delta turns (no model)
-  refresh <name> <receipt-id>          update a stale receipt from the earlier receipt plus the turns added since
+  refresh <name> <receipt-id>          Delta Resume: update a stale receipt using only prior receipt + delta turns
   tune <name> <probes.jsonl>           offline 60/40 train/held-out tuning of lane weights & adaptive pack (no model)
   evolve <name> <probes.jsonl> [-patience 5] [-budget N] [-out FILE] [-json]
                                        autonomous hill-climbing compiler optimizer: keeps gains, reverts losses, stops after 5 flat/worse runs (no model)
+  collider <demo|seed|run|status|export> [args]
+                                       falsification-driven branching Thought Collider: -as-of dilemma forks, Python Reality Gate, watched-receipt cascades, 5-miss pruning, and cross-timeline synapse collisions
   resume <name> <plan-id>              resume an interrupted multi-unit plan from its checkpoint
   merge <name> <repo> <branch>         re-verify a cx/* branch on current HEAD before merging it
   serve <name> [-mcp]                  run a stdio JSON-RPC 2.0 MCP server backed by this workspace
-  ui <name> [-addr 127.0.0.1:8787]     serve a local web page for inspecting packets
+  ui <name> [-addr 127.0.0.1:8787]     launch the embedded local Context X-Ray web dashboard
   obsidian export <name> <out-dir>     export workspace to Obsidian Markdown (preserves human notes)
   obsidian brief <board.canvas> [-vault DIR] [-creative] [-question-only|-without-labels] [-json]
                                        compile an Obsidian Canvas board into a deterministic verbatim brief
@@ -77,7 +79,7 @@ usage: cx [-config file] [-q] <command> [args]
   obsidian source <board.canvas> <sha256> [-vault DIR]         reopen a complete historical source
   demo creativity [-out DIR|-board CANVAS|-workload JSON|-evaluate|-scale]  replay designs or evaluate a prototype
   demo workbench                       try a source correction in the browser with synthetic data (no model)
-  demo                                 walk the engine through a scripted conversation (no model)
+  demo                                 run a self-contained model-free Living Memory & Typed Recall showcase
   probe <name> <probes.jsonl> [-lanes exact,fulltext,value] [-granularity atoms|turns] [-budget N] [-whole N] [-arm A] [-adaptive]
                                        recovery probes: for each question with a known source turn, is that
                                        turn in the packet verbatim, named, or reachable by search? (no model)
@@ -163,6 +165,10 @@ func main() {
 
 	cmd, rest := args[0], args[1:]
 	switch cmd {
+	case "collider":
+		if err := runColliderCLI(ctx, cfg, rest, logf); err != nil {
+			die(err)
+		}
 	case "new":
 		f := flag.NewFlagSet("new", flag.ExitOnError)
 		title := f.String("title", "", "title")
@@ -363,7 +369,7 @@ func main() {
 		adaptive := f.Bool("adaptive", false, "use source-diverse adaptive excerpt packing")
 		sessionRoute := f.Bool("session-route", false, "enable two-stage episode/thread candidate routing")
 		autoReply := f.Bool("auto-reply", false, "co-select immediate reply turn (seq+1) for question anchors")
-		drop := f.String("drop", "", "comma-separated turn/atom IDs to exclude when building the packet")
+		drop := f.String("drop", "", "comma-separated turn/atom IDs to exclude for causal ablation")
 		name := firstArg(rest, "explain <name> [-json] [-as-of SEQ] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message>")
 		_ = f.Parse(rest[1:])
 		if *adaptive {
@@ -923,8 +929,8 @@ func main() {
 		}
 	case "ui":
 		f := flag.NewFlagSet("ui", flag.ExitOnError)
-		addr := f.String("addr", "127.0.0.1:8787", "listen address for the local dashboard")
-		writable := f.Bool("writable", false, "open the workspace writable (enables /api/append-turn and the views backfill)")
+		addr := f.String("addr", "127.0.0.1:8787", "listen address for the local Context X-Ray dashboard")
+		writable := f.Bool("writable", false, "open workspace writable (enables /api/append-turn and view backfill)")
 		name := firstArg(rest, "ui <name> [-addr 127.0.0.1:8787] [-writable]")
 		_ = f.Parse(rest[1:])
 		var e *engine.Engine
@@ -937,7 +943,7 @@ func main() {
 		if host, _, err := net.SplitHostPort(*addr); err == nil && host != "127.0.0.1" && host != "localhost" && host != "::1" {
 			fmt.Fprintf(os.Stderr, "warning: %s is not a loopback address. The dashboard has no login and serves the conversation's text to anyone who can reach that address.\n", *addr)
 		}
-		fmt.Fprintf(os.Stderr, "cx dashboard serving %q at http://%s (Ctrl-C to stop)\n", name, *addr)
+		fmt.Fprintf(os.Stderr, "ContextlessAI Context X-Ray serving %q at http://%s (Ctrl-C to stop)\n", name, *addr)
 		if err := ui.Serve(ctx, e, *addr); err != nil {
 			die(err)
 		}
@@ -1598,7 +1604,7 @@ func chat(ctx context.Context, e *engine.Engine) {
 			return
 		case "/help":
 			fmt.Println(`/history [n]  show the last n turns verbatim
-/explain <q>  show the packet a question would get (no model)
+/explain <q>  run Context Query Planner dry-run for a question
 /stale        list watched receipts invalidated by recent turns
 /retry        answer the last message again if it went unanswered
 /runs         recent runs
