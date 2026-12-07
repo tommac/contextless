@@ -110,7 +110,7 @@ func (e *Engine) recallRequest(ids, queries []string, focus vault.Turn, pinned [
 		}
 	}
 	loadedTurns := map[string]vault.Turn{}
-	copt := e.compileOptions()
+	copt := e.compileOptionsBefore(focus.Seq)
 
 	for _, q := range queries {
 		q = strings.TrimSpace(q)

@@ -73,8 +73,11 @@ type ledgerAt struct {
 }
 
 func (l ledgerAt) visible(source string) bool {
-	seq, _ := vault.TurnSeq(source)
-	return l.before <= 0 || seq < l.before
+	if l.before <= 0 || strings.TrimSpace(source) == "" {
+		return true
+	}
+	seq, ok := vault.SourceSeq(source)
+	return ok && seq < l.before
 }
 
 func (l ledgerAt) supersedes(source string, ids []string) {
@@ -241,7 +244,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 				}
 			}
 		}
-		if thHits, err := s.SearchE(focus.Body, 3, vault.TypeThread); err == nil {
+		if thHits, err := s.SearchBeforeE(focus.Body, 3, focus.Seq, vault.TypeThread); err == nil {
 			for _, h := range thHits {
 				thSet[h.ID] = true
 			}
@@ -322,9 +325,10 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 	// Tuesday" in a quote can be read against the day it was said
 	source := func(id, quote string) string {
 		at := id
-		if t, ok := turnByID[id]; ok {
+		baseID := strings.SplitN(id, "#", 2)[0]
+		if t, ok := turnByID[baseID]; ok {
 			at += " · " + t.Created.Format("2006-01-02")
-		} else if m, ok := metaByID[id]; ok && !m.Created.IsZero() {
+		} else if m, ok := metaByID[baseID]; ok && !m.Created.IsZero() {
 			at += " · " + m.Created.Format("2006-01-02")
 		}
 		if quote == "" {
@@ -390,6 +394,29 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		if lazyMode && len(metas) <= 1024 {
 			if allT, terr := v.Turns(); terr == nil {
 				deltaTurns = allT
+			}
+		} else if lazyMode && s != nil && focus.Seq > 1 {
+			if kvRows, kerr := s.AllKeyHistoryAsOf(focus.Seq - 1); kerr == nil && len(kvRows) > 0 {
+				var missingKV []string
+				seenMissing := map[string]bool{}
+				for _, kr := range kvRows {
+					tid := vault.TurnID(kr.TurnSeq)
+					if _, loaded := turnByID[tid]; !loaded && !seenMissing[tid] {
+						seenMissing[tid] = true
+						missingKV = append(missingKV, tid)
+					}
+				}
+				if len(missingKV) > 0 {
+					if extraLoaded, lerr := v.TurnsByIDs(missingKV); lerr == nil && len(extraLoaded) > 0 {
+						merged := make([]vault.Turn, 0, len(turns)+len(extraLoaded))
+						merged = append(merged, turns...)
+						for _, t := range extraLoaded {
+							merged = append(merged, t)
+						}
+						sort.Slice(merged, func(i, j int) bool { return merged[i].Seq < merged[j].Seq })
+						deltaTurns = merged
+					}
+				}
 			}
 		}
 		items, mapSt := buildMap(notes, current, focus.Seq, focus.Body, opt.MapTokens, opt.PullTokens, func(usable []vault.Note) AtlasRevisions {
@@ -644,7 +671,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 			}
 		}
 	}
-	for _, h := range s.Search(focus.Body, 3, vault.TypeThread) {
+	for _, h := range s.SearchBefore(focus.Body, 3, focus.Seq, vault.TypeThread) {
 		threads[h.ID] = true
 	}
 	for th := range threads {
@@ -653,6 +680,11 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 				add(turnItem(t, KeyThread, 2))
 			}
 		}
+	}
+
+	allFacts := map[string]vault.Fact{}
+	for _, f := range facts {
+		allFacts[f.ID] = f
 	}
 
 	// entities and facts: mentions of recent turns plus full-text matches
@@ -676,11 +708,32 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 			}
 		}
 	}
-	for _, h := range s.Search(focus.Body, 6, vault.TypeEntity) {
+	for _, h := range s.SearchBefore(focus.Body, 6, focus.Seq, vault.TypeEntity) {
 		ents[h.ID] = true
 	}
+	lastVaultSeq, _ := v.LastSeq()
+	isHistoricalAsOf := focus.Seq > 0 && lastVaultSeq > 0 && focus.Seq <= lastVaultSeq
+	entityVisible := func(entID string) bool {
+		if focus.Seq <= 0 || s == nil {
+			return true
+		}
+		inSrcs := s.In(entID, "")
+		if len(inSrcs) == 0 {
+			return !isHistoricalAsOf
+		}
+		for _, src := range inSrcs {
+			if sq, ok := vault.SourceSeq(src); ok && sq < focus.Seq {
+				return true
+			}
+			if f, ok := allFacts[src]; ok && ledger.visible(f.Source) {
+				return true
+			}
+		}
+		return false
+	}
 	for _, e := range v.Entities() {
-		if !ents[e.ID] {
+		if !ents[e.ID] || !entityVisible(e.ID) {
+			delete(ents, e.ID)
 			continue
 		}
 		txt := e.Name
@@ -696,12 +749,8 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 		add(Item{Key: KeyEntity, ID: e.ID, Tier: 3, Header: e.ID, Text: txt, Card: e.Name})
 	}
 	factHits := map[string]bool{}
-	for _, h := range s.Search(focus.Body, 8, vault.TypeFact) {
+	for _, h := range s.SearchBefore(focus.Body, 8, focus.Seq, vault.TypeFact) {
 		factHits[h.ID] = true
-	}
-	allFacts := map[string]vault.Fact{}
-	for _, f := range facts {
-		allFacts[f.ID] = f
 	}
 	for _, f := range facts {
 		if !ledger.active(f.ID, f.Source, f.Status) {
@@ -902,7 +951,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 			seenKeys := map[string]bool{}
 			var relItems []Item
 			for _, it := range byID {
-				if it.Key == KeyRelevant {
+				if it.Key == KeyRelevant || it.Key == KeyThread {
 					relItems = append(relItems, it)
 				}
 			}
@@ -918,22 +967,68 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 				}
 				return relItems[i].ID < relItems[j].ID
 			})
-			for _, it := range relItems {
-				for _, ka := range store.ExtractKeyAssertions(it.Seq, 1, it.Text) {
-					if seenKeys[ka.Key] {
+			laterTurnNegatesValue := func(key, rawVal string, afterSeq int) bool {
+				for _, t := range turns {
+					if t.Seq <= afterSeq || (focus.Seq > 0 && t.Seq >= focus.Seq) {
 						continue
 					}
-					seenKeys[ka.Key] = true
-					hist, kerr := s.QueryKeyHistory(ka.Key, max(0, focus.Seq-1))
+					for _, refK := range store.ExtractReferencedKeys(t.Body) {
+						if refK.Key == key && refK.Negated && strings.EqualFold(refK.RawValue, rawVal) {
+							return true
+						}
+					}
+				}
+				return false
+			}
+			for _, it := range relItems {
+				for _, rk := range store.ExtractReferencedKeys(it.Text) {
+					if seenKeys[rk.Key] {
+						continue
+					}
+					seenKeys[rk.Key] = true
+					asOf := 0
+					if focus.Seq > 0 {
+						asOf = max(1, focus.Seq-1)
+					}
+					hist, kerr := s.QueryKeyHistory(rk.Key, asOf)
 					if kerr != nil || len(hist) == 0 {
 						continue
 					}
 					latest := hist[len(hist)-1]
-					if latest.ValidUntilSeq != 0 || latest.TurnSeq <= it.Seq || (focus.Seq > 0 && latest.TurnSeq >= focus.Seq) {
+					if latest.ValidUntilSeq != 0 || (focus.Seq > 0 && latest.TurnSeq >= focus.Seq) {
 						continue
 					}
+					if !rk.Negated && latest.TurnSeq <= it.Seq {
+						continue
+					}
+					if rk.Negated && latest.TurnSeq == it.Seq {
+						continue
+					}
+					// Never promote an earlier value that a later turn explicitly forbade/negated!
+					if (rk.Negated && it.Seq > latest.TurnSeq && strings.EqualFold(rk.RawValue, latest.RawValue)) ||
+						laterTurnNegatesValue(latest.Key, latest.RawValue, latest.TurnSeq) {
+						continue
+					}
+					upSuffix := fmt.Sprintf(" · active update %s=%s (supersedes t%06d)", latest.Key, latest.RawValue, it.Seq)
+					if rk.Negated {
+						if latest.TurnSeq > it.Seq {
+							upSuffix = fmt.Sprintf(" · active update %s=%s (supersedes negated caution in t%06d)", latest.Key, latest.RawValue, it.Seq)
+						} else {
+							upSuffix = fmt.Sprintf(" · active setting %s=%s (t%06d only states negated caution)", latest.Key, latest.RawValue, it.Seq)
+						}
+					}
+					markerSub := " " + latest.Key + "="
+					boostScore := max(it.Score*1.10, 0.048)
 					upTID := vault.TurnID(latest.TurnSeq)
-					if _, wholePresent := byID[upTID]; wholePresent {
+					if existing, wholePresent := byID[upTID]; wholePresent {
+						if existing.Key == KeyRelevant {
+							existing.Score = max(existing.Score, boostScore)
+							if !strings.Contains(existing.Header, markerSub) {
+								existing.Header += upSuffix
+								existing.Bytes = len(existing.Text) + len(existing.Header) + 8
+							}
+							byID[upTID] = existing
+						}
 						continue
 					}
 					upT, ok := turnByID[upTID]
@@ -952,11 +1047,19 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 					if ak > len(atoms) {
 						ak = len(atoms)
 					}
-					upIt, ok := atomItem(upT, ak, ak, KeyRelevant, 3, max(it.Score*1.10, 0.048))
+					upIt, ok := atomItem(upT, ak, ak, KeyRelevant, 3, boostScore)
 					if !ok {
 						continue
 					}
-					if _, exists := byID[upIt.ID]; exists {
+					if existing, exists := byID[upIt.ID]; exists {
+						if existing.Key == KeyRelevant {
+							existing.Score = max(existing.Score, boostScore)
+							if !strings.Contains(existing.Header, markerSub) {
+								existing.Header += upSuffix
+								existing.Bytes = len(existing.Text) + len(existing.Header) + 8
+							}
+							byID[upIt.ID] = existing
+						}
 						continue
 					}
 					toks := int(float64(len(upIt.Text)+len(upIt.Header)+8)*0.30) + 1
@@ -964,7 +1067,7 @@ func Select(v *vault.Vault, s *store.Store, focus vault.Turn, opt SelectOptions)
 						continue
 					}
 					supUsed += toks
-					upIt.Header += fmt.Sprintf(" · active update %s=%s (supersedes t%06d)", latest.Key, latest.RawValue, it.Seq)
+					upIt.Header += upSuffix
 					add(upIt)
 				}
 			}

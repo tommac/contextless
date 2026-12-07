@@ -293,6 +293,17 @@ func ParseRef(id string) (Ref, bool) {
 	return r, true
 }
 
+// SourceSeq extracts the 1-based turn sequence number from a whole-turn ID
+// ("t000005"), atom coordinate ("t000005#a2", "t000005#a1-3"), or part
+// coordinate ("t000005#p1"). Returns (0, false) for empty or invalid refs.
+func SourceSeq(source string) (int, bool) {
+	ref, ok := ParseRef(strings.TrimSpace(source))
+	if !ok {
+		return 0, false
+	}
+	return TurnSeq(ref.Turn)
+}
+
 // AtomsText is the verbatim text of atoms a to b (1-based, inclusive) of
 // body, or false when the turn has fewer atoms.
 func AtomsText(turn, body string, a, b int) (string, bool) {

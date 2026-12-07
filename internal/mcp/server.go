@@ -195,6 +195,7 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 		var a struct {
 			Query        string `json:"query"`
 			AdaptivePack bool   `json:"adaptive_pack"`
+			AsOfSeq      int    `json:"as_of_seq"`
 		}
 		if err := json.Unmarshal(raw, &a); err != nil || strings.TrimSpace(a.Query) == "" {
 			return map[string]string{"error": "query is required"}, true
@@ -204,7 +205,12 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			s.E.Cfg.AdaptivePack = true
 			defer func() { s.E.Cfg.AdaptivePack = oldAdaptive }()
 		}
-		sized, err := s.E.DryPacket(a.Query)
+		if a.AsOfSeq > 0 {
+			oldWhole := s.E.Cfg.WholeHistoryTokens
+			s.E.Cfg.WholeHistoryTokens = -1
+			defer func() { s.E.Cfg.WholeHistoryTokens = oldWhole }()
+		}
+		sized, err := s.E.DryPacketAsOf(a.Query, a.AsOfSeq)
 		if err != nil {
 			return map[string]string{"error": err.Error()}, true
 		}
@@ -223,11 +229,12 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 		var a struct {
 			Query   string   `json:"query"`
 			DropIDs []string `json:"drop_ids"`
+			AsOfSeq int      `json:"as_of_seq"`
 		}
 		if err := json.Unmarshal(raw, &a); err != nil || strings.TrimSpace(a.Query) == "" {
 			return map[string]string{"error": "query is required"}, true
 		}
-		plan, err := s.E.Explain(a.Query, a.DropIDs)
+		plan, err := s.E.ExplainAsOf(a.Query, a.DropIDs, a.AsOfSeq)
 		if err != nil {
 			return map[string]string{"error": err.Error()}, true
 		}
@@ -242,15 +249,23 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			Target  string            `json:"target"`
 			Radius  int               `json:"radius"`
 			Limit   int               `json:"limit"`
+			AsOfSeq int               `json:"as_of_seq"`
 		}
 		if err := json.Unmarshal(raw, &a); err != nil {
 			return map[string]string{"error": err.Error()}, true
+		}
+		if a.AsOfSeq < 0 {
+			return map[string]string{"error": fmt.Sprintf("recall: -as-of sequence must be >= 0 (got %d)", a.AsOfSeq)}, true
 		}
 		if a.Op != "" && a.Target != "" {
 			a.Ops = append(a.Ops, packet.RecallOp{Op: a.Op, Target: a.Target, Radius: a.Radius, Limit: a.Limit})
 		}
 		lastSeq, _ := s.E.V.LastSeq()
-		focus := vault.Turn{ID: vault.TurnID(lastSeq + 1), Seq: lastSeq + 1}
+		focusSeq := lastSeq + 1
+		if a.AsOfSeq > 0 && a.AsOfSeq < lastSeq {
+			focusSeq = a.AsOfSeq + 1
+		}
+		focus := vault.Turn{ID: vault.TurnID(focusSeq), Seq: focusSeq}
 		opIDs, extras, notes := s.E.ExecuteRecallOps(a.Ops, focus, nil)
 		allIDs := append(append([]string{}, a.IDs...), opIDs...)
 		if len(a.Queries) > 0 {
@@ -277,6 +292,10 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 			seen[id] = true
 			ref, ok := vault.ParseRef(id)
 			if !ok {
+				continue
+			}
+			if sq, ok2 := vault.TurnSeq(ref.Turn); ok2 && sq >= focus.Seq {
+				notes = append(notes, fmt.Sprintf("%s is after snapshot cutoff t%06d", id, focus.Seq-1))
 				continue
 			}
 			t, err := s.E.V.Turn(ref.Turn)
@@ -369,7 +388,11 @@ func (s *Server) callTool(ctx context.Context, name string, raw json.RawMessage)
 		if a.AnswerText == "" {
 			a.AnswerText = a.Answer
 		}
-		rcpt, err := s.E.CreateReceipt(a.Question, "", a.AnswerText, a.AsOfSeq, a.Evidence, a.Predicates, a.Unresolved, "")
+		evs := a.Evidence
+		if len(evs) == 0 && a.AsOfSeq >= 0 {
+			evs = s.E.PinReceiptEvidence(a.Question, a.AsOfSeq, 4)
+		}
+		rcpt, err := s.E.CreateReceipt(a.Question, "", a.AnswerText, a.AsOfSeq, evs, a.Predicates, a.Unresolved, "")
 		if err != nil {
 			return map[string]string{"error": err.Error()}, true
 		}
@@ -747,6 +770,7 @@ func toolCatalog() []map[string]any {
 				"properties": map[string]any{
 					"query":         prop("string", "The question or task to compile context for"),
 					"adaptive_pack": prop("boolean", "Use source-diverse anchor-outward excerpt packing"),
+					"as_of_seq":     prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
 				},
 			},
 		},
@@ -756,8 +780,9 @@ func toolCatalog() []map[string]any {
 			"inputSchema": map[string]any{
 				"type": "object", "required": []string{"query"},
 				"properties": map[string]any{
-					"query":    prop("string", "The question to explain"),
-					"drop_ids": arrStr("Optional turn or atom IDs to remove from the built packet (nothing is selected again)"),
+					"query":     prop("string", "The question to explain"),
+					"drop_ids":  arrStr("Optional turn or atom IDs to exclude when building the packet"),
+					"as_of_seq": prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
 				},
 			},
 		},
@@ -767,8 +792,9 @@ func toolCatalog() []map[string]any {
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"ids":     arrStr("Turn, atom (t000012#a3-5), or part (t000012#p1) IDs"),
-					"queries": arrStr("Full-text + value search queries"),
+					"ids":       arrStr("Turn, atom (t000012#a3-5), or part (t000012#p1) IDs"),
+					"queries":   arrStr("Full-text + value search queries"),
+					"as_of_seq": prop("integer", "Optional historical snapshot cutoff (0 = latest)"),
 					"ops": map[string]any{
 						"type":        "array",
 						"description": "Typed recall verbs: sql, sessions_list, sessions_search, sessions_read, exchange, open_block, timeline, grep, key_history",

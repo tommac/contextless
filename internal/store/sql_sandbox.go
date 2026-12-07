@@ -251,6 +251,7 @@ type SnapshotDB struct {
 	MaxSeq       int
 	SnapshotRoot string
 	EventCount   int
+	LedgerSig    string
 }
 
 // Close releases the in-memory SQLite database.
@@ -832,7 +833,7 @@ func formatSQLMarkdown(r SQLResult) string {
 var (
 	explicitFTSSyntaxRe  = regexp.MustCompile(`\b(?:AND|OR|NOT|NEAR)\b|["*^:]`)
 	strictFTSBooleanOpRe = regexp.MustCompile(`\b(?:AND|NOT|NEAR)\b`)
-	versionedRecordIDRe  = regexp.MustCompile(`^(?:t\d{6,}|fa-|dc-|no-)`)
+	versionedRecordIDRe  = regexp.MustCompile(`^(?:t\d{6,}|ev-\d{6,}|fa-|de-|dec-|dc-|no-)`)
 )
 
 // SafeFTSQuery preserves explicit FTS5 operators (AND, OR, NOT, NEAR(...),
@@ -871,6 +872,9 @@ func SafeFTSQuery(db *sql.DB, table, raw string) string {
 // AllKeyHistoryAsOf returns every key_history assertion at or before asOfSeq
 // (0 = all), reconstructing point-in-time validity when superseded after asOfSeq.
 func (s *Store) AllKeyHistoryAsOf(asOfSeq int) ([]KeyStateRow, error) {
+	if asOfSeq < 0 {
+		return nil, fmt.Errorf("views: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
 	q := `SELECT key, turn_seq, atom_k, raw_value, valid_from_seq, valid_until_seq, superseded_by_seq, quote FROM key_history`
 	var args []any
 	if asOfSeq > 0 {

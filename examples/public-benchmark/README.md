@@ -28,9 +28,9 @@ Key diagnostic properties verified in CI:
 
 ## Live Blind-Judged Results (`2026-12-06`, [`reports/2026-12-06-bitter-lesson-live-answers/`](../../reports/2026-12-06-bitter-lesson-live-answers/README.md))
 
-Executed across all `40` pre-registered questions (`240` answers) with `gpt-5.4-2026-03-05` as reader and two blind judges (`kimi-code/k3.1-pro-highspeed` cross-family + `gpt-4o-2024-08-06`, exact agreement `0.979`, Cohen's $\kappa = 0.941$):
+Executed across all `40` pre-registered questions (`280` answers across `7` arms) with `gpt-5.4-2026-03-05` as reader and two blind judges (`kimi-code/k3.1-pro-highspeed` cross-family + `gpt-4o-2024-08-06`, exact agreement `0.982`, Cohen's $\kappa = 0.945$):
 
-- **`atlas_full` (`1.000`, `40/40`)** and **`$0`-write `cx_bitter_sql` (`0.975`, `39/40`, zero Atlas notes)** significantly outperformed multi-step live **`tardigrade_sql` (`0.750`, `30/40`, `2.38` calls)**: `cx_bitter_sql` vs. `tardigrade_sql` won **`9W / 0L`** ($\Delta = +0.225$, $p_{\text{Holm}} = 0.0117$), driven by `silent_correction` (`7/8` vs. `2/8`, `8/8` for `atlas_full`).
+- **`atlas_full` (`1.000`, `40/40`)**, **`$0`-write `cx_bitter_sql` (`0.975`, `39/40`, zero Atlas notes)**, and **repaired `tardigrade_sql` (`0.875`, `35/40`, `2.15` calls; 5-round `tardigrade_sql_r5` `0.825`, `33/40`)**: `tardigrade_sql` hit `8/8` on `exact_parameter`, `multi_hop_evolution`, `negated_trap`, and `unmapped_detail`, while missing `5/8` (`3/8` accuracy at both 2 and 5 tool rounds) on zero-overlap `silent_correction` (`7/8` for `cx_bitter_sql`, `8/8` for `atlas_full`; `cx_bitter_sql` vs. `tardigrade_sql` `4W / 0L`, $\Delta = +0.100$, $p_{\text{Holm}} = 0.375$, inconclusive at $N = 40$).
 - **Falsified Compaction Expectation at 6-Session Scale**: Unlike the heuristic `compacted_sim` baseline (`14/40`), **real iterative `gpt-5.4` rolling compaction** (`4` windows, spending `24,615` write-time tokens to maintain a `~2,500`-token summary) retained **`40/40` (`1.000`)** on `Helios-120`'s 120-turn clean prose history (`0W / 0L` vs. `atlas_full`), before breaking down (`50/60 = 0.833`, `0/10` on zero-overlap supersessions, $p_{\text{Holm}} = 0.00391$) on the denser 24-session `Chronos-180` archive.
 
 ## Running or Auditing the Live Evaluation

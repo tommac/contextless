@@ -81,7 +81,17 @@ type ProbeResult struct {
 // DryPacket builds the respond packet for msg as if it were the next user
 // message, without appending it or running a model.
 func (e *Engine) DryPacket(msg string) (packet.Sized, error) {
-	focus := e.nextTurn(msg)
+	return e.DryPacketAsOf(msg, 0)
+}
+
+// DryPacketAsOf builds the respond packet for msg strictly as-of turn asOfSeq
+// (0 = latest), omitting all turns, events, views, ledger updates, notes, and
+// signals after asOfSeq without read-boundary skew.
+func (e *Engine) DryPacketAsOf(msg string, asOfSeq int) (packet.Sized, error) {
+	if asOfSeq < 0 {
+		return packet.Sized{}, fmt.Errorf("packet: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	focus := e.nextTurnAsOf(msg, asOfSeq)
 	cands, _ := e.R.Candidates(config.RoleResponder, nil)
 	task := packet.Task{RunID: "run-dryrun", Kind: packet.KindRespond, Role: config.RoleResponder,
 		Instructions: "(respond instructions)", Schema: packet.RespondSchema(true)}
@@ -94,7 +104,15 @@ func (e *Engine) DryPacket(msg string) (packet.Sized, error) {
 // be replayed to see exactly what the live path would have put in front
 // of a model. added are the ids put back; notes say what was refused.
 func (e *Engine) DryPull(msg string, ids, queries []string) (first, second packet.Sized, added, notes []string, err error) {
-	focus := e.nextTurn(msg)
+	return e.DryPullAsOf(msg, ids, queries, 0)
+}
+
+// DryPullAsOf is DryPull bounded strictly to turns/events <= asOfSeq (0 = latest).
+func (e *Engine) DryPullAsOf(msg string, ids, queries []string, asOfSeq int) (first, second packet.Sized, added, notes []string, err error) {
+	if asOfSeq < 0 {
+		return first, second, nil, nil, fmt.Errorf("packet: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	focus := e.nextTurnAsOf(msg, asOfSeq)
 	cands, _ := e.R.Candidates(config.RoleResponder, nil)
 	task := packet.Task{RunID: "run-dryrun", Kind: packet.KindRespond, Role: config.RoleResponder,
 		Instructions: "(respond instructions)", Schema: packet.RespondSchema(true)}
@@ -109,6 +127,10 @@ func (e *Engine) DryPull(msg string, ids, queries []string) (first, second packe
 
 // compileOptions are the ranking and layout options of the configuration.
 func (e *Engine) compileOptions() packet.CompileOptions {
+	return e.compileOptionsBefore(0)
+}
+
+func (e *Engine) compileOptionsBefore(beforeSeq int) packet.CompileOptions {
 	copt := packet.DefaultCompileOptions()
 	copt.AdaptivePack = e.Cfg.AdaptivePack
 	copt.SessionRoute = e.Cfg.SessionRoute
@@ -154,7 +176,7 @@ func (e *Engine) compileOptions() packet.CompileOptions {
 		}
 	}
 	if e.S != nil && e.Cfg.WorkingSetWindow > 0 {
-		if ws, err := e.S.WorkingSetAtoms(e.Cfg.WorkingSetWindow, 8); err == nil {
+		if ws, err := e.S.WorkingSetAtomsBefore(e.Cfg.WorkingSetWindow, beforeSeq, 8); err == nil {
 			copt.WorkingSet = ws
 		}
 	}
@@ -212,7 +234,7 @@ func (e *Engine) buildPacket(task packet.Task, focus vault.Turn, opt packet.Sele
 	opt.Recent, opt.Relevant, opt.RelevantTokens = e.Cfg.RecentTurns, e.Cfg.RelevantTurns, e.Cfg.RelevantTokens
 	opt.RecentEpoch, opt.NoRanked = e.Cfg.RecentEpoch, e.Cfg.NoRanked
 	if opt.Compile == nil {
-		copt := e.compileOptions()
+		copt := e.compileOptionsBefore(focus.Seq)
 		opt.Compile = &copt
 	}
 	if !opt.NoHistory {
@@ -355,10 +377,17 @@ func (e *Engine) historyWithin(focus vault.Turn, p providers.Profile, limit int)
 }
 
 func (e *Engine) nextTurn(msg string) vault.Turn {
+	return e.nextTurnAsOf(msg, 0)
+}
+
+func (e *Engine) nextTurnAsOf(msg string, asOfSeq int) vault.Turn {
 	last, err := e.V.LastSeq()
 	seq := 1
 	if err == nil && last > 0 {
 		seq = last + 1
+		if asOfSeq > 0 && asOfSeq < last {
+			seq = asOfSeq + 1
+		}
 	}
 	return vault.Turn{ID: vault.TurnID(seq), Seq: seq, Role: vault.RoleUser, Created: time.Now(), Body: msg, BodySHA: vault.SHA(msg)}
 }

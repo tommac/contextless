@@ -39,13 +39,13 @@ usage: cx [-config file] [-q] <command> [args]
   say <name> <message...>              send one message ("-" reads it from stdin)
   retry <name>                         answer the last message again if it went unanswered
   show <name> [-n N]                   print the transcript verbatim
-  packet <name> [-brief] [-json] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] <message...>
+  packet <name> [-brief] [-json] [-as-of SEQ] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] <message...>
                                        dry run: show what would be sent, and the brief with -brief; -pull
                                        shows the packet after a recall request for those ids, -json lists
                                        the records for a script
-  explain <name> [-json] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message...>
+  explain <name> [-json] [-as-of SEQ] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message...>
                                        for a message: its query class, which lane found what, the reusable prefix,
-                                       and size estimates per profile; -drop removes ids from the built packet (no model)
+                                       and size estimates per profile; -drop re-selects without those ids (no model)
   query <name> [-kind decisions|facts|turns] [-op count|list|latest|presence|absent] [-filter TEXT] [-status active|superseded|all] [-as-of SEQ] [-strict] [-resume ID] [-json]
                                        count or list ledger records by code; resumable; withheld when unsure (no model)
   sql <name> [-as-of SEQ] [-limit N] [-json] <SELECT...>
@@ -258,11 +258,12 @@ func main() {
 		autoReply := f.Bool("auto-reply", false, "co-select immediate reply turn (seq+1) for question anchors")
 		uncovered := f.Bool("uncovered", false, "include deterministic fallback lines for turns with zero Atlas notes")
 		relTok := f.Int("relevant-tokens", 0, "override relevant_tokens budget (>0)")
+		asOf := f.Int("as-of", 0, "historical point-in-time turn seq cutoff (0 = latest)")
 		atlasMode := f.String("atlas", "", "override atlas mode (auto, on, off)")
 		asJSON := f.Bool("json", false, "list the records as JSON")
 		pull := f.String("pull", "", "comma-separated ids of a recall request to replay")
 		ask := f.String("ask", "", "searches of the same recall request, separated by semicolons")
-		name := firstArg(rest, "packet <name> [-brief] [-json] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] [-uncovered] [-relevant-tokens N] [-atlas mode] <message>")
+		name := firstArg(rest, "packet <name> [-brief] [-json] [-as-of SEQ] [-pull id,id] [-ask words;words] [-adaptive] [-session-route] [-auto-reply] [-uncovered] [-relevant-tokens N] [-atlas mode] <message>")
 		_ = f.Parse(rest[1:])
 		if *adaptive {
 			cfg.AdaptivePack = true
@@ -283,12 +284,12 @@ func main() {
 			cfg.Atlas = m
 		}
 		cfg.WholeHistoryTokens = min(cfg.WholeHistoryTokens, cfg.WholeHistoryTokens)
-		if *atlasMode != "" || *relTok > 0 || *uncovered {
+		if *atlasMode != "" || *relTok > 0 || *uncovered || *asOf > 0 {
 			cfg.WholeHistoryTokens = -1
 		}
 		e := openRO(cfg, name)
 		defer e.Close()
-		dryRun(e, strings.Join(f.Args(), " "), *brief, *asJSON, splitList(*pull), splitSemis(*ask))
+		dryRun(e, strings.Join(f.Args(), " "), *brief, *asJSON, *asOf, splitList(*pull), splitSemis(*ask))
 	case "notes":
 		name := firstArg(rest, "notes <name> [import [-topics FILE] <notes.jsonl>... | list [-topic T] [-find WORDS] [-n N]]")
 		sub := ""
@@ -358,11 +359,12 @@ func main() {
 	case "explain":
 		f := flag.NewFlagSet("explain", flag.ExitOnError)
 		asJSON := f.Bool("json", false, "emit structured JSON instead of formatted text")
+		asOf := f.Int("as-of", 0, "historical point-in-time turn seq cutoff (0 = latest)")
 		adaptive := f.Bool("adaptive", false, "use source-diverse adaptive excerpt packing")
 		sessionRoute := f.Bool("session-route", false, "enable two-stage episode/thread candidate routing")
 		autoReply := f.Bool("auto-reply", false, "co-select immediate reply turn (seq+1) for question anchors")
-		drop := f.String("drop", "", "comma-separated turn/atom IDs to remove from the built packet")
-		name := firstArg(rest, "explain <name> [-json] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message>")
+		drop := f.String("drop", "", "comma-separated turn/atom IDs to exclude when building the packet")
+		name := firstArg(rest, "explain <name> [-json] [-as-of SEQ] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message>")
 		_ = f.Parse(rest[1:])
 		if *adaptive {
 			cfg.AdaptivePack = true
@@ -375,7 +377,7 @@ func main() {
 		}
 		msg := strings.TrimSpace(strings.Join(f.Args(), " "))
 		if msg == "" {
-			die(errors.New("usage: cx explain <name> [-json] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message>"))
+			die(errors.New("usage: cx explain <name> [-json] [-as-of SEQ] [-adaptive] [-session-route] [-auto-reply] [-drop id,id] <message>"))
 		}
 		var dropIDs []string
 		for _, id := range strings.Split(*drop, ",") {
@@ -385,7 +387,7 @@ func main() {
 		}
 		e := openRO(cfg, name)
 		defer e.Close()
-		plan, err := e.Explain(msg, dropIDs)
+		plan, err := e.ExplainAsOf(msg, dropIDs, *asOf)
 		if err != nil {
 			die(err)
 		}
@@ -655,7 +657,8 @@ func main() {
 			for _, ak := range absKeys {
 				extra = append(extra, store.ReceiptPredicate{Kind: "absence", Key: ak, Value: "absent at watch time"})
 			}
-			rcpt, err := e.CreateReceipt(question, "", *offline, *asOf, nil, extra, "", "")
+			evs := e.PinReceiptEvidence(question, *asOf, 4)
+			rcpt, err := e.CreateReceipt(question, "", *offline, *asOf, evs, extra, "", "")
 			if err != nil {
 				die(err)
 			}
@@ -774,17 +777,30 @@ func main() {
 		maxSteps := f.Int("max-steps", 40, "hard ceiling on candidate iterations")
 		budget := f.Int("budget", 0, "override relevant_tokens budget during evolution (>0)")
 		seed := f.Uint64("seed", 42, "deterministic PRNG seed for neighborhood perturbations")
+		valFile := f.String("val", "", "optional explicit Validation probes JSONL/JSON file")
+		heldOutFile := f.String("held-out", "", "optional explicit Blind Held-Out probes JSONL/JSON file")
 		outYAML := f.String("out", "", "optional path to write winning config YAML snippet")
 		reportJSON := f.String("report", "", "optional path to write full JSON EvolveReport")
 		asJSON := f.Bool("json", false, "emit full JSON report")
 		if len(rest) < 2 {
-			die(errors.New("usage: cx evolve <name> <probes.jsonl> [-patience 5] [-budget N] [-out FILE] [-report FILE] [-json]"))
+			die(errors.New("usage: cx evolve <name> <probes.jsonl> [-val FILE -held-out FILE] [-patience 5] [-budget N] [-out FILE] [-report FILE] [-json]"))
 		}
 		wsName, probePath := rest[0], rest[1]
 		_ = f.Parse(rest[2:])
 		probes, err := engine.LoadEvolveProbes(probePath)
 		if err != nil {
 			die(err)
+		}
+		var valProbes, heldOutProbes []engine.EvolveProbe
+		if *valFile != "" {
+			if valProbes, err = engine.LoadEvolveProbes(*valFile); err != nil {
+				die(err)
+			}
+		}
+		if *heldOutFile != "" {
+			if heldOutProbes, err = engine.LoadEvolveProbes(*heldOutFile); err != nil {
+				die(err)
+			}
 		}
 		e := open(cfg, wsName, logf)
 		defer e.Close()
@@ -805,13 +821,19 @@ func main() {
 				}
 			}
 		}
-		rep, err := e.Evolve(probes, engine.EvolveOptions{
+		evOpt := engine.EvolveOptions{
 			Patience:       *patience,
 			MaxSteps:       *maxSteps,
 			RelevantTokens: *budget,
 			Seed:           *seed,
 			OnStep:         onStep,
-		})
+		}
+		if *valFile != "" || *heldOutFile != "" {
+			evOpt.TrainProbes = probes
+			evOpt.ValProbes = valProbes
+			evOpt.HeldOutProbes = heldOutProbes
+		}
+		rep, err := e.Evolve(probes, evOpt)
 		if err != nil {
 			die(err)
 		}
@@ -1695,7 +1717,7 @@ func splitSemis(s string) []string {
 	return out
 }
 
-func dryRun(e *engine.Engine, msg string, full, asJSON bool, pull, ask []string) {
+func dryRun(e *engine.Engine, msg string, full, asJSON bool, asOf int, pull, ask []string) {
 	if strings.TrimSpace(msg) == "" {
 		die(errors.New("usage: cx packet <name> <message>"))
 	}
@@ -1707,9 +1729,9 @@ func dryRun(e *engine.Engine, msg string, full, asJSON bool, pull, ask []string)
 	)
 	var first packet.Sized
 	if len(pull)+len(ask) > 0 {
-		first, sized, added, notes, err = e.DryPull(msg, pull, ask)
+		first, sized, added, notes, err = e.DryPullAsOf(msg, pull, ask, asOf)
 	} else {
-		sized, err = e.DryPacket(msg)
+		sized, err = e.DryPacketAsOf(msg, asOf)
 	}
 	if err != nil && !errors.Is(err, packet.ErrTooBig) {
 		die(err)

@@ -29,6 +29,11 @@ class TestBitterLessonBenchmark(unittest.TestCase):
             self.assertEqual(rep["scores"]["raw_fts_unscoped"]["tool_only_fact"], 6)
             self.assertEqual(rep["totals"]["cx_bitter_lesson"], 24)
             self.assertEqual(rep["adversarial_isolation_passed"], 6)
+            self.assertEqual(rep["four_pillars_passed"], 12)
+            self.assertEqual(rep["four_pillars"]["negation_silent_supersession"], 3)
+            self.assertEqual(rep["four_pillars"]["as_of_fork_isolation"], 3)
+            self.assertEqual(rep["four_pillars"]["sha256_watched_receipts"], 3)
+            self.assertEqual(rep["four_pillars"]["evolve_3way_split"], 3)
 
             # Also verify Chronos-180 self-improving evolve loop stops after 5 misses
             # and generalizes cleanly to the locked blind Held-Out split within budget.

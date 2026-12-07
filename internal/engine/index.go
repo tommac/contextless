@@ -306,12 +306,6 @@ func (e *Engine) applyIndex(batch []vault.Turn, ih packet.IndexHandoff, runID st
 	}
 	e.V.Unlock()
 
-	for _, t := range changedThreads {
-		e.indexThread(t)
-	}
-	for _, x := range changedEntities {
-		e.indexEntity(x)
-	}
 	for _, c := range cards {
 		c := c
 		e.indexTurn(byID[c.Turn], &c)
@@ -324,6 +318,16 @@ func (e *Engine) applyIndex(batch []vault.Turn, ih packet.IndexHandoff, runID st
 	for _, d := range decs {
 		e.indexDecision(d)
 		supDecs = append(supDecs, d.Supersedes...)
+	}
+	minBatchSeq := 0
+	if len(batch) > 0 {
+		minBatchSeq = batch[0].Seq
+	}
+	for _, t := range changedThreads {
+		e.indexThreadAt(t, minBatchSeq)
+	}
+	for _, x := range changedEntities {
+		e.indexEntityAt(x, minBatchSeq)
 	}
 	if (len(supFacts) > 0 || len(supDecs) > 0) && len(batch) > 0 {
 		if alerts, aerr := e.CheckStaleReceipts(batch[len(batch)-1], supFacts, supDecs); aerr == nil {
@@ -545,26 +549,50 @@ func (e *Engine) ensureAtoms(checkCards bool) error {
 	return flush()
 }
 
+func (e *Engine) earliestIncomingSeq(dstID string, fallbackSeq int) int {
+	if e.S == nil {
+		return fallbackSeq
+	}
+	var minSeq int
+	_ = e.S.DB.QueryRow(`SELECT COALESCE(MIN(r.seq), 0) FROM edges ed JOIN records r ON r.id = ed.src WHERE ed.dst = ? AND r.seq > 0`, dstID).Scan(&minSeq)
+	if minSeq > 0 {
+		return minSeq
+	}
+	return fallbackSeq
+}
+
 func (e *Engine) indexThread(t vault.Thread) {
+	e.indexThreadAt(t, 0)
+}
+
+func (e *Engine) indexThreadAt(t vault.Thread, fallbackSeq int) {
+	sq := e.earliestIncomingSeq(t.ID, fallbackSeq)
 	_ = e.S.Upsert(store.Rec{ID: t.ID, Type: vault.TypeThread, Path: "threads/" + t.ID + ".md", SHA: vault.SHA(t.Title + t.Goal + t.Body),
-		Text: t.Title + "\n" + t.Goal + "\n" + t.Body})
+		Seq: sq, Text: t.Title + "\n" + t.Goal + "\n" + t.Body})
 }
 
 func (e *Engine) indexEntity(x vault.Entity) {
+	e.indexEntityAt(x, 0)
+}
+
+func (e *Engine) indexEntityAt(x vault.Entity, fallbackSeq int) {
+	sq := e.earliestIncomingSeq(x.ID, fallbackSeq)
 	_ = e.S.Upsert(store.Rec{ID: x.ID, Type: vault.TypeEntity, Path: "entities/" + x.ID + ".md", SHA: vault.SHA(x.Name + x.Body),
-		Text: x.Name + "\n" + strings.Join(x.Aliases, " ") + "\n" + x.Kind + "\n" + x.Body})
+		Seq: sq, Text: x.Name + "\n" + strings.Join(x.Aliases, " ") + "\n" + x.Kind + "\n" + x.Body})
 }
 
 func (e *Engine) indexFact(f vault.Fact) {
-	_ = e.S.Upsert(store.Rec{ID: f.ID, Type: vault.TypeFact, Path: "facts/" + f.ID + ".md", SHA: vault.SHA(f.Statement), Text: f.Statement + "\n" + f.Quote})
+	sq, _ := vault.SourceSeq(f.Source)
+	_ = e.S.Upsert(store.Rec{ID: f.ID, Type: vault.TypeFact, Path: "facts/" + f.ID + ".md", SHA: vault.SHA(f.Statement), Seq: sq, Text: f.Statement + "\n" + f.Quote})
 	_ = e.S.SetEdges(f.ID, "entities", f.Entities)
-	_ = e.S.SetEdges(f.ID, "source", []string{f.Source})
+	_ = e.S.SetEdges(f.ID, "source", []string{strings.SplitN(f.Source, "#", 2)[0]})
 }
 
 func (e *Engine) indexDecision(d vault.Decision) {
-	_ = e.S.Upsert(store.Rec{ID: d.ID, Type: vault.TypeDecision, Path: "decisions/" + d.ID + ".md", SHA: vault.SHA(d.Statement + d.Status), Text: d.Statement + "\n" + d.Quote})
+	sq, _ := vault.SourceSeq(d.Source)
+	_ = e.S.Upsert(store.Rec{ID: d.ID, Type: vault.TypeDecision, Path: "decisions/" + d.ID + ".md", SHA: vault.SHA(d.Statement + d.Status), Seq: sq, Text: d.Statement + "\n" + d.Quote})
 	_ = e.S.SetEdges(d.ID, "threads", d.Threads)
-	_ = e.S.SetEdges(d.ID, "source", []string{d.Source})
+	_ = e.S.SetEdges(d.ID, "source", []string{strings.SplitN(d.Source, "#", 2)[0]})
 }
 
 // Reindex rebuilds the whole store index from the vault files using batched
@@ -604,11 +632,24 @@ func (e *Engine) Reindex() error {
 		kvAssert, rare = kvAssert[:0], rare[:0]
 		return err
 	}
+	firstThreadSeq := map[string]int{}
+	firstEntitySeq := map[string]int{}
+	noteMinSeq := func(m map[string]int, id string, sq int) {
+		if id != "" && sq > 0 && (m[id] == 0 || sq < m[id]) {
+			m[id] = sq
+		}
+	}
 	for _, t := range turns {
 		var cp *vault.Card
 		if c, ok := cards[t.ID]; ok && c.BodySHA == t.BodySHA {
 			c := c
 			cp = &c
+			for _, th := range c.Threads {
+				noteMinSeq(firstThreadSeq, th, t.Seq)
+			}
+			for _, en := range c.Mentions {
+				noteMinSeq(firstEntitySeq, en, t.Seq)
+			}
 		}
 		r, es, at, m, ps, kvs, rr := buildTurnIndexRows(t, cp, withAtoms)
 		recs = append(recs, r)
@@ -626,27 +667,37 @@ func (e *Engine) Reindex() error {
 			}
 		}
 	}
+	allFacts := e.V.Facts()
+	allDecs := e.V.Decisions()
+	for _, f := range allFacts {
+		sq, _ := vault.SourceSeq(f.Source)
+		for _, en := range f.Entities {
+			noteMinSeq(firstEntitySeq, en, sq)
+		}
+		recs = append(recs, store.Rec{ID: f.ID, Type: vault.TypeFact, Path: "facts/" + f.ID + ".md", SHA: vault.SHA(f.Statement), Seq: sq, Text: f.Statement + "\n" + f.Quote})
+		edges = append(edges,
+			store.EdgeSet{Src: f.ID, Field: "entities", Dsts: f.Entities},
+			store.EdgeSet{Src: f.ID, Field: "source", Dsts: []string{strings.SplitN(f.Source, "#", 2)[0]}},
+		)
+	}
+	for _, d := range allDecs {
+		sq, _ := vault.SourceSeq(d.Source)
+		for _, th := range d.Threads {
+			noteMinSeq(firstThreadSeq, th, sq)
+		}
+		recs = append(recs, store.Rec{ID: d.ID, Type: vault.TypeDecision, Path: "decisions/" + d.ID + ".md", SHA: vault.SHA(d.Statement + d.Status), Seq: sq, Text: d.Statement + "\n" + d.Quote})
+		edges = append(edges,
+			store.EdgeSet{Src: d.ID, Field: "threads", Dsts: d.Threads},
+			store.EdgeSet{Src: d.ID, Field: "source", Dsts: []string{strings.SplitN(d.Source, "#", 2)[0]}},
+		)
+	}
 	for _, t := range e.V.Threads() {
 		recs = append(recs, store.Rec{ID: t.ID, Type: vault.TypeThread, Path: "threads/" + t.ID + ".md", SHA: vault.SHA(t.Title + t.Goal + t.Body),
-			Text: t.Title + "\n" + t.Goal + "\n" + t.Body})
+			Seq: firstThreadSeq[t.ID], Text: t.Title + "\n" + t.Goal + "\n" + t.Body})
 	}
 	for _, x := range e.V.Entities() {
 		recs = append(recs, store.Rec{ID: x.ID, Type: vault.TypeEntity, Path: "entities/" + x.ID + ".md", SHA: vault.SHA(x.Name + x.Body),
-			Text: x.Name + "\n" + strings.Join(x.Aliases, " ") + "\n" + x.Kind + "\n" + x.Body})
-	}
-	for _, f := range e.V.Facts() {
-		recs = append(recs, store.Rec{ID: f.ID, Type: vault.TypeFact, Path: "facts/" + f.ID + ".md", SHA: vault.SHA(f.Statement), Text: f.Statement + "\n" + f.Quote})
-		edges = append(edges,
-			store.EdgeSet{Src: f.ID, Field: "entities", Dsts: f.Entities},
-			store.EdgeSet{Src: f.ID, Field: "source", Dsts: []string{f.Source}},
-		)
-	}
-	for _, d := range e.V.Decisions() {
-		recs = append(recs, store.Rec{ID: d.ID, Type: vault.TypeDecision, Path: "decisions/" + d.ID + ".md", SHA: vault.SHA(d.Statement + d.Status), Text: d.Statement + "\n" + d.Quote})
-		edges = append(edges,
-			store.EdgeSet{Src: d.ID, Field: "threads", Dsts: d.Threads},
-			store.EdgeSet{Src: d.ID, Field: "source", Dsts: []string{d.Source}},
-		)
+			Seq: firstEntitySeq[x.ID], Text: x.Name + "\n" + strings.Join(x.Aliases, " ") + "\n" + x.Kind + "\n" + x.Body})
 	}
 	if err := flush(); err != nil {
 		return err
@@ -701,7 +752,7 @@ func (e *Engine) Reindex() error {
 	return nil
 }
 
-const viewsSchemaVersion = "2"
+const viewsSchemaVersion = "4"
 
 // EnsureViewsIndexed backfills key_history and rare_keys on workspaces created
 // before materialized views (or after extractor rule updates) so `cx views`

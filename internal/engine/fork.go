@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/tommac/contextless/internal/config"
 	"github.com/tommac/contextless/internal/vault"
@@ -36,6 +37,9 @@ type ForkResult struct {
 // SQLite index + materialized views, and seals an initial git commit.
 func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) (ForkResult, error) {
 	var res ForkResult
+	if opt.AsOfSeq < 0 {
+		return res, fmt.Errorf("fork: -as-of sequence must be >= 0 (got %d)", opt.AsOfSeq)
+	}
 	src, err := OpenReadOnly(cfg, srcName)
 	if err != nil {
 		return res, err
@@ -100,6 +104,19 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 	allDecs := src.V.Decisions()
 	allowedThreads := map[string]bool{}
 	allowedEntities := map[string]bool{}
+	sourceVisible := func(source string) (int, bool) {
+		if strings.TrimSpace(source) == "" {
+			return 0, true
+		}
+		seq, ok := vault.SourceSeq(source)
+		if !ok {
+			return 0, false
+		}
+		if cutoff > 0 && seq > cutoff {
+			return seq, false
+		}
+		return seq, true
+	}
 	if opt.AsOfSeq > 0 {
 		for _, t := range turns {
 			if t.Seq > cutoff {
@@ -115,14 +132,14 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 			}
 		}
 		for _, f := range allFacts {
-			if seq, _ := vault.TurnSeq(f.Source); seq > 0 && seq <= cutoff {
+			if seq, ok := sourceVisible(f.Source); ok && seq > 0 {
 				for _, en := range f.Entities {
 					allowedEntities[en] = true
 				}
 			}
 		}
 		for _, d := range allDecs {
-			if seq, _ := vault.TurnSeq(d.Source); seq > 0 && seq <= cutoff {
+			if seq, ok := sourceVisible(d.Source); ok && seq > 0 {
 				for _, th := range d.Threads {
 					allowedThreads[th] = true
 				}
@@ -145,8 +162,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 	// Reconstruct point-in-time facts at cutoff (preserving manual retractions).
 	supFactAt := map[string]bool{}
 	for _, f := range allFacts {
-		seq, _ := vault.TurnSeq(f.Source)
-		if cutoff > 0 && seq > cutoff {
+		if _, ok := sourceVisible(f.Source); !ok {
 			continue
 		}
 		for _, old := range f.Supersedes {
@@ -155,8 +171,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 	}
 	factsKept := 0
 	for _, f := range allFacts {
-		seq, _ := vault.TurnSeq(f.Source)
-		if cutoff > 0 && seq > cutoff {
+		if _, ok := sourceVisible(f.Source); !ok {
 			continue
 		}
 		if opt.AsOfSeq > 0 && f.Status != "retracted" {
@@ -174,8 +189,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 	// Reconstruct point-in-time decisions at cutoff (preserving manual retractions).
 	supDecAt := map[string]bool{}
 	for _, d := range allDecs {
-		seq, _ := vault.TurnSeq(d.Source)
-		if cutoff > 0 && seq > cutoff {
+		if _, ok := sourceVisible(d.Source); !ok {
 			continue
 		}
 		for _, old := range d.Supersedes {
@@ -184,8 +198,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 	}
 	decsKept := 0
 	for _, d := range allDecs {
-		seq, _ := vault.TurnSeq(d.Source)
-		if cutoff > 0 && seq > cutoff {
+		if _, ok := sourceVisible(d.Source); !ok {
 			continue
 		}
 		if opt.AsOfSeq > 0 && d.Status != "retracted" {
@@ -208,7 +221,7 @@ func ForkWorkspace(cfg config.Config, srcName, dstName string, opt ForkOptions) 
 		futureEv := false
 		if cutoff > 0 {
 			for _, ev := range n.Evidence {
-				if sq, _ := vault.TurnSeq(ev.Turn); sq > cutoff {
+				if sq, ok := vault.SourceSeq(ev.Turn); !ok || sq > cutoff {
 					futureEv = true
 					break
 				}

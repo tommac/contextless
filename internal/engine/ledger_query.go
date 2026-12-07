@@ -235,6 +235,9 @@ func (e *Engine) evalLedgerQuery(id string, spec LedgerQuerySpec, created, updat
 }
 
 func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, updated time.Time) (LedgerQueryResult, map[string]LedgerWitness, error) {
+	if spec.AsOfSeq < 0 {
+		return LedgerQueryResult{}, nil, fmt.Errorf("query: -as-of sequence must be >= 0 (got %d)", spec.AsOfSeq)
+	}
 	lastDiskSeq, err := e.V.LastSeq()
 	if err != nil {
 		return LedgerQueryResult{}, nil, err
@@ -298,7 +301,8 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 		return hits >= max(1, (len(filterWords)+1)/2)
 	}
 
-	anchorQuote := func(turnID, quote string) (*vault.EvidenceAnchor, bool) {
+	anchorQuote := func(turnRef, quote string) (*vault.EvidenceAnchor, bool) {
+		turnID := strings.SplitN(strings.TrimSpace(turnRef), "#", 2)[0]
 		t, terr := e.V.Turn(turnID)
 		if terr != nil {
 			return nil, false
@@ -322,6 +326,20 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 		return anc, ok && found
 	}
 
+	sourceVisible := func(source string) (int, bool) {
+		if strings.TrimSpace(source) == "" {
+			return 0, true
+		}
+		seq, ok := vault.SourceSeq(source)
+		if !ok {
+			return 0, false
+		}
+		if effectiveSeq > 0 && seq > effectiveSeq {
+			return seq, false
+		}
+		return seq, true
+	}
+
 	var witnesses []LedgerWitness
 	switch strings.ToLower(spec.Kind) {
 	case "decisions":
@@ -331,8 +349,7 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 		// source seq <= effectiveSeq names it in Supersedes.
 		supersededAt := map[string]bool{}
 		for _, d := range decs {
-			seq, _ := vault.TurnSeq(d.Source)
-			if effectiveSeq > 0 && seq > effectiveSeq {
+			if _, ok := sourceVisible(d.Source); !ok {
 				continue
 			}
 			for _, old := range d.Supersedes {
@@ -340,12 +357,14 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 			}
 		}
 		for _, d := range decs {
-			seq, _ := vault.TurnSeq(d.Source)
-			if effectiveSeq > 0 && seq > effectiveSeq {
+			seq, ok := sourceVisible(d.Source)
+			if !ok {
 				continue
 			}
 			st := "active"
-			if supersededAt[d.ID] || (spec.AsOfSeq == 0 && d.Status == "superseded") {
+			if d.Status == "retracted" {
+				st = "retracted"
+			} else if supersededAt[d.ID] || (spec.AsOfSeq == 0 && d.Status == "superseded") {
 				st = "superseded"
 			}
 			if spec.Status != "all" && st != spec.Status {
@@ -365,8 +384,7 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 		facts := e.V.Facts()
 		supersededAt := map[string]bool{}
 		for _, f := range facts {
-			seq, _ := vault.TurnSeq(f.Source)
-			if effectiveSeq > 0 && seq > effectiveSeq {
+			if _, ok := sourceVisible(f.Source); !ok {
 				continue
 			}
 			for _, old := range f.Supersedes {
@@ -374,16 +392,15 @@ func (e *Engine) evalLedgerQueryFull(id string, spec LedgerQuerySpec, created, u
 			}
 		}
 		for _, f := range facts {
-			seq, _ := vault.TurnSeq(f.Source)
-			if effectiveSeq > 0 && seq > effectiveSeq {
+			seq, ok := sourceVisible(f.Source)
+			if !ok {
 				continue
 			}
 			st := "active"
-			if supersededAt[f.ID] || (spec.AsOfSeq == 0 && (f.Status == "superseded" || f.Status == "retracted")) {
+			if f.Status == "retracted" {
+				st = "retracted"
+			} else if supersededAt[f.ID] || (spec.AsOfSeq == 0 && f.Status == "superseded") {
 				st = "superseded"
-				if f.Status == "retracted" {
-					st = "retracted"
-				}
 			}
 			if spec.Status != "all" && st != spec.Status {
 				continue

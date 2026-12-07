@@ -21,7 +21,15 @@ import (
 // routed profile. dropIDs removes the named turn/atom IDs from the built
 // packet. Nothing is selected again, so it does not show cause.
 func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, error) {
-	focus := e.nextTurn(msg)
+	return e.ExplainAsOf(msg, dropIDs, 0)
+}
+
+// ExplainAsOf compiles a dry-run query plan strictly bounded to records <= asOfSeq (0 = latest).
+func (e *Engine) ExplainAsOf(msg string, dropIDs []string, asOfSeq int) (packet.ExplainPlan, error) {
+	if asOfSeq < 0 {
+		return packet.ExplainPlan{}, fmt.Errorf("explain: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	focus := e.nextTurnAsOf(msg, asOfSeq)
 	cands, _ := e.R.Candidates(config.RoleResponder, nil)
 	if len(cands) == 0 {
 		return packet.ExplainPlan{}, fmt.Errorf("no responder profile available")
@@ -31,7 +39,7 @@ func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, erro
 		Instructions: respondTextMax("run-explain", true, e.Cfg.MaxUnits),
 		Schema:       packet.RespondSchema(true),
 	}
-	copt := e.compileOptions()
+	copt := e.compileOptionsBefore(focus.Seq)
 	var dropSet map[string]bool
 	if len(dropIDs) > 0 {
 		dropSet = map[string]bool{}
@@ -136,10 +144,13 @@ func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, erro
 		})
 	}
 
-	// Cache prefix against previous user message + cadence advice
+	// Cache prefix against previous user message + cadence advice (bounded to < focus.Seq)
 	var userTimes []time.Time
 	var prevUser *vault.Turn
 	for i := range turns {
+		if focus.Seq > 0 && turns[i].Seq >= focus.Seq {
+			break
+		}
 		if turns[i].Role == vault.RoleUser {
 			userTimes = append(userTimes, turns[i].Created)
 			prevUser = &turns[i]
@@ -155,9 +166,10 @@ func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, erro
 
 	cachePrefixToks := 0
 	if prevUser != nil {
+		prevCopt := e.compileOptionsBefore(prevUser.Seq)
 		ptask := packet.Task{RunID: "run-prev", Kind: packet.KindRespond, Role: config.RoleResponder,
 			Instructions: respondTextMax("run-prev", true, e.Cfg.MaxUnits), Schema: packet.RespondSchema(true)}
-		if ps, perr := e.buildPacket(ptask, *prevUser, packet.SelectOptions{Compile: &copt}, cands, packet.OutputTokens[packet.KindRespond]); perr == nil {
+		if ps, perr := e.buildPacket(ptask, *prevUser, packet.SelectOptions{Compile: &prevCopt}, cands, packet.OutputTokens[packet.KindRespond]); perr == nil {
 			cachePrefixToks = cacheableTokens(packet.Tokens(sized.Profile, commonPrefix(ps.Brief, sized.Brief)))
 		}
 	}
@@ -287,7 +299,7 @@ func (e *Engine) Explain(msg string, dropIDs []string) (packet.ExplainPlan, erro
 	}
 	var activeKeys []store.KeyStateRow
 	var bridgeHits []store.BridgeHit
-	if e.S != nil {
+	if e.S != nil && focus.Seq > 1 {
 		if allKVs, kerr := e.S.ListActiveKeys("", focus.Seq-1, 50); kerr == nil {
 			lowMsg := strings.ToLower(msg)
 			for _, kv := range allKVs {

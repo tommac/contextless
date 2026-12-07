@@ -196,6 +196,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 				notes = append(notes, "key_history: store unavailable.")
 				continue
 			}
+			if focus.Seq == 1 {
+				notes = append(notes, fmt.Sprintf("key_history(%q) found no recorded assertions before t000001.", target))
+				continue
+			}
 			rows, kerr := e.S.QueryKeyHistory(target, maxSeq)
 			if kerr != nil || len(rows) == 0 {
 				notes = append(notes, fmt.Sprintf("key_history(%q) found no recorded assertions.", target))
@@ -281,6 +285,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 			// Read-only, snapshot-isolated SQL + FTS5 interrogation over sessions,
 			// turns, turns_fts, atoms, atoms_fts, events, events_fts, key_history,
 			// facts, decisions, notes, edges, and schema_tables (<= maxSeq).
+			if focus.Seq == 1 {
+				notes = append(notes, fmt.Sprintf("%s returned 0 row(s) before t000001.", kind))
+				continue
+			}
 			sqlRes, qerr := e.RunSnapshotSQL(context.Background(), target, maxSeq, op.Limit)
 			if qerr != nil {
 				notes = append(notes, fmt.Sprintf("%s failed: %v (query tables: sessions, turns, turns_fts, atoms, atoms_fts, events, events_fts, key_history, facts, decisions, notes, edges, schema_tables).", kind, qerr))
@@ -312,6 +320,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 			notes = append(notes, note)
 
 		case "sessions_list":
+			if focus.Seq == 1 {
+				notes = append(notes, "sessions_list attached 0 session summary row(s) before t000001.")
+				continue
+			}
 			lim := op.Limit
 			if lim <= 0 {
 				lim = 40
@@ -341,6 +353,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 			notes = append(notes, fmt.Sprintf("sessions_list attached %d session summary row(s).", len(sres.Sessions)))
 
 		case "sessions_search":
+			if focus.Seq == 1 {
+				notes = append(notes, fmt.Sprintf("sessions_search(%q) matched 0 atoms or tool events before t000001.", target))
+				continue
+			}
 			sessFilter := ""
 			q := target
 			if strings.HasPrefix(q, "session:") {
@@ -387,6 +403,10 @@ func (e *Engine) ExecuteRecallOps(ops []packet.RecallOp, focus vault.Turn, pinne
 			notes = append(notes, fmt.Sprintf("sessions_search(%q) matched %d hit(s) (pinned: %s).", q, len(sres.Hits), strings.Join(pinnedHits, ", ")))
 
 		case "sessions_read":
+			if focus.Seq == 1 {
+				notes = append(notes, fmt.Sprintf("sessions_read(%q) pinned 0 turn(s) before t000001.", target))
+				continue
+			}
 			sid, fromSeq, toSeq := parseSessionReadTarget(target, op.After)
 			includeEvents := op.Radius >= 0 // include raw tool events by default unless radius < 0
 			rres, rerr := e.SessionsRead(sid, fromSeq, toSeq, maxSeq, op.Limit, 20000, includeEvents)
@@ -561,17 +581,45 @@ func (e *Engine) buildTimelineItem(query string, beforeSeq, idx int) (packet.Ite
 		quote      string
 		supersedes []string
 	}
-	turnDate := func(id string) (int, string) {
-		seq, _ := vault.TurnSeq(id)
-		if t, err := e.V.Turn(id); err == nil {
-			return t.Seq, t.Created.Format("2006-01-02")
+	turnDate := func(source string) (int, string, bool) {
+		trimmed := strings.TrimSpace(source)
+		if trimmed == "" {
+			return 0, "", true
 		}
-		return seq, ""
+		seq, ok := vault.SourceSeq(trimmed)
+		if !ok {
+			return 0, "", false
+		}
+		baseID := strings.SplitN(trimmed, "#", 2)[0]
+		if t, err := e.V.Turn(baseID); err == nil {
+			return t.Seq, t.Created.Format("2006-01-02"), true
+		}
+		return seq, "", true
+	}
+	sourceVisible := func(source string) (int, string, bool) {
+		seq, date, ok := turnDate(source)
+		if !ok {
+			return 0, "", false
+		}
+		if beforeSeq > 0 && seq >= beforeSeq {
+			return seq, date, false
+		}
+		return seq, date, true
+	}
+	allFacts := e.V.Facts()
+	supFact := map[string]bool{}
+	for _, f := range allFacts {
+		if _, _, ok := sourceVisible(f.Source); !ok {
+			continue
+		}
+		for _, old := range f.Supersedes {
+			supFact[old] = true
+		}
 	}
 	var rows []entry
-	for _, f := range e.V.Facts() {
-		seq, date := turnDate(f.Source)
-		if beforeSeq > 0 && seq >= beforeSeq {
+	for _, f := range allFacts {
+		seq, date, ok := sourceVisible(f.Source)
+		if !ok {
 			continue
 		}
 		if matches(f.Statement + " " + f.Quote) {
@@ -579,18 +627,42 @@ func (e *Engine) buildTimelineItem(query string, beforeSeq, idx int) (packet.Ite
 			if st == "" {
 				st = "active"
 			}
+			if beforeSeq > 0 && st != "retracted" {
+				if supFact[f.ID] {
+					st = "superseded"
+				} else if st == "superseded" {
+					st = "active"
+				}
+			}
 			rows = append(rows, entry{seq: seq, date: date, kind: "fact", id: f.ID, status: st, source: f.Source, statement: f.Statement, quote: f.Quote, supersedes: f.Supersedes})
 		}
 	}
-	for _, d := range e.V.Decisions() {
-		seq, date := turnDate(d.Source)
-		if beforeSeq > 0 && seq >= beforeSeq {
+	allDecs := e.V.Decisions()
+	supDec := map[string]bool{}
+	for _, d := range allDecs {
+		if _, _, ok := sourceVisible(d.Source); !ok {
+			continue
+		}
+		for _, old := range d.Supersedes {
+			supDec[old] = true
+		}
+	}
+	for _, d := range allDecs {
+		seq, date, ok := sourceVisible(d.Source)
+		if !ok {
 			continue
 		}
 		if matches(d.Statement + " " + d.Quote) {
 			st := d.Status
 			if st == "" {
 				st = "active"
+			}
+			if beforeSeq > 0 && st != "retracted" {
+				if supDec[d.ID] {
+					st = "superseded"
+				} else if st == "superseded" {
+					st = "active"
+				}
 			}
 			rows = append(rows, entry{seq: seq, date: date, kind: "decision", id: d.ID, status: st, source: d.Source, statement: d.Statement, quote: d.Quote, supersedes: d.Supersedes})
 		}

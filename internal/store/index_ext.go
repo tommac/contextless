@@ -418,29 +418,93 @@ func (s *Store) LogSignals(sigs []AtomSignal) error {
 // WorkingSetAtoms returns atom/turn ids recalled or verified-cited within
 // the most recent windowTurns distinct focus turns, most recently used first.
 func (s *Store) WorkingSetAtoms(windowTurns, limit int) ([]string, error) {
+	return s.WorkingSetAtomsBefore(windowTurns, 0, limit)
+}
+
+func parseTurnSeqPrefix(id string) int {
+	base := strings.SplitN(strings.TrimSpace(id), "#", 2)[0]
+	if !strings.HasPrefix(base, "t") || len(base) < 2 {
+		return 0
+	}
+	n := 0
+	for i := 1; i < len(base); i++ {
+		ch := base[i]
+		if ch < '0' || ch > '9' {
+			return 0
+		}
+		n = n*10 + int(ch-'0')
+	}
+	return n
+}
+
+// WorkingSetAtomsBefore returns WorkingSetAtoms strictly restricted to signals
+// recorded at focus turns < beforeSeq (and referencing atoms < beforeSeq) when
+// beforeSeq > 0, preventing future telemetry from leaking into -as-of packets.
+func (s *Store) WorkingSetAtomsBefore(windowTurns, beforeSeq, limit int) ([]string, error) {
 	if windowTurns <= 0 || limit <= 0 {
 		return nil, nil
 	}
+	if beforeSeq <= 0 {
+		rows, err := s.DB.Query(`
+			SELECT atom_id FROM atom_signals
+			WHERE signal IN ('recalled', 'cited_verified')
+			  AND focus_turn IN (
+			    SELECT DISTINCT focus_turn FROM atom_signals ORDER BY id DESC LIMIT ?
+			  )
+			GROUP BY atom_id
+			ORDER BY MAX(id) DESC
+			LIMIT ?`, windowTurns, limit)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		var out []string
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				return nil, err
+			}
+			out = append(out, id)
+		}
+		return out, rows.Err()
+	}
+
 	rows, err := s.DB.Query(`
-		SELECT atom_id FROM atom_signals
+		SELECT focus_turn, atom_id FROM atom_signals
 		WHERE signal IN ('recalled', 'cited_verified')
-		  AND focus_turn IN (
-		    SELECT DISTINCT focus_turn FROM atom_signals ORDER BY id DESC LIMIT ?
-		  )
-		GROUP BY atom_id
-		ORDER BY MAX(id) DESC
-		LIMIT ?`, windowTurns, limit)
+		ORDER BY id DESC`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
+
+	seenFocus := map[string]bool{}
+	seenAtom := map[string]bool{}
 	var out []string
 	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+		var focusTurn, atomID string
+		if err := rows.Scan(&focusTurn, &atomID); err != nil {
 			return nil, err
 		}
-		out = append(out, id)
+		fSeq := parseTurnSeqPrefix(focusTurn)
+		if fSeq <= 0 || fSeq >= beforeSeq {
+			continue
+		}
+		if !seenFocus[focusTurn] {
+			if len(seenFocus) >= windowTurns {
+				continue
+			}
+			seenFocus[focusTurn] = true
+		}
+		aSeq := parseTurnSeqPrefix(atomID)
+		if aSeq <= 0 || aSeq >= beforeSeq || seenAtom[atomID] {
+			continue
+		}
+		seenAtom[atomID] = true
+		out = append(out, atomID)
+		if len(out) >= limit {
+			break
+		}
 	}
 	return out, rows.Err()
 }

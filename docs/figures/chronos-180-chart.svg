@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="585" viewBox="0 0 1040 585">
+  <rect width="1040" height="585" fill="#fcfcfb"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="44" y="48" fill="#111827" font-size="24" font-weight="600">Multi-session agent memory: 24 sessions, 342 turns, 60 raw tool events</text>
+    <text x="44" y="76" fill="#4b5563" font-size="14">Blind-judged answer accuracy on 60 locked held-out questions (Chronos-180, ~95,000 tokens).</text>
+    <text x="365" y="103" fill="#6b7280" font-size="12">blind-judged accuracy (n = 60)</text>
+    <text x="915" y="103" text-anchor="end" fill="#6b7280" font-size="12">reader tok</text>
+    <text x="1000" y="103" text-anchor="end" fill="#6b7280" font-size="12">write LLM tok</text>
+  <line x1="365" y1="112" x2="365" y2="466" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="365" y="486" text-anchor="middle" fill="#6b7280" font-size="12">0</text>
+  <line x1="467" y1="112" x2="467" y2="466" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="467" y="486" text-anchor="middle" fill="#6b7280" font-size="12">0.25</text>
+  <line x1="570" y1="112" x2="570" y2="466" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="570" y="486" text-anchor="middle" fill="#6b7280" font-size="12">0.50</text>
+  <line x1="672" y1="112" x2="672" y2="466" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="672" y="486" text-anchor="middle" fill="#6b7280" font-size="12">0.75</text>
+  <line x1="775" y1="112" x2="775" y2="466" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="775" y="486" text-anchor="middle" fill="#6b7280" font-size="12">1.00</text>
+  <text x="351" y="138" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">cx + live recall (post-evolve)</text>
+  <rect x="365" y="122" width="410" height="22" rx="4" fill="#1d70e8"/>
+  <text x="783" y="138" fill="#111827" font-weight="600" font-size="13.5">1.000</text>
+  <text x="915" y="138" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">17,759</text>
+  <text x="1000" y="138" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">0</text>
+  <text x="351" y="182" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">cx evolved (1 call, 900-tok cap)</text>
+  <rect x="365" y="166" width="403" height="22" rx="4" fill="#1d70e8"/>
+  <text x="776" y="182" fill="#111827" font-weight="600" font-size="13.5">0.983</text>
+  <text x="915" y="182" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">1,179</text>
+  <text x="1000" y="182" text-anchor="end" fill="#111827" font-weight="600" font-size="13.5">0</text>
+  <text x="351" y="226" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">Real gpt-5.4 rolling compaction</text>
+  <rect x="365" y="210" width="342" height="22" rx="4" fill="#c4c3bb"/>
+  <text x="715" y="226" fill="#111827" font-weight="400" font-size="13.5">0.833</text>
+  <text x="915" y="226" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">5,592</text>
+  <text x="1000" y="226" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">85,639</text>
+  <text x="351" y="270" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">Tardigrade multi-step FTS5 + SQL (≤5 rds)</text>
+  <rect x="365" y="254" width="314" height="22" rx="4" fill="#c4c3bb"/>
+  <text x="687" y="270" fill="#111827" font-weight="400" font-size="13.5">0.767</text>
+  <text x="915" y="270" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">10,705</text>
+  <text x="1000" y="270" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">0</text>
+  <text x="351" y="314" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">Tardigrade multi-step FTS5 + SQL (≤2 rds)</text>
+  <rect x="365" y="298" width="280" height="22" rx="4" fill="#c4c3bb"/>
+  <text x="653" y="314" fill="#111827" font-weight="400" font-size="13.5">0.683</text>
+  <text x="915" y="314" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">9,800</text>
+  <text x="1000" y="314" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">0</text>
+  <text x="351" y="358" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">Tardigrade 1-pass FTS5 (matched)</text>
+  <rect x="365" y="342" width="205" height="22" rx="4" fill="#c4c3bb"/>
+  <text x="578" y="358" fill="#111827" font-weight="400" font-size="13.5">0.500</text>
+  <text x="915" y="358" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">1,288</text>
+  <text x="1000" y="358" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">0</text>
+  <text x="351" y="402" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">cx baseline (pre-evolve, matched)</text>
+  <rect x="365" y="386" width="137" height="22" rx="4" fill="#c4c3bb"/>
+  <text x="510" y="402" fill="#111827" font-weight="400" font-size="13.5">0.333</text>
+  <text x="915" y="402" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">1,125</text>
+  <text x="1000" y="402" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">0</text>
+  <text x="351" y="446" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">Question only (control)</text>
+  
+  <text x="373" y="446" fill="#111827" font-weight="400" font-size="13.5">0.000</text>
+  <text x="915" y="446" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">60</text>
+  <text x="1000" y="446" text-anchor="end" fill="#4b5563" font-weight="400" font-size="13.5">0</text>
+    <text x="44" y="522" fill="#6b7280" font-size="11.5">Reader: gpt-5.4-2026-03-05 across all arms. Blind judges: Moonshot Kimi K3.1-Pro (disjoint vendor) and gpt-4o (exact agreement 600/600, kappa = 1.000).</text>
+    <text x="44" y="541" fill="#6b7280" font-size="11.5">Public Apache-2.0 synthetic engineering corpus; cx evolve tuned on 120 dev questions ($0 model spend, 3-way split). On 6-session Helios-120, rolling compaction tied at 1.000.</text>
+    <text x="44" y="561" fill="#374151" font-size="11.5">github.com/tommac/contextless</text>
+  </g>
+</svg>

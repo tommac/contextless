@@ -2,6 +2,8 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strconv"
@@ -55,6 +57,56 @@ type SessionsReadResult struct {
 	HasMore      bool              `json:"has_more,omitempty"`
 	NextSeq      int               `json:"next_seq,omitempty"`
 	Turns        []SessionReadTurn `json:"turns"`
+}
+
+// EnsureTurnMetaIndexed backfills SQLite turn_meta rows from immutable turns/
+// files when state.db was absent or incomplete (e.g. after git clone), ensuring
+// SnapshotRoot, SessionsList, and -as-of cutoffs have zero read-boundary skew.
+func (e *Engine) EnsureTurnMetaIndexed() error {
+	if e.S == nil || e.S.ReadOnly {
+		return nil
+	}
+	lastSeq, err := e.V.LastSeq()
+	if err != nil || lastSeq == 0 {
+		return err
+	}
+	if lastMeta, ok, merr := e.S.LastTurnMeta(); merr == nil && ok && lastMeta.Seq >= lastSeq {
+		return nil
+	}
+	turns, err := e.V.Turns()
+	if err != nil {
+		return err
+	}
+	existing, _ := e.S.TurnMetaBefore(0)
+	have := make(map[int]bool, len(existing))
+	for _, m := range existing {
+		have[m.Seq] = true
+	}
+	var batch []store.TurnMeta
+	for _, t := range turns {
+		if have[t.Seq] {
+			continue
+		}
+		batch = append(batch, store.TurnMeta{
+			Seq:       t.Seq,
+			ID:        t.ID,
+			SessionID: t.SessionID,
+			Role:      t.Role,
+			Author:    t.Author,
+			ReplyTo:   t.ReplyTo,
+			Created:   t.Created,
+			BodySHA:   t.BodySHA,
+			Bytes:     len(t.Body),
+			Preview:   packet.PreviewLine(t),
+			TopTerms:  packet.TopTerms(t.Body, 4),
+			AtomCount: len(packet.AtomsOf(t)),
+			PartCount: len(vault.Parts(t.Body)),
+		})
+	}
+	if len(batch) == 0 {
+		return nil
+	}
+	return e.S.BatchWrite(nil, nil, nil, batch, nil)
 }
 
 // EnsureEventsIndexed backfills SQLite events + events_fts if events/events.jsonl
@@ -114,19 +166,84 @@ func (e *Engine) resolveCutoff(asOfSeq int) (int, string) {
 	return maxSeq, snapRoot
 }
 
+func computeSnapshotLedgerSig(facts []vault.Fact, decs []vault.Decision, notes []vault.Note, cards map[string]vault.Card, edgeCount int) string {
+	h := sha256.New()
+	writeField := func(s string) {
+		h.Write([]byte(s))
+		h.Write([]byte{0})
+	}
+	writeField(strconv.Itoa(edgeCount))
+	for _, f := range facts {
+		writeField("F")
+		writeField(f.ID)
+		writeField(f.Source)
+		writeField(f.Status)
+		writeField(f.Statement)
+		writeField(f.Quote)
+		writeField(strings.Join(f.Supersedes, ","))
+	}
+	for _, d := range decs {
+		writeField("D")
+		writeField(d.ID)
+		writeField(d.Source)
+		writeField(d.Status)
+		writeField(d.Statement)
+		writeField(d.Quote)
+		writeField(strings.Join(d.Supersedes, ","))
+	}
+	for _, n := range notes {
+		writeField("N")
+		writeField(n.ID)
+		writeField(n.Kind)
+		writeField(strconv.Itoa(n.Seq))
+		writeField(strconv.Itoa(n.Last))
+		writeField(n.Title)
+		writeField(strings.Join(n.Topics, ","))
+		writeField(strconv.Itoa(len(n.Evidence)))
+	}
+	if len(cards) > 0 {
+		cids := make([]string, 0, len(cards))
+		for id := range cards {
+			cids = append(cids, id)
+		}
+		sort.Strings(cids)
+		for _, id := range cids {
+			c := cards[id]
+			writeField("C")
+			writeField(id)
+			writeField(c.BodySHA)
+			writeField(c.Summary)
+			writeField(strings.Join(c.Threads, ","))
+			writeField(strings.Join(c.Mentions, ","))
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 // ensureSnapshotDBLocked builds or reuses a cached read-only in-memory SQLite
 // + FTS5 projection strictly bounded to turns/events/facts <= maxSeq.
 // Caller MUST hold e.sqlMu.
 func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) {
+	if asOfSeq < 0 {
+		return nil, fmt.Errorf("snapshot: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	_ = e.EnsureTurnMetaIndexed()
 	_ = e.EnsureViewsIndexed()
 	_ = e.EnsureEventsIndexed()
 
 	maxSeq, snapRoot := e.resolveCutoff(asOfSeq)
 	evCount := 0
+	edgeCount := 0
 	if e.S != nil {
 		evCount = e.S.EventCount(maxSeq)
+		_ = e.S.DB.QueryRow(`SELECT COUNT(*) FROM edges`).Scan(&edgeCount)
 	}
-	if e.sqlSnap != nil && e.sqlSnap.MaxSeq == maxSeq && e.sqlSnap.SnapshotRoot == snapRoot && e.sqlSnap.EventCount == evCount {
+	allFacts := e.V.Facts()
+	allDecs := e.V.Decisions()
+	allNotes := e.V.Notes()
+	cards := e.V.Cards()
+	ledgerSig := computeSnapshotLedgerSig(allFacts, allDecs, allNotes, cards, edgeCount)
+	if e.sqlSnap != nil && e.sqlSnap.MaxSeq == maxSeq && e.sqlSnap.SnapshotRoot == snapRoot && e.sqlSnap.EventCount == evCount && e.sqlSnap.LedgerSig == ledgerSig {
 		return e.sqlSnap, nil
 	}
 
@@ -134,7 +251,6 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	if err != nil {
 		return nil, err
 	}
-	cards := e.V.Cards()
 
 	var keptTurns []vault.Turn
 	metas := make([]store.TurnMeta, 0, len(turns))
@@ -315,11 +431,22 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	}
 
 	// Point-in-time facts & decisions at maxSeq.
-	allFacts := e.V.Facts()
+	factVisible := func(source string) (int, bool) {
+		if strings.TrimSpace(source) == "" {
+			return 0, true
+		}
+		sq, ok := vault.SourceSeq(source)
+		if !ok {
+			return 0, false
+		}
+		if maxSeq > 0 && sq > maxSeq {
+			return sq, false
+		}
+		return sq, true
+	}
 	supFact := map[string]bool{}
 	for _, f := range allFacts {
-		sq, _ := vault.TurnSeq(f.Source)
-		if maxSeq > 0 && sq > maxSeq {
+		if _, ok := factVisible(f.Source); !ok {
 			continue
 		}
 		for _, old := range f.Supersedes {
@@ -328,8 +455,8 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	}
 	var factRows []store.SnapshotLedgerRow
 	for _, f := range allFacts {
-		sq, _ := vault.TurnSeq(f.Source)
-		if maxSeq > 0 && sq > maxSeq {
+		sq, ok := factVisible(f.Source)
+		if !ok {
 			continue
 		}
 		visibleIDs[f.ID] = true
@@ -350,11 +477,9 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 		})
 	}
 
-	allDecs := e.V.Decisions()
 	supDec := map[string]bool{}
 	for _, d := range allDecs {
-		sq, _ := vault.TurnSeq(d.Source)
-		if maxSeq > 0 && sq > maxSeq {
+		if _, ok := factVisible(d.Source); !ok {
 			continue
 		}
 		for _, old := range d.Supersedes {
@@ -363,8 +488,8 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	}
 	var decRows []store.SnapshotLedgerRow
 	for _, d := range allDecs {
-		sq, _ := vault.TurnSeq(d.Source)
-		if maxSeq > 0 && sq > maxSeq {
+		sq, ok := factVisible(d.Source)
+		if !ok {
 			continue
 		}
 		visibleIDs[d.ID] = true
@@ -389,7 +514,7 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	for _, t := range keptTurns {
 		turnSHA[t.ID] = t.BodySHA
 	}
-	usableNotes, _ := packet.UsableNotes(e.V.Notes(), maxSeq+1, func(turn, sha string) bool {
+	usableNotes, _ := packet.UsableNotes(allNotes, maxSeq+1, func(turn, sha string) bool {
 		return turnSHA[turn] != "" && turnSHA[turn] == sha
 	})
 	noteRows := make([]store.SnapshotNoteRow, 0, len(usableNotes))
@@ -427,6 +552,7 @@ func (e *Engine) ensureSnapshotDBLocked(asOfSeq int) (*store.SnapshotDB, error) 
 	if err != nil {
 		return nil, err
 	}
+	snap.LedgerSig = ledgerSig
 	if e.sqlSnap != nil {
 		_ = e.sqlSnap.Close()
 	}
@@ -448,6 +574,10 @@ func (e *Engine) RunSnapshotSQL(ctx context.Context, sqlQuery string, asOfSeq, m
 
 // SessionsList returns the chronological L1 session directory up to asOfSeq.
 func (e *Engine) SessionsList(asOfSeq, limit int) (SessionsListResult, error) {
+	if asOfSeq < 0 {
+		return SessionsListResult{}, fmt.Errorf("sessions_list: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	_ = e.EnsureTurnMetaIndexed()
 	_ = e.EnsureEventsIndexed()
 	maxSeq, snapRoot := e.resolveCutoff(asOfSeq)
 	var list []store.SessionSummary
@@ -589,6 +719,10 @@ func (e *Engine) SessionsSearch(ctx context.Context, query, sessionID, scope str
 // SessionsRead pulls an exact, SHA-verified window of verbatim turns (and
 // optional raw tool events) from a targeted session or sequence range <= asOfSeq.
 func (e *Engine) SessionsRead(sessionID string, fromSeq, toSeq, asOfSeq, maxTurns, maxBytes int, includeEvents bool) (SessionsReadResult, error) {
+	if asOfSeq < 0 {
+		return SessionsReadResult{}, fmt.Errorf("sessions_read: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
+	_ = e.EnsureTurnMetaIndexed()
 	_ = e.EnsureEventsIndexed()
 	maxSeq, snapRoot := e.resolveCutoff(asOfSeq)
 	sessionID = strings.TrimSpace(sessionID)

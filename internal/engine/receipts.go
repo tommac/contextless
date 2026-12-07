@@ -2,6 +2,9 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -58,22 +61,30 @@ const receiptKeyValue = "key_value"
 // (never invalidated by later turns); asOfSeq == 0 creates a live watched
 // receipt that reactive invalidation monitors as new turns arrive.
 func (e *Engine) CreateReceipt(question, answerTurn, answerText string, asOfSeq int, evidence []store.ReceiptEvidence, extraPreds []store.ReceiptPredicate, unresolved, parentID string) (store.Receipt, error) {
+	if asOfSeq < 0 {
+		return store.Receipt{}, fmt.Errorf("receipt: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
 	if e.S == nil || e.S.ReadOnly {
 		return store.Receipt{}, fmt.Errorf("receipts require a writable workspace store")
 	}
+	_ = e.EnsureTurnMetaIndexed()
 	snapSeq, snapRoot, err := e.S.SnapshotRoot(asOfSeq)
 	if err != nil {
 		return store.Receipt{}, err
 	}
 	if snapSeq == 0 {
 		if last, lerr := e.V.LastSeq(); lerr == nil {
-			snapSeq = last
+			if asOfSeq > 0 && asOfSeq < last {
+				snapSeq = asOfSeq
+			} else {
+				snapSeq = last
+			}
 		}
 	}
 
 	// Automatically derive watch predicates from the question's content stems,
 	// relevant facts/decisions/entities, and any explicit absence/custom checks.
-	preds := derivePredicates(e, question, answerText, evidence, extraPreds)
+	preds := derivePredicatesAt(e, question, answerTurn, answerText, snapSeq, evidence, extraPreds)
 	now := time.Now().UTC().Truncate(time.Second)
 	r := store.Receipt{
 		ID:              vault.NewID("rcpt"),
@@ -109,6 +120,10 @@ func (e *Engine) writeReceiptArtifact(r store.Receipt) {
 }
 
 func derivePredicates(e *Engine, question, answerText string, evidence []store.ReceiptEvidence, extra []store.ReceiptPredicate) []store.ReceiptPredicate {
+	return derivePredicatesAt(e, question, "", answerText, 0, evidence, extra)
+}
+
+func derivePredicatesAt(e *Engine, question, answerTurn, answerText string, snapSeq int, evidence []store.ReceiptEvidence, extra []store.ReceiptPredicate) []store.ReceiptPredicate {
 	seen := map[string]bool{}
 	var out []store.ReceiptPredicate
 	add := func(kind, key, val string) {
@@ -149,19 +164,23 @@ func derivePredicates(e *Engine, question, answerText string, evidence []store.R
 			add("absence", strings.Join(words[:min(4, len(words))], " "), "no matching record at snapshot")
 		}
 	}
-	// Link matching active facts, decisions, and entities in the store.
+	// Link matching active facts, decisions, and entities in the store (bounded to snapSeq).
+	before := 0
+	if snapSeq > 0 {
+		before = snapSeq + 1
+	}
 	if e.S != nil {
-		if hits, err := e.S.SearchE(question, 6, vault.TypeFact); err == nil {
+		if hits, err := e.S.SearchBeforeE(question, 6, before, vault.TypeFact); err == nil {
 			for _, h := range hits {
 				add("fact", h.ID, "")
 			}
 		}
-		if hits, err := e.S.SearchE(question, 6, vault.TypeDecision); err == nil {
+		if hits, err := e.S.SearchBeforeE(question, 6, before, vault.TypeDecision); err == nil {
 			for _, h := range hits {
 				add("decision", h.ID, "")
 			}
 		}
-		if hits, err := e.S.SearchE(question, 6, vault.TypeEntity); err == nil {
+		if hits, err := e.S.SearchBeforeE(question, 6, before, vault.TypeEntity); err == nil {
 			for _, h := range hits {
 				add("entity", h.ID, "")
 			}
@@ -174,25 +193,126 @@ func derivePredicates(e *Engine, question, answerText string, evidence []store.R
 	answerValues := map[string]string{}
 	for _, a := range store.ExtractKeyAssertions(0, 0, answerText) {
 		answerValues[a.Key] = a.RawValue
+		add(receiptKeyValue, a.Key, a.RawValue)
+	}
+	lowQuestionOnly := strings.ToLower(question)
+	lowAns := strings.ToLower(answerText)
+	matchesCitedKV := func(a store.KeyAssertion, fromCitedSpan bool) bool {
+		if v, ok := answerValues[a.Key]; ok && strings.EqualFold(v, a.RawValue) {
+			return true
+		}
+		// Also bind key_value when the question/answer names the key at token
+		// boundaries and the answer states the value in prose (e.g. "What is X?" -> "It is 128."),
+		// while guarding 1-char / 2-char English glue words ("a", "i", "in", "to", ...)
+		// against unrelated key_history collisions.
+		vLow := strings.ToLower(strings.TrimSpace(a.RawValue))
+		if vLow == "" || !containsIdentToken(lowAns, vLow) {
+			return false
+		}
+		if len(a.Key) == 1 {
+			if a.Key == "a" || a.Key == "i" {
+				return hasExplicitSingleCharKeyRef(question, a.Key)
+			}
+			return containsIdentToken(lowQuestionOnly, a.Key)
+		}
+		if !fromCitedSpan && len(a.Key) == 2 && englishGlue2Char[a.Key] {
+			return hasExplicitSingleCharKeyRef(question, a.Key)
+		}
+		return containsIdentToken(lowQ, a.Key)
 	}
 	for _, ev := range evidence {
 		if ev.Turn != "" {
 			add("source_turn", ev.Turn, ev.BodySHA)
-		}
-		if len(answerValues) == 0 {
-			continue
 		}
 		text, err := e.verifyReceiptEvidence(ev)
 		if err != nil {
 			continue
 		}
 		for _, a := range store.ExtractKeyAssertions(0, 0, text) {
-			if answerValues[a.Key] == a.RawValue {
+			if matchesCitedKV(a, true) {
 				add(receiptKeyValue, a.Key, a.RawValue)
 			}
 		}
 	}
+	if strings.TrimSpace(answerTurn) != "" {
+		if t, terr := e.V.Turn(strings.TrimSpace(answerTurn)); terr == nil {
+			add("source_turn", t.ID, t.BodySHA)
+			for _, a := range store.ExtractKeyAssertions(0, 0, t.Body) {
+				if matchesCitedKV(a, true) {
+					add(receiptKeyValue, a.Key, a.RawValue)
+				}
+			}
+		}
+	}
+	if e.S != nil {
+		if activeKVs, kerr := e.S.ListActiveKeys("", snapSeq, 200); kerr == nil {
+			for _, kv := range activeKVs {
+				ka := store.KeyAssertion{Key: kv.Key, TurnSeq: kv.TurnSeq, AtomK: kv.AtomK, RawValue: kv.RawValue}
+				if matchesCitedKV(ka, false) {
+					add(receiptKeyValue, kv.Key, kv.RawValue)
+				}
+			}
+		}
+	}
 	return out
+}
+
+var englishGlue2Char = map[string]bool{
+	"am": true, "an": true, "as": true, "at": true, "be": true, "by": true, "do": true,
+	"he": true, "if": true, "in": true, "is": true, "it": true, "me": true, "my": true,
+	"no": true, "of": true, "on": true, "or": true, "so": true, "to": true, "up": true,
+	"us": true, "we": true,
+}
+
+func hasExplicitSingleCharKeyRef(question, keyLow string) bool {
+	qLow := strings.ToLower(question)
+	for _, pat := range []string{"`" + keyLow + "`", `"` + keyLow + `"`, "'" + keyLow + "'", keyLow + "=", keyLow + " ="} {
+		if strings.Contains(qLow, pat) {
+			return true
+		}
+	}
+	// Allow mid-sentence standalone uppercase `A` (e.g. "What is A?") while
+	// rejecting sentence-initial English article "A ..." and pronoun "I".
+	if keyLow == "a" {
+		trimmed := strings.TrimSpace(question)
+		for off := 0; off < len(trimmed); {
+			idx := strings.IndexByte(trimmed[off:], 'A')
+			if idx < 0 {
+				break
+			}
+			pos := off + idx
+			if pos > 0 && !isIdentTokenByte(trimmed[pos-1]) && (pos+1 == len(trimmed) || !isIdentTokenByte(trimmed[pos+1])) {
+				return true
+			}
+			off = pos + 1
+		}
+	}
+	return false
+}
+
+func isIdentTokenByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+func containsIdentToken(haystackLow, needleLow string) bool {
+	if needleLow == "" || haystackLow == "" {
+		return false
+	}
+	off := 0
+	for {
+		idx := strings.Index(haystackLow[off:], needleLow)
+		if idx < 0 {
+			return false
+		}
+		pos := off + idx
+		end := pos + len(needleLow)
+		leftOK := pos == 0 || !isIdentTokenByte(haystackLow[pos-1])
+		rightOK := end == len(haystackLow) || !isIdentTokenByte(haystackLow[end])
+		if leftOK && rightOK {
+			return true
+		}
+		off = pos + 1
+	}
 }
 
 // isPureInterrogativeTurn reports whether t is a user question with no
@@ -228,12 +348,43 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 	pureQuestion := isPureInterrogativeTurn(newTurn)
 	var pairs [][2]string
 	newValues := map[string]string{}
-	turnWords := packet.ContentWords(newTurn.Body)
-	turnVals := packet.Values(newTurn.Body)
+	negatedKV := map[string]map[string]bool{}
+	negatedTokens := map[string]bool{}
+	affirmedTokens := map[string]bool{}
 	if !pureQuestion {
 		for _, a := range store.ExtractKeyAssertions(newTurn.Seq, 0, newTurn.Body) {
 			newValues[a.Key] = a.RawValue
 			pairs = append(pairs, [2]string{receiptKeyValue, a.Key})
+		}
+		for _, rk := range store.ExtractReferencedKeys(newTurn.Body) {
+			vLow := strings.ToLower(strings.TrimSpace(rk.RawValue))
+			if rk.Negated {
+				negatedTokens[vLow] = true
+				negatedTokens[strings.ToLower(rk.Key)] = true
+				if affVal, hasAff := newValues[rk.Key]; !hasAff || !strings.EqualFold(affVal, rk.RawValue) {
+					if negatedKV[rk.Key] == nil {
+						negatedKV[rk.Key] = map[string]bool{}
+					}
+					negatedKV[rk.Key][vLow] = true
+					pairs = append(pairs, [2]string{receiptKeyValue, rk.Key})
+				}
+			} else {
+				affirmedTokens[vLow] = true
+				affirmedTokens[strings.ToLower(rk.Key)] = true
+			}
+		}
+	}
+	pureNegation := !pureQuestion && len(newValues) == 0 && strings.TrimSpace(store.StripNegatedClauses(newTurn.Body)) == ""
+	skipTopical := pureQuestion || pureNegation
+	turnWords := packet.ContentWords(newTurn.Body)
+	var turnVals []string
+	if !skipTopical {
+		for _, v := range packet.Values(newTurn.Body) {
+			vl := strings.ToLower(v)
+			if negatedTokens[vl] && !affirmedTokens[vl] {
+				continue
+			}
+			turnVals = append(turnVals, v)
 		}
 		for w := range turnWords {
 			pairs = append(pairs, [2]string{"term", w})
@@ -295,8 +446,11 @@ func (e *Engine) CheckStaleReceipts(newTurn vault.Turn, supersededFacts, superse
 		for _, p := range r.Predicates {
 			switch p.Kind {
 			case receiptKeyValue:
-				if value, ok := newValues[p.Key]; ok && value != p.Value {
+				if value, ok := newValues[p.Key]; ok && !strings.EqualFold(value, p.Value) {
 					reasons = append(reasons, fmt.Sprintf("cited setting %s has a different value in %s (%q → %q)", p.Key, newTurn.ID, p.Value, value))
+					matchedKeys = append(matchedKeys, receiptKeyValue+":"+p.Key)
+				} else if negatedKV[p.Key][strings.ToLower(strings.TrimSpace(p.Value))] {
+					reasons = append(reasons, fmt.Sprintf("cited setting %s=%q was explicitly negated in %s", p.Key, p.Value, newTurn.ID))
 					matchedKeys = append(matchedKeys, receiptKeyValue+":"+p.Key)
 				}
 			case "fact":
@@ -430,6 +584,36 @@ func (e *Engine) verifyReceiptEvidence(ev store.ReceiptEvidence) (string, error)
 	return txt, nil
 }
 
+// verifyDiskSnapshotRoot recomputes the cx-snapshot/v1 SHA-256 root directly
+// from verified on-disk turn files <= maxSeq (0 = all) so tampering any turn
+// file in 1..SnapshotSeq fails SnapshotMatch even before state.db is reindexed.
+func (e *Engine) verifyDiskSnapshotRoot(maxSeq int) (int, string, error) {
+	ids := e.V.TurnIDs()
+	h := sha256.New()
+	h.Write([]byte("cx-snapshot/v1\x00"))
+	var buf [8]byte
+	lastSeq := 0
+	for _, id := range ids {
+		sq, ok := vault.TurnSeq(id)
+		if !ok {
+			continue
+		}
+		if maxSeq > 0 && sq > maxSeq {
+			break
+		}
+		t, err := e.V.Turn(id)
+		if err != nil {
+			return lastSeq, "", fmt.Errorf("turn %s failed on-disk SHA-256 verification: %w", id, err)
+		}
+		lastSeq = t.Seq
+		binary.LittleEndian.PutUint64(buf[:], uint64(t.Seq))
+		h.Write(buf[:])
+		h.Write([]byte(t.BodySHA))
+		h.Write([]byte{0})
+	}
+	return lastSeq, hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // DiffReceiptSince verifies original evidence against the vault and returns
 // recorded triggers and related post-snapshot search hits without a model.
 func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
@@ -441,11 +625,17 @@ func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
 		return ReceiptDiff{}, fmt.Errorf("receipt %q not found", receiptID)
 	}
 	d := ReceiptDiff{Receipt: r, OriginalVerified: true}
-	// Verify historical snapshot root matches the immutable archive at SnapshotSeq.
-	_, histRoot, err := e.S.SnapshotRoot(r.SnapshotSeq)
-	if err == nil && histRoot == r.SnapshotRoot {
+	// Verify historical snapshot root directly against verified on-disk turn files
+	// up to SnapshotSeq (as well as SQLite turn_meta) so on-disk edits to ANY turn
+	// in 1..SnapshotSeq are caught even when state.db still holds cached SHAs.
+	_, diskRoot, diskErr := e.verifyDiskSnapshotRoot(r.SnapshotSeq)
+	_, metaRoot, metaErr := e.S.SnapshotRoot(r.SnapshotSeq)
+	switch {
+	case diskErr != nil:
+		d.VerificationNotes = append(d.VerificationNotes, diskErr.Error())
+	case metaErr == nil && diskRoot == r.SnapshotRoot && metaRoot == r.SnapshotRoot:
 		d.SnapshotMatch = true
-	} else {
+	default:
 		d.VerificationNotes = append(d.VerificationNotes, "snapshot root differs from recorded receipt root")
 	}
 	// Verify every recorded evidence anchor byte-for-byte on disk.
@@ -501,33 +691,141 @@ func (e *Engine) DiffReceiptSince(receiptID string) (ReceiptDiff, error) {
 	return d, nil
 }
 
+// PinReceiptEvidence selects up to limit top-ranked paragraph atoms strictly at
+// or before maxSeq (0 = all) and records byte-verified SHA-256 ReceiptEvidence
+// anchors for offline or CLI receipt creation (`cx watch -offline`).
+func (e *Engine) PinReceiptEvidence(question string, maxSeq, limit int) []store.ReceiptEvidence {
+	if maxSeq < 0 {
+		return nil
+	}
+	if limit <= 0 {
+		limit = 4
+	}
+	turns, err := e.V.Turns()
+	if err != nil || len(turns) == 0 {
+		return nil
+	}
+	turnBySeq := make(map[int]vault.Turn, len(turns))
+	for _, t := range turns {
+		turnBySeq[t.Seq] = t
+	}
+	beforeSeq := 0
+	if maxSeq > 0 {
+		beforeSeq = maxSeq + 1
+	}
+	seenRef := map[string]bool{}
+	var evs []store.ReceiptEvidence
+	addAtomEv := func(t vault.Turn, a vault.Atom) {
+		ref := a.ID()
+		if seenRef[ref] {
+			return
+		}
+		seenRef[ref] = true
+		evs = append(evs, store.ReceiptEvidence{
+			Turn:    t.ID,
+			BodySHA: t.BodySHA,
+			Start:   a.Start,
+			End:     a.End,
+			Seg:     vault.AtomSeg,
+			AtomRef: ref,
+			Quote:   oneLine(a.Text(t.Body), 180),
+		})
+	}
+	ranked := packet.RankAtoms(turns, e.S, question, beforeSeq, limit)
+	for _, r := range ranked {
+		addAtomEv(r.Turn, r.Atom)
+	}
+	// If any ranked atom references a key whose active value at maxSeq lives in
+	// a later (or zero-overlap) turn, co-pin that active key_history atom too!
+	if e.S != nil {
+		seenKey := map[string]bool{}
+		for _, r := range ranked {
+			for _, rk := range store.ExtractReferencedKeys(r.Atom.Text(r.Turn.Body)) {
+				if seenKey[rk.Key] {
+					continue
+				}
+				seenKey[rk.Key] = true
+				hist, kerr := e.S.QueryKeyHistory(rk.Key, maxSeq)
+				if kerr != nil || len(hist) == 0 {
+					continue
+				}
+				latest := hist[len(hist)-1]
+				if latest.ValidUntilSeq != 0 || (maxSeq > 0 && latest.TurnSeq > maxSeq) {
+					continue
+				}
+				negatedAfter := false
+				for _, t := range turns {
+					if t.Seq <= latest.TurnSeq || (maxSeq > 0 && t.Seq > maxSeq) {
+						continue
+					}
+					for _, refK := range store.ExtractReferencedKeys(t.Body) {
+						if refK.Key == latest.Key && refK.Negated && strings.EqualFold(refK.RawValue, latest.RawValue) {
+							negatedAfter = true
+							break
+						}
+					}
+					if negatedAfter {
+						break
+					}
+				}
+				if negatedAfter {
+					continue
+				}
+				if upT, ok := turnBySeq[latest.TurnSeq]; ok {
+					atoms := packet.AtomsOf(upT)
+					if len(atoms) > 0 {
+						ak := min(max(1, latest.AtomK), len(atoms))
+						addAtomEv(upT, atoms[ak-1])
+					}
+				}
+			}
+		}
+	}
+	if len(evs) > limit+2 {
+		evs = evs[:limit+2]
+	}
+	return evs
+}
+
 // WatchQuestion answers a question (live or as-of a historical seq) and binds
 // a durable Query Receipt so future turns automatically flag staleness.
+// When asOfSeq > 0, the model call itself executes against a snapshot-isolated
+// focus at asOfSeq+1 without reading or appending turns after asOfSeq.
 func (e *Engine) WatchQuestion(ctx context.Context, question string, asOfSeq int, absenceKeys []string) (store.Receipt, Reply, error) {
-	rep, err := e.Ask(ctx, question)
-	if err != nil {
-		return store.Receipt{}, rep, err
+	if asOfSeq < 0 {
+		return store.Receipt{}, Reply{}, fmt.Errorf("watch: -as-of sequence must be >= 0 (got %d)", asOfSeq)
 	}
 	var extraPreds []store.ReceiptPredicate
 	for _, ak := range absenceKeys {
 		extraPreds = append(extraPreds, store.ReceiptPredicate{Kind: "absence", Key: ak, Value: "absent at watch time"})
 	}
-	// Pin evidence anchors from top ranked atoms backing this question.
-	var evs []store.ReceiptEvidence
-	if turns, terr := e.V.Turns(); terr == nil {
-		for _, r := range packet.RankAtoms(turns, e.S, question, rep.User.Seq, 4) {
-			evs = append(evs, store.ReceiptEvidence{
-				Turn:    r.Turn.ID,
-				BodySHA: r.Turn.BodySHA,
-				Start:   r.Atom.Start,
-				End:     r.Atom.End,
-				Seg:     vault.AtomSeg,
-				AtomRef: r.Atom.ID(),
-				Quote:   oneLine(r.Atom.Text(r.Turn.Body), 180),
-			})
+	if asOfSeq > 0 {
+		if strings.TrimSpace(question) == "" {
+			return store.Receipt{}, Reply{}, fmt.Errorf("empty message")
 		}
+		focus := e.nextTurnAsOf(question, asOfSeq)
+		o, err := e.respond(ctx, focus)
+		rep := Reply{
+			User:      focus,
+			Assistant: vault.Turn{Role: vault.RoleAssistant, Author: o.Author, Run: o.RunID, Body: o.Answer, BodySHA: vault.SHA(o.Answer)},
+			Status:    o.Status,
+			Runs:      o.Runs,
+		}
+		if err != nil {
+			return store.Receipt{}, rep, err
+		}
+		cutoff := max(1, focus.Seq-1)
+		evs := e.PinReceiptEvidence(question, cutoff, 4)
+		rcpt, err := e.CreateReceipt(question, "", o.Answer, cutoff, evs, extraPreds, "", "")
+		return rcpt, rep, err
 	}
-	rcpt, err := e.CreateReceipt(question, rep.Assistant.ID, rep.Assistant.Body, asOfSeq, evs, extraPreds, "", "")
+	rep, err := e.Ask(ctx, question)
+	if err != nil {
+		return store.Receipt{}, rep, err
+	}
+	cutoff := rep.User.Seq - 1
+	evs := e.PinReceiptEvidence(question, cutoff, 4)
+	rcpt, err := e.CreateReceipt(question, rep.Assistant.ID, rep.Assistant.Body, 0, evs, extraPreds, "", "")
 	return rcpt, rep, err
 }
 

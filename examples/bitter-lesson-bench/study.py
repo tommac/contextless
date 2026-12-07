@@ -386,6 +386,160 @@ def evaluate(cx_bin: Path) -> dict:
         if future_ev["rows"][0][0] == 0:
             adversarial_checks += 1
 
+        # Beyond-FTS5 Four-Pillar Verification Suite (12 deterministic checks, $0 spend):
+        #   Pillar 1: Negation & silent supersession ("never set X=999" vs zero-overlap "set X=128")
+        #   Pillar 2: Time-travel / fork leakage (-as-of packet, SQL, and fork without read-boundary skew)
+        #   Pillar 3: Byte-verified quotes & stale-answer invalidation (SHA-256 + watched receipts)
+        #   Pillar 4: Autoresearch-style $0 compiler self-tuning (cx evolve 3-way split discipline)
+        four_pillars = {
+            "negation_silent_supersession": 0,
+            "as_of_fork_isolation": 0,
+            "sha256_watched_receipts": 0,
+            "evolve_3way_split": 0,
+        }
+        p_cfg = Path(tmp) / "pillars.yaml"
+        p_cfg.write_text(
+            f"root: {root}\n"
+            "sandbox: false\n"
+            "index_policy: manual\n"
+            "whole_history_tokens: -1\n"
+            "recent_turns: 1\n"
+            "relevant_tokens: 600\n"
+            "key_supersede_tokens: 260\n",
+            encoding="utf-8",
+        )
+        p_ws = "pillars"
+        p_logs = Path(tmp) / "pillar_logs"
+        p_logs.mkdir(parents=True)
+        run_cx(cx_bin, p_cfg, ["new", p_ws, "-title", "Four Pillars Beyond FTS5"])
+
+        # Seed Sessions 1..3: early negated-only caution ("never set X=999") + later zero-overlap "set X=128"
+        (p_logs / "01-ingress.jsonl").write_text(
+            json.dumps({"role": "user", "session_id": "p-s01", "timestamp": "2026-12-01T09:00:00Z", "content": "Document the Atlas Ingress Router burst safety rule."}) + "\n"
+            + json.dumps({"role": "assistant", "session_id": "p-s01", "timestamp": "2026-12-01T09:01:00Z", "content": "In the Atlas Ingress Router, never set X=999 under burst traffic; also instead of pool_cap=444, set pool_cap=64."}) + "\n",
+            encoding="utf-8",
+        )
+        (p_logs / "02-ops-hotfix.jsonl").write_text(
+            json.dumps({"role": "user", "session_id": "p-s02", "timestamp": "2026-12-02T10:00:00Z", "content": "Apply Thursday maintenance bulletin #412."}) + "\n"
+            + json.dumps({"role": "assistant", "session_id": "p-s02", "timestamp": "2026-12-02T10:01:00Z", "content": "Applied bulletin #412: set X=128 immediately."}) + "\n",
+            encoding="utf-8",
+        )
+        (p_logs / "03-tail.jsonl").write_text(
+            json.dumps({"role": "user", "session_id": "p-s03", "timestamp": "2026-12-03T11:00:00Z", "content": "Verify release packaging notes."}) + "\n"
+            + json.dumps({"role": "assistant", "session_id": "p-s03", "timestamp": "2026-12-03T11:01:00Z", "content": "Packaging notes verified cleanly."}) + "\n",
+            encoding="utf-8",
+        )
+        run_cx(cx_bin, p_cfg, ["sync", p_ws, str(p_logs), "-json"])
+
+        # Pillar 1 checks (3/3):
+        raw_x_fts = run_sql_json(
+            cx_bin, p_cfg, p_ws,
+            "SELECT body FROM turns_fts WHERE turns_fts MATCH '\"Atlas\" AND \"Ingress\" AND \"Router\"' LIMIT 5",
+        )
+        if raw_x_fts["row_count"] >= 1 and all("X=128" not in str(r[0]) for r in raw_x_fts["rows"]):
+            four_pillars["negation_silent_supersession"] += 1
+        kv_x = run_sql_json(cx_bin, p_cfg, p_ws, "SELECT raw_value, status FROM key_history WHERE key = 'x'")
+        kv_cap = run_sql_json(cx_bin, p_cfg, p_ws, "SELECT raw_value FROM key_history WHERE key = 'pool_cap' AND status = 'active'")
+        if kv_x["row_count"] == 1 and kv_x["rows"][0] == ["128", "active"] and kv_cap["row_count"] == 1 and kv_cap["rows"][0][0] == "64":
+            four_pillars["negation_silent_supersession"] += 1
+        pkt_x = run_cx(cx_bin, p_cfg, ["packet", p_ws, "-brief", "In the Atlas Ingress Router, what is X set to?"]).stdout
+        if "set X=128" in pkt_x and "active update x=128" in pkt_x:
+            four_pillars["negation_silent_supersession"] += 1
+
+        # Pillar 2 checks (3/3): -as-of packet, time-travel fork, and negative cutoff rejection
+        pkt_asof2 = run_cx(cx_bin, cfg_path, ["packet", ws, "-as-of", "2", "-brief", "What is gateway_workers in edge-gateway?"]).stdout
+        if "gateway_workers=8" in pkt_asof2 and "gateway_workers=24" not in pkt_asof2:
+            four_pillars["as_of_fork_isolation"] += 1
+        run_cx(cx_bin, cfg_path, ["fork", ws, "bitterbench-fork4", "-as-of", "4"])
+        fk_sess = json.loads(run_cx(cx_bin, cfg_path, ["sessions", "bitterbench-fork4", "list", "-json"]).stdout)
+        fk_gw = run_sql_json(cx_bin, cfg_path, "bitterbench-fork4", "SELECT raw_value, status FROM key_history WHERE key = 'gateway_workers'")
+        if fk_sess["total"] == 2 and fk_gw["row_count"] == 1 and fk_gw["rows"][0] == ["8", "active"]:
+            four_pillars["as_of_fork_isolation"] += 1
+        bad_sql_asof = run_cx(cx_bin, cfg_path, ["sql", ws, "-as-of", "-1", "SELECT 1"], expect_ok=False)
+        bad_pkt_asof = run_cx(cx_bin, cfg_path, ["packet", ws, "-as-of", "-1", "gateway"], expect_ok=False)
+        bad_views_asof = run_cx(cx_bin, cfg_path, ["views", ws, "-as-of", "-1"], expect_ok=False)
+        if bad_sql_asof.returncode != 0 and bad_pkt_asof.returncode != 0 and bad_views_asof.returncode != 0:
+            four_pillars["as_of_fork_isolation"] += 1
+
+        # Pillar 3 checks (3/3): SHA-256 verified quotes + watched receipt invalidation vs negated/historical immunity
+        w_live = run_cx(cx_bin, p_cfg, ["watch", p_ws, "-offline", "It is 128.", "In the Atlas Ingress Router, what is X?"]).stdout.strip()
+        w_hist = run_cx(cx_bin, p_cfg, ["watch", p_ws, "-as-of", "4", "-offline", "X=128", "As of turn 4, what was X?"]).stdout.strip()
+        live_id = w_live.split()[1]
+        hist_id = w_hist.split()[1]
+        rcpt_before = run_cx(cx_bin, p_cfg, ["receipt", p_ws, live_id]).stdout
+        if "Original evidence verified: true" in rcpt_before and "snapshot root match: true" in rcpt_before:
+            four_pillars["sha256_watched_receipts"] += 1
+
+        # Sync a negated caution ("never set X=777"): must produce 0 false-positive stale alerts!
+        (p_logs / "04-caution.jsonl").write_text(
+            json.dumps({"role": "user", "session_id": "p-s04", "timestamp": "2026-12-04T09:00:00Z", "content": "In the Atlas Ingress Router, never set X=777."}) + "\n",
+            encoding="utf-8",
+        )
+        sync_caution = json.loads(run_cx(cx_bin, p_cfg, ["sync", p_ws, str(p_logs), "-json"]).stdout)
+        # Sync a zero-overlap silent supersession ("set X=512"): must invalidate live_id while keeping hist_id current!
+        (p_logs / "05-supersede.jsonl").write_text(
+            json.dumps({"role": "user", "session_id": "p-s05", "timestamp": "2026-12-05T09:00:00Z", "content": "Friday ops hotfix: set X=512."}) + "\n",
+            encoding="utf-8",
+        )
+        sync_sup = json.loads(run_cx(cx_bin, p_cfg, ["sync", p_ws, str(p_logs), "-json"]).stdout)
+        stale_all = run_cx(cx_bin, p_cfg, ["stale", p_ws, "-all"]).stdout
+        if (
+            not sync_caution.get("stale_alerts")
+            and len(sync_sup.get("stale_alerts", [])) == 1
+            and f"{live_id}" in stale_all
+            and "stale" in [ln for ln in stale_all.splitlines() if live_id in ln][0]
+            and "current" in [ln for ln in stale_all.splitlines() if hist_id in ln][0]
+        ):
+            four_pillars["sha256_watched_receipts"] += 1
+
+        # Tamper 1 byte in t000002.md on a forked copy and verify cryptographic SHA-256 rejection
+        # across BOTH turn read (`cx show`) and receipt on-disk snapshot root (`cx receipt`)!
+        run_cx(cx_bin, p_cfg, ["fork", p_ws, "pillars-tamper"])
+        tamper_watch = run_cx(cx_bin, p_cfg, ["watch", "pillars-tamper", "-offline", "It is 512.", "In the Atlas Ingress Router, what is X?"]).stdout.strip()
+        tamper_rcpt_id = tamper_watch.split()[1]
+        t2_file = root / "workspaces" / "pillars-tamper" / "turns" / "t000002.md"
+        t2_file.write_text(t2_file.read_text(encoding="utf-8").replace("X=999", "X=998", 1), encoding="utf-8")
+        tamper_proc = run_cx(cx_bin, p_cfg, ["show", "pillars-tamper"], expect_ok=False)
+        tamper_rcpt_out = run_cx(cx_bin, p_cfg, ["receipt", "pillars-tamper", tamper_rcpt_id]).stdout
+        if (
+            tamper_proc.returncode != 0
+            and "sha" in tamper_proc.stderr.lower()
+            and "Original evidence verified: false" in tamper_rcpt_out
+            and "snapshot root match: false" in tamper_rcpt_out
+        ):
+            four_pillars["sha256_watched_receipts"] += 1
+
+        # Pillar 4 checks (3/3): cx evolve strict 3-way split discipline + 5-miss auto-stop + duplicate-ID & duplicate-question guards
+        probes_ok = Path(tmp) / "p_probes_ok.jsonl"
+        probes_dup_id = Path(tmp) / "p_probes_dup_id.jsonl"
+        probes_dup_q = Path(tmp) / "p_probes_dup_q.jsonl"
+        probe_rows = [
+            {"id": "sp-1", "category": "singleton-1", "question": "What listen port did edge-gateway bind in staging?", "required_all": ["7441"]},
+            {"id": "sp-2", "category": "singleton-2", "question": "What commit_index did raftctl inspect report for core-a?", "required_all": ["482910"]},
+            {"id": "sp-3", "category": "singleton-3", "question": "What crc_seed did walbench report on nvme0?", "required_all": ["0x8f4a21"]},
+            {"id": "sp-4", "category": "singleton-4", "question": "Which sstable file had a checksum_mismatch during L1 compaction?", "required_all": ["000817.sst"]},
+            {"id": "sp-5", "category": "singleton-5", "question": "What block_cache_mb value was tuned after cold read simulation?", "required_all": ["2048"]},
+            {"id": "sp-6", "category": "singleton-6", "question": "What grpc_frame_bytes exceeded cap on replication stream?", "required_all": ["12582912"]},
+        ]
+        probes_ok.write_text("\n".join(json.dumps(r) for r in probe_rows) + "\n", encoding="utf-8")
+        dup_id_rows = list(probe_rows)
+        dup_id_rows[-1] = dict(dup_id_rows[-1], id="sp-1")
+        probes_dup_id.write_text("\n".join(json.dumps(r) for r in dup_id_rows) + "\n", encoding="utf-8")
+        dup_q_rows = list(probe_rows)
+        dup_q_rows[-1] = dict(dup_q_rows[-1], id="sp-6-leak", question=probe_rows[0]["question"])
+        probes_dup_q.write_text("\n".join(json.dumps(r) for r in dup_q_rows) + "\n", encoding="utf-8")
+
+        ev_res = json.loads(run_cx(cx_bin, cfg_path, ["evolve", ws, str(probes_ok), "-patience", "5", "-budget", "500", "-json"]).stdout)
+        if ev_res["train_count"] == 2 and ev_res["val_count"] == 2 and ev_res["held_out_count"] == 2:
+            four_pillars["evolve_3way_split"] += 1
+        if "5 consecutive runs with no improvement" in ev_res["stopped_reason"] and ev_res["steps"][-1]["consecutive_miss"] == 5:
+            four_pillars["evolve_3way_split"] += 1
+        dup_id_proc = run_cx(cx_bin, cfg_path, ["evolve", ws, str(probes_dup_id), "-json"], expect_ok=False)
+        dup_q_proc = run_cx(cx_bin, cfg_path, ["evolve", ws, str(probes_dup_q), "-json"], expect_ok=False)
+        if dup_id_proc.returncode != 0 and dup_q_proc.returncode != 0:
+            four_pillars["evolve_3way_split"] += 1
+
+        four_pillars_passed = sum(four_pillars.values())
         totals = {arm: sum(cats.values()) for arm, cats in scores.items()}
         return {
             "sessions": len(SESSIONS),
@@ -398,6 +552,9 @@ def evaluate(cx_bin: Path) -> dict:
             "totals": totals,
             "adversarial_isolation_passed": adversarial_checks,
             "adversarial_isolation_total": 6,
+            "four_pillars": four_pillars,
+            "four_pillars_passed": four_pillars_passed,
+            "four_pillars_total": 12,
         }
 
 
@@ -481,8 +638,18 @@ def main() -> int:
                 )
             print(sep)
         print(f"Adversarial SQL & snapshot isolation: {rep['adversarial_isolation_passed']}/{rep['adversarial_isolation_total']} passed")
+        fp = rep["four_pillars"]
+        print(
+            f"Beyond-FTS5 4-pillar suite: {rep['four_pillars_passed']}/{rep['four_pillars_total']} passed "
+            f"(negation={fp['negation_silent_supersession']}/3, as-of/fork={fp['as_of_fork_isolation']}/3, "
+            f"sha256/receipts={fp['sha256_watched_receipts']}/3, evolve-3way={fp['evolve_3way_split']}/3)"
+        )
 
-    if rep["totals"]["cx_bitter_lesson"] != 24 or rep["adversarial_isolation_passed"] != 6:
+    if (
+        rep["totals"]["cx_bitter_lesson"] != 24
+        or rep["adversarial_isolation_passed"] != 6
+        or rep["four_pillars_passed"] != 12
+    ):
         return 1
     return 0
 

@@ -64,18 +64,19 @@ func ReviewAtlas(notes []vault.Note, facts []vault.Fact, decisions []vault.Decis
 	next := map[string][]string{}
 	byTurn := map[string][]string{}
 	for _, newer := range entries {
-		seq, ok := vault.TurnSeq(newer.source)
+		seq, ok := vault.SourceSeq(newer.source)
 		if !ok || (before > 0 && seq >= before) {
 			continue
 		}
 		for _, old := range newer.supersedes {
 			entry, exists := entries[old]
-			oldSeq, valid := vault.TurnSeq(entry.source)
+			oldSeq, valid := vault.SourceSeq(entry.source)
 			if !exists || !valid || oldSeq < 1 || oldSeq >= seq {
 				continue
 			}
+			oldTurn := strings.SplitN(entry.source, "#", 2)[0]
 			if len(next[old]) == 0 {
-				byTurn[entry.source] = append(byTurn[entry.source], old)
+				byTurn[oldTurn] = append(byTurn[oldTurn], old)
 			}
 			next[old] = append(next[old], newer.id)
 		}
@@ -101,14 +102,15 @@ func ReviewAtlas(notes []vault.Note, facts []vault.Fact, decisions []vault.Decis
 			return a
 		}
 		entry := entries[id]
-		s, ok := loaded[entry.source]
+		turnID := strings.SplitN(entry.source, "#", 2)[0]
+		s, ok := loaded[turnID]
 		if !ok {
-			t, err := load(entry.source)
-			if err == nil && t.ID == entry.source {
+			t, err := load(turnID)
+			if err == nil && t.ID == turnID {
 				s.turn, s.atoms = t, AtomsOf(t)
 				s.norm, s.at = vault.NormalizeWithOffsets(t.Body, 0)
 			}
-			loaded[entry.source] = s
+			loaded[turnID] = s
 		}
 		a := anchor{source: s}
 		q := strings.Join(strings.Fields(entry.quote), " ")

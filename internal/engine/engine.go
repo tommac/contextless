@@ -124,6 +124,7 @@ func open(cfg config.Config, name string, readOnly bool) (*Engine, error) {
 		if err := e.ensureAtoms(false); err != nil {
 			e.logf("paragraph index not updated: %v", err)
 		}
+		_ = e.EnsureTurnMetaIndexed()
 		_ = e.EnsureViewsIndexed()
 		_ = e.EnsureEventsIndexed()
 		return e, nil
@@ -141,6 +142,7 @@ func open(cfg config.Config, name string, readOnly bool) (*Engine, error) {
 		e.Close()
 		return nil, err
 	}
+	_ = e.EnsureTurnMetaIndexed()
 	_ = e.EnsureViewsIndexed()
 	_ = e.EnsureEventsIndexed()
 	return e, nil

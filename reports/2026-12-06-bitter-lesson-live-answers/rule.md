@@ -13,7 +13,7 @@ Prior live answer evaluations in ContextlessAI covered:
 
 Meanwhile, the Bitter Lesson architecture (`events/events.jsonl`, `events_fts`, snapshot-isolated read-only `cx sql` + `key_history`, `$0`-write `index_policy: manual`, and `cx evolve` 3-way split compiler optimization) and the `Helios-120` public compaction benchmark were previously verified only on deterministic `$0` retrieval/operator metrics (`24/24`, `40/40`, `59/60`).
 
-This protocol fixes a live, end-to-end, cross-family blind-judged evaluation across **both** unsaturated public benchmarks (`100` held-out questions, `660` live answers total):
+This protocol fixes a live, end-to-end, cross-family blind-judged evaluation across **both** unsaturated public benchmarks (`100` held-out questions; `660` initial answers, `880` total live answers after the §5 token-matched and §6 `SafeFTSQuery` / 5-round audit runs):
 - **Study 1 (`Chronos-180` Locked Blind Held-Out, $N = 60$)**: Tests all six failure families (`1_tool_only_event`, `2_zero_overlap_supersede`, `3_split_qa_reply`, `4_multi_session_pair`, `5_rare_id_bridge`, `6_vocab_flooded_value`) over a 24-session, 342-turn, 60-raw-event (`~95k`-token) archive under a strict `900`-token ranked packet budget.
 - **Study 2 (`Helios-120` Pre-Registered Panel, $N = 40$)**: Executes the pre-registered `examples/public-benchmark/protocol.md` 120-turn (`~68k`-token) evaluation across `exact_parameter`, `silent_correction`, `negated_trap`, `multi_hop_evolution`, and `unmapped_detail`.
 
@@ -37,7 +37,7 @@ This protocol fixes a live, end-to-end, cross-family blind-judged evaluation acr
 `./bin/cx evolve` runs first on `Dev-120` (`60` Train + `60` Validation, `idx % 3 in {0, 1}`, `-patience 5 -budget 900`, `0` LLM calls) to lock `WinningGenome`. Only the **60 Locked Blind Held-Out questions** (`idx % 3 == 2`) are answered:
 
 1. **`none`** *(Negative Control)*: Question only; zero archive context.
-2. **`compacted_llm`** *(Real Iterative LLM Rolling Compaction)*: Question-blind chronological compaction of `sessions 1..22` (including **both** verbatim prose turns and raw L2 tool events) in 6 sequential windows by `gpt-5.4-2026-03-05` into a rolling summary (`<= 2,500` tokens) + verbatim `recent_turns = 4` (`sessions 23..24`), answered in 1 call. Write-time compaction tokens are metered and reported separately.
+2. **`compacted_llm`** *(Real Iterative LLM Rolling Compaction)*: Question-blind chronological compaction of turns `1..338` (`sessions 1..24` prior to the recent tail, including **both** verbatim prose turns and raw L2 tool events) in `7` sequential `55`-turn windows by `gpt-5.4-2026-03-05` into a rolling summary (`<= 2,500` tokens) + verbatim `recent_turns = 4` (`t000339..t000342` in `chronos-s24`), answered in 1 call. Write-time compaction tokens are metered and reported separately.
 3. **`tardigrade_fts5`** *(1-Pass Tardigrade Porter FTS5, `$0` Write LLM, Token-Matched `900` Cap)*: Top `sessions_search` (`atoms_fts` + `events_fts`) hits packed strictly within `900` tokens + `recent_turns = 4`, answered in 1 call.
 4. **`tardigrade_sql`** *(Multi-Step Agentic Tardigrade FTS5 + Raw SQL, `$0` Write LLM)*: Starts from `sessions_list` directory + `recent_turns = 4`; live `gpt-5.4-2026-03-05` issues up to `2` rounds (`<= 6` ops/round) of `sessions_search`, `sessions_read`, and read-only `SQL` restricted strictly to raw Tardigrade tables (`sessions, turns, turns_fts, atoms, atoms_fts, events, events_fts` — `key_history`, `notes`, `facts`, `decisions` blocked).
 5. **`cx_baseline`** *(Pre-Evolve `cx` 1-Pass Compiler, `$0` Write LLM, Token-Matched `900` Cap)*: `cx say` with `BaseGenome` (`relevant_tokens = 900`, `recent_turns = 4`, `omitted_catalog_threshold = 1` so zero inline catalog lines confound token count, `recall_rounds = 0`).
@@ -47,7 +47,7 @@ This protocol fixes a live, end-to-end, cross-family blind-judged evaluation acr
 ### 3.2 Study 2: `Helios-120` Pre-Registered Panel ($N = 40$, `8` per Category)
 
 1. **`none`** *(Negative Control)*: Question only.
-2. **`compacted_llm`** *(Real Iterative 30-Turn Rolling LLM Compaction)*: Turns `1..112` compacted sequentially in 30-turn windows by `gpt-5.4-2026-03-05` into a rolling summary (`<= 2,500` tokens) + verbatim `recent_turns = 8` (`t000113..t000120`).
+2. **`compacted_llm`** *(Real Iterative 28-Turn Rolling LLM Compaction)*: Turns `1..112` compacted sequentially in `4` windows of `28` turns by `gpt-5.4-2026-03-05` into a rolling summary (`<= 2,500` tokens) + verbatim `recent_turns = 8` (`t000113..t000120`).
 3. **`tardigrade_sql`** *(Multi-Step Agentic Tardigrade FTS5 + Raw SQL, `$0` Write LLM)*: `sessions_list` + `recent_turns = 8` + up to `2` rounds of live `sessions_search`, `sessions_read`, and raw `SQL` (`key_history` and `notes` blocked).
 4. **`search_default`** *(Default 1-Pass `cx` Search, `$0` Write LLM)*: `cx say` with `atlas: off`, `relevant_tokens = 8000`, `recent_turns = 8`, `omitted_catalog_threshold = 1`, `recall_rounds = 0`.
 5. **`cx_bitter_sql`** *(`$0`-Write Bitter Lesson `cx` + Live SQL/`key_history`, Zero Atlas Notes)*: `cx say` with `atlas: off`, `index_policy: manual`, `session_route: true`, `adaptive_pack: true`, `key_supersede_tokens: 600`, `omitted_catalog_threshold: 1`, `recall_rounds: 2`.
@@ -70,7 +70,7 @@ This protocol fixes a live, end-to-end, cross-family blind-judged evaluation acr
     - `H3`: `cx_bitter_sql` vs. `tardigrade_sql` *(negation-aware `key_history` + RRF vs. raw unscoped SQL)*
 - **Mandatory Trust Gates**:
   1. `none` accuracy $\le 0.05$ on both studies.
-  2. `0` dropped/crashed answers (`420/420` on Chronos-180, `240/240` on Helios-120).
+  2. `0` dropped/crashed answers across every active arm (`600/600` on Chronos-180, `280/280` on Helios-120).
   3. Inter-judge agreement Cohen's $\kappa \ge 0.80$ between `kimi-code/k3.1-pro-highspeed` and `gpt-4o-2024-08-06` on both studies.
   4. Zero Dev/Held-Out leakage and zero duplicate questions inside any judge batch.
 
@@ -88,4 +88,16 @@ To separate selection strictly from prompt size and catalog previews—without d
 - **`cx_base_900`**: Strictly token-matched (`~1,200` billed input tokens, `1.00` call, zero catalog) pre-evolve compiler.
 - **`cx_evolved_900`**: Strictly token-matched (`~1,250` billed input tokens, `1.00` call, zero catalog) post-`cx evolve` compiler.
 - Primary `C1` (`cx_evolved_900` vs. `compacted_llm`), `C2` (`cx_evolved_900` vs. `tardigrade_fts5`), and `C3` (`cx_evolved_900` vs. `cx_base_900`) are evaluated on the strictly token-matched `~1,250`-token 1-call arm (`C1b..C3b` on full `cx say` are reported alongside them).
+
+---
+
+## 6. Dated Reviewer Audit Note (`2026-12-06`, `SafeFTSQuery` Conjunctive-`AND` Fix & 5-Round Tardigrade Horizon)
+
+Independent code and transcript review caught two defects affecting the initial `tardigrade_sql` baseline runs (`45/60 = 0.750` on `Chronos-180`, `30/40 = 0.750` on `Helios-120`):
+1. `internal/store/sql_sandbox.go` (`SafeFTSQuery`) previously returned `q` unchanged whenever SQLite FTS5 returned `sql.ErrNoRows`. Because SQLite FTS5 parses space-separated bare words as boolean `AND`, multi-word keyword tool calls from `gpt-5.4` without `?` or explicit boolean operators (e.g. `"TRK_BRIDGE_9202 target finalized value SilverbackMesh 03"` on `Chronos-180` and `"billing rollups scrubbing paused UTC window"` on `Helios-120`) returned `0` hits instead of falling back to Porter-stemmed BM25 `OR` (`matchQuery`).
+2. `parse_json_object` in `scripts/run_live_eval.py` rejected Markdown-escaped backticks (`\` `) inside one JSON string (`tardigrade_sql|bridge-18`), and `TARDIGRADE_AGENT_SYSTEM_TMPL` hardcoded `up to 2 tool rounds`.
+
+To ensure the competitor baseline is evaluated without any engine-induced handicap—and to test whether a `2`-round tool horizon caused `tardigrade_sql`'s `5_rare_id_bridge` / `silent_correction` misses—`SafeFTSQuery` and `parse_json_object` were fixed, `tardigrade_sql` (`max_rounds = 2`) was rerun cleanly on both studies, and a `5`-round sensitivity arm (**`tardigrade_sql_r5`**, `max_rounds = 5`, up to `30` tool ops) was added on both studies (`C4_r5`, `H3_r5`, `H4`) and blind-judged by both `kimi-code/k3.1-pro-highspeed` and `gpt-4o-2024-08-06`:
+- On **`Helios-120`** ($N = 40$), fixing `SafeFTSQuery` raised `tardigrade_sql` from `0.750` (`30/40`) to **`0.875` (`35/40`)** (`8/8` on every category except `silent_correction` `3/8`), overturning the confounded initial `H3` significance (`9W/0L`, $p_{\text{Holm}} = 0.0117 \to 4\text{W}/0\text{L}$, $\Delta = +0.100$, $p_{\text{Holm}} = 0.375$, inconclusive at $N = 40$). Raising the horizon to `5` rounds (`tardigrade_sql_r5`: `0.825`, `33/40`, `2.10` calls) left `silent_correction` at `3/8`.
+- On **`Chronos-180`** ($N = 60$), `tardigrade_sql` (`max_rounds = 2`) scored `0.683` (`41/60`) and `tardigrade_sql_r5` (`max_rounds = 5`) scored **`0.767` (`46/60`)** (`5/10` on `2_zero_overlap_supersede`, `1/10` on `5_rare_id_bridge`); `cx_full` (`1.000`, `60/60`, `1.05` calls) remained significantly ahead of both `tardigrade_sql` (`19W/0L`, $p_{\text{Holm}} = 7.63 \times 10^{-6}$) and `tardigrade_sql_r5` (`14W/0L`, $p = 1.22 \times 10^{-4}$).
 

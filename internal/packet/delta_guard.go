@@ -140,11 +140,21 @@ func DetectUnindexedNoteUpdates(usable []vault.Note, existing AtlasRevisions, tu
 		if maxSeq <= 0 {
 			maxSeq = n.Seq
 		}
-		// Gather baseline keys & rare tokens from the note's title and cited evidence atoms.
+		// Gather baseline keys (both affirmative and negated cautions) & rare tokens
+		// from the note's title and cited evidence atoms.
 		noteKeys := map[string]string{}
+		noteNegatedKeys := map[string]bool{}
 		noteRare := map[string]bool{}
-		for _, ka := range store.ExtractKeyAssertions(maxSeq, 1, n.Title) {
-			noteKeys[ka.Key] = strings.ToLower(ka.RawValue)
+		recordRefKey := func(rk store.ReferencedKey) {
+			if !rk.Negated {
+				noteKeys[rk.Key] = strings.ToLower(rk.RawValue)
+				delete(noteNegatedKeys, rk.Key)
+			} else if _, hasPos := noteKeys[rk.Key]; !hasPos {
+				noteNegatedKeys[rk.Key] = true
+			}
+		}
+		for _, rk := range store.ExtractReferencedKeys(n.Title) {
+			recordRefKey(rk)
 		}
 		for _, rk := range store.ExtractRareTokens(maxSeq, 1, n.Title) {
 			noteRare[rk.Token] = true
@@ -159,8 +169,8 @@ func DetectUnindexedNoteUpdates(usable []vault.Note, existing AtlasRevisions, tu
 			hi := min(len(atoms), max(lo, ev.B))
 			for k := lo; k <= hi; k++ {
 				txt := atoms[k-1].Text(t.Body)
-				for _, ka := range store.ExtractKeyAssertions(t.Seq, k, txt) {
-					noteKeys[ka.Key] = strings.ToLower(ka.RawValue)
+				for _, rk := range store.ExtractReferencedKeys(txt) {
+					recordRefKey(rk)
 				}
 				for _, rk := range store.ExtractRareTokens(t.Seq, k, txt) {
 					noteRare[rk.Token] = true
@@ -183,12 +193,22 @@ func DetectUnindexedNoteUpdates(usable []vault.Note, existing AtlasRevisions, tu
 			}
 			isKeyMatch := false
 			reason := ""
-			// Rule 1 (High Precision): Deterministic key=value mutation on a key established in the note's source.
+			// Rule 1 (High Precision): Deterministic key=value mutation (or active
+			// assignment after a negated caution) on a key referenced in the note.
 			for k, oldVal := range noteKeys {
 				if newVal, exists := s.kvs[k]; exists && newVal != oldVal {
 					reason = fmt.Sprintf("key %s updated", k)
 					isKeyMatch = true
 					break
+				}
+			}
+			if reason == "" {
+				for k := range noteNegatedKeys {
+					if _, exists := s.kvs[k]; exists {
+						reason = fmt.Sprintf("key %s set", k)
+						isKeyMatch = true
+						break
+					}
 				}
 			}
 			// Rule 2: Shared rare identifier (snake_case, camelCase, path, flag, ticket)

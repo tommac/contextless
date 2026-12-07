@@ -215,11 +215,17 @@ type EvolveStep struct {
 }
 
 // EvolveOptions configures the autonomous hill-climbing loop.
+// When TrainProbes/ValProbes/HeldOutProbes are provided, Evolve uses those
+// explicit splits (enforcing cross-split ID and question disjointness) instead
+// of auto-splitting the single probes slice.
 type EvolveOptions struct {
 	Patience       int
 	MaxSteps       int
 	RelevantTokens int
 	Seed           uint64
+	TrainProbes    []EvolveProbe
+	ValProbes      []EvolveProbe
+	HeldOutProbes  []EvolveProbe
 	OnStep         func(EvolveStep)
 }
 
@@ -231,6 +237,9 @@ type EvolveReport struct {
 	ImprovementsKept  int            `json:"improvements_kept"`
 	StoppedReason     string         `json:"stopped_reason"`
 	RelevantTokens    int            `json:"relevant_tokens"`
+	TrainCount        int            `json:"train_count"`
+	ValCount          int            `json:"val_count"`
+	HeldOutCount      int            `json:"held_out_count"`
 	BaselineGenome    CompilerGenome `json:"baseline_genome"`
 	WinningGenome     CompilerGenome `json:"winning_genome"`
 	DevBaseline       SplitScore     `json:"dev_baseline"`
@@ -278,26 +287,49 @@ func scoreTextAgainstProbe(evidenceText string, p EvolveProbe) (rawHit bool, cle
 	}
 
 	cleanHit = true
+	hasPacketSupersedeAnnotation := strings.Contains(low, "active update ") ||
+		strings.Contains(low, "active setting ") ||
+		strings.Contains(low, "supersedes ") ||
+		strings.Contains(low, "replaces ")
+	localNegCues := []string{
+		"do not", "don't", "dont", "never", "avoid", "without", "instead of",
+		"forbid", "prohibit", "disallow", "reject", "must not", "should not",
+		"cannot", "can't", "formerly", "previous",
+	}
 	for _, stale := range p.ForbiddenStale {
 		sLow := strings.ToLower(strings.TrimSpace(stale))
 		if sLow == "" {
 			continue
 		}
 		pat := regexp.MustCompile(`(?:^|[^\p{L}\p{N}_])` + regexp.QuoteMeta(sLow) + `(?:$|[^\p{L}\p{N}_])`)
-		if pat.MatchString(low) {
-			// A stale/negated value present in the packet is considered unpoisoned ONLY if:
-			//   (a) an explicit supersession marker ("active update", "supersedes", "replaces") is shown, OR
-			//   (b) explicit negation wording ("do not", "never", "avoid", "instead of", "not ") accompanies it.
-			if !strings.Contains(low, "active update") &&
-				!strings.Contains(low, "supersedes") &&
-				!strings.Contains(low, "replaces") &&
-				!strings.Contains(low, "do not") &&
-				!strings.Contains(low, "never") &&
-				!strings.Contains(low, "avoid") &&
-				!strings.Contains(low, "instead of") {
+		matches := pat.FindAllStringIndex(low, -1)
+		if len(matches) == 0 {
+			continue
+		}
+		if hasPacketSupersedeAnnotation {
+			continue
+		}
+		// Require EVERY occurrence of the forbidden/negated value to sit inside a
+		// locally negated clause window so an unrelated "never" in another turn
+		// cannot excuse an affirmative stale value.
+		for _, m := range matches {
+			wStart := max(0, m[0]-96)
+			wEnd := min(len(low), m[1]+64)
+			win := low[wStart:wEnd]
+			locallyNegated := false
+			for _, cue := range localNegCues {
+				if strings.Contains(win, cue) {
+					locallyNegated = true
+					break
+				}
+			}
+			if !locallyNegated {
 				cleanHit = false
 				break
 			}
+		}
+		if !cleanHit {
+			break
 		}
 	}
 	return rawHit, cleanHit, subHit, subTot
@@ -525,11 +557,47 @@ func proposeNextMutation(cur CompilerGenome, stepIdx int, rng *rand.Rand) (Compi
 	}
 }
 
+func validateThreeWaySplits(train, val, heldOut []EvolveProbe) error {
+	if len(train) == 0 || len(val) == 0 || len(heldOut) == 0 {
+		return fmt.Errorf("evolve: all 3 splits must be non-empty (got train=%d, val=%d, held_out=%d)", len(train), len(val), len(heldOut))
+	}
+	seenID := map[string]string{}
+	seenQuestionSplit := map[string]string{}
+	checkSplit := func(name string, list []EvolveProbe) error {
+		for _, p := range list {
+			qNorm := strings.ToLower(strings.Join(strings.Fields(p.Question), " "))
+			if qNorm == "" {
+				return fmt.Errorf("evolve: probe %q in %s split has an empty question", p.ID, name)
+			}
+			if id := strings.TrimSpace(p.ID); id != "" {
+				if prevSplit, dup := seenID[id]; dup {
+					return fmt.Errorf("evolve: duplicate probe id %q (%s and %s) violates 3-way split disjointness", id, prevSplit, name)
+				}
+				seenID[id] = name
+			}
+			if prevSplit, dup := seenQuestionSplit[qNorm]; dup && prevSplit != name {
+				return fmt.Errorf("evolve: duplicate question %q across %s and %s splits violates 3-way split disjointness", p.Question, prevSplit, name)
+			}
+			seenQuestionSplit[qNorm] = name
+		}
+		return nil
+	}
+	if err := checkSplit("train", train); err != nil {
+		return err
+	}
+	if err := checkSplit("val", val); err != nil {
+		return err
+	}
+	return checkSplit("held_out", heldOut)
+}
+
 // Evolve runs the self-improving compiler loop until opt.Patience consecutive
-// mutations fail to improve Train+Val performance (or opt.MaxSteps is reached).
+// mutations fail to improve Train performance without regressing Validation
+// (or opt.MaxSteps is reached).
 func (e *Engine) Evolve(probes []EvolveProbe, opt EvolveOptions) (EvolveReport, error) {
-	if len(probes) < 6 {
-		return EvolveReport{}, fmt.Errorf("evolve requires at least 6 probes for train/val/held-out split (got %d)", len(probes))
+	explicitSplits := len(opt.TrainProbes) > 0 || len(opt.ValProbes) > 0 || len(opt.HeldOutProbes) > 0
+	if !explicitSplits && len(probes) < 3 {
+		return EvolveReport{}, fmt.Errorf("evolve requires at least 3 probes for train/val/held-out split (got %d)", len(probes))
 	}
 	if opt.Patience <= 0 {
 		opt.Patience = 5
@@ -553,26 +621,51 @@ func (e *Engine) Evolve(probes []EvolveProbe, opt EvolveOptions) (EvolveReport, 
 		e.Cfg.RecentTurns = origRecent
 	}()
 
-	// Stratified 3-way split within each category:
-	//   idx % 3 == 0 -> Train (1/3)
-	//   idx % 3 == 1 -> Validation (1/3)
-	//   idx % 3 == 2 -> Locked Blind Held-Out (1/3, untouched during loop!)
-	catSeen := map[string]int{}
 	var train, val, dev, heldOut []EvolveProbe
-	for _, p := range probes {
-		c := p.categoryName()
-		k := catSeen[c]
-		catSeen[c] = k + 1
-		switch k % 3 {
-		case 0:
-			train = append(train, p)
-			dev = append(dev, p)
-		case 1:
-			val = append(val, p)
-			dev = append(dev, p)
-		default:
-			heldOut = append(heldOut, p)
+	if explicitSplits {
+		train = append([]EvolveProbe(nil), opt.TrainProbes...)
+		if len(train) == 0 && len(probes) > 0 {
+			train = append([]EvolveProbe(nil), probes...)
 		}
+		val = append([]EvolveProbe(nil), opt.ValProbes...)
+		heldOut = append([]EvolveProbe(nil), opt.HeldOutProbes...)
+		dev = append(append([]EvolveProbe(nil), train...), val...)
+	} else {
+		// Stratified 3-way split:
+		//   Categories with >= 3 probes stratify within-category (k % 3: 0 -> Train,
+		//   1 -> Val, 2 -> Locked Blind Held-Out). Categories with < 3 probes share a
+		//   cross-category round-robin counter so singleton/pair categories still
+		//   populate all three splits evenly instead of starving Val or Held-Out.
+		catTotals := map[string]int{}
+		for _, p := range probes {
+			catTotals[p.categoryName()]++
+		}
+		catSeen := map[string]int{}
+		smallSeen := 0
+		for _, p := range probes {
+			c := p.categoryName()
+			var k int
+			if catTotals[c] >= 3 {
+				k = catSeen[c]
+				catSeen[c] = k + 1
+			} else {
+				k = smallSeen
+				smallSeen++
+			}
+			switch k % 3 {
+			case 0:
+				train = append(train, p)
+				dev = append(dev, p)
+			case 1:
+				val = append(val, p)
+				dev = append(dev, p)
+			default:
+				heldOut = append(heldOut, p)
+			}
+		}
+	}
+	if err := validateThreeWaySplits(train, val, heldOut); err != nil {
+		return EvolveReport{}, err
 	}
 
 	baseGenome := genomeFromEngine(e)
@@ -615,7 +708,7 @@ func (e *Engine) Evolve(probes []EvolveProbe, opt EvolveOptions) (EvolveReport, 
 	}
 
 	curGenome := baseGenome
-	curVl, curDv := baseVl, baseDv
+	curTr, curVl, curDv := baseTr, baseVl, baseDv
 	initStep := EvolveStep{
 		Iter:        0,
 		Label:       "baseline (initial compiler configuration)",
@@ -660,16 +753,30 @@ func (e *Engine) Evolve(probes []EvolveProbe, opt EvolveOptions) (EvolveReport, 
 			return EvolveReport{}, err
 		}
 
-		// Strict acceptance gate (anti-overfitting):
-		//   1. Must not regress Validation clean hits (vl.CleanHits >= curVl.CleanHits)
-		//   2. Must strictly improve DevCleanHits, OR match DevCleanHits while gaining
-		//      >= 2 dispersed sub-facts, OR match both while saving >= 25 mean tokens.
-		improved := vl.CleanHits >= curVl.CleanHits && (dv.CleanHits > curDv.CleanHits ||
-			(dv.CleanHits == curDv.CleanHits && dv.SubFactsHit >= curDv.SubFactsHit+2) ||
-			(dv.CleanHits == curDv.CleanHits && dv.SubFactsHit == curDv.SubFactsHit && dv.MeanTokens+25 <= curDv.MeanTokens))
+		// Strict 3-way split acceptance gate (anti-overfitting):
+		//   1. Must not regress Train clean hits OR Validation clean hits
+		//      (Validation acts strictly as a generalization veto, never as a
+		//      hill-climbing target when Train itself did not improve).
+		//   2. Train must strictly improve clean hits, OR hold Train+Val clean hits
+		//      while gaining Train sub-facts (>= +2 total Dev sub-facts without
+		//      Val sub-fact regression), OR hold both while reducing Train tokens
+		//      and saving >= 25 mean Dev tokens.
+		noRegress := tr.CleanHits >= curTr.CleanHits && vl.CleanHits >= curVl.CleanHits
+		trainGain := tr.CleanHits > curTr.CleanHits
+		subFactGain := tr.CleanHits == curTr.CleanHits &&
+			tr.SubFactsHit > curTr.SubFactsHit &&
+			vl.SubFactsHit >= curVl.SubFactsHit &&
+			dv.SubFactsHit >= curDv.SubFactsHit+2
+		tokenSaveGain := tr.CleanHits == curTr.CleanHits &&
+			tr.SubFactsHit >= curTr.SubFactsHit &&
+			vl.SubFactsHit >= curVl.SubFactsHit &&
+			tr.MeanTokens < curTr.MeanTokens &&
+			dv.MeanTokens+25 <= curDv.MeanTokens
+		improved := noRegress && (trainGain || subFactGain || tokenSaveGain)
 
 		if improved {
 			curGenome = cand
+			curTr = tr
 			curVl = vl
 			curDv = dv
 			consecutiveMiss = 0
@@ -728,6 +835,9 @@ func (e *Engine) Evolve(probes []EvolveProbe, opt EvolveOptions) (EvolveReport, 
 		ImprovementsKept:  keptCount,
 		StoppedReason:     stopReason,
 		RelevantTokens:    e.Cfg.RelevantTokens,
+		TrainCount:        len(train),
+		ValCount:          len(val),
+		HeldOutCount:      len(heldOut),
 		BaselineGenome:    baseGenome,
 		WinningGenome:     curGenome,
 		DevBaseline:       baseDv,

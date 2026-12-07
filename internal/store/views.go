@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"math"
 	"regexp"
 	"sort"
@@ -24,6 +25,15 @@ type KeyAssertion struct {
 	AtomK    int    `json:"atom_k"`
 	RawValue string `json:"raw_value"`
 	Quote    string `json:"quote"`
+}
+
+// ReferencedKey records a key=value mention in prose (either affirmative or
+// negated, such as "never set X=999") so packet selection and Delta-Guard can
+// bridge a negated caution to a zero-overlap active assertion in key_history.
+type ReferencedKey struct {
+	Key      string `json:"key"`
+	RawValue string `json:"raw_value"`
+	Negated  bool   `json:"negated"`
 }
 
 // KeyStateRow is one bitemporal validity-interval row in key_history.
@@ -54,8 +64,8 @@ type BridgeHit struct {
 }
 
 var (
-	// Matches `key = value`, `--key=value`, or config-like `key: value` tokens.
-	kvEqRe    = regexp.MustCompile(`(?:^|[\s({\["'` + "`" + `,;-])([A-Za-z][A-Za-z0-9_.-]{1,42})\s*=\s*([^\s,;)\]}\"'` + "`" + `]{1,72})`)
+	// Matches `key = value`, `X=128`, `--key=value`, or config-like `key: value` tokens.
+	kvEqRe    = regexp.MustCompile(`(?:^|[\s({\["'` + "`" + `,;-])([A-Za-z](?:[A-Za-z0-9_.-]{0,41}))\s*=\s*([^\s,;)\]}\"'` + "`" + `]{1,72})`)
 	kvColonRe = regexp.MustCompile(`(?m)^\s*[-*]?\s*([A-Za-z][A-Za-z0-9_.-]{1,42})\s*:\s*([A-Za-z0-9_./:@+-]{1,72})\s*$`)
 	identRe   = regexp.MustCompile(`[A-Za-z0-9_./:-]{3,64}`)
 )
@@ -69,9 +79,16 @@ var kvKeyStop = map[string]bool{
 }
 
 func cleanKVKey(k string) (string, bool) {
+	return cleanKVKeyMin(k, 1)
+}
+
+func cleanKVKeyMin(k string, minLen int) (string, bool) {
 	k = strings.TrimLeft(k, "-")
 	k = strings.ToLower(strings.TrimSpace(k))
-	if len(k) < 2 || len(k) > 42 || kvKeyStop[k] {
+	if minLen < 1 {
+		minLen = 1
+	}
+	if len(k) < minLen || len(k) > 42 || kvKeyStop[k] {
 		return "", false
 	}
 	for _, r := range k {
@@ -95,42 +112,241 @@ func cleanKVVal(v string) (string, bool) {
 	return v, true
 }
 
-var negationCueRe = regexp.MustCompile(`(?i)\b(do\s+not|don't|dont|never|avoid|without|instead\s+of|not|forbid\w*|reject\w*|disallow\w*)\b`)
+var (
+	negationCueRe         = regexp.MustCompile(`(?i)\b(do\s+not|don't|dont|never|avoid|without|instead\s+of|not|forbid\w*|prohibit\w*|reject\w*|disallow\w*)\b`)
+	affirmativeResetRe    = regexp.MustCompile(`(?i),\s*(?:(?:we\s+|please\s+|always\s+|now\s+)?(?:set|use|used|using|configure\w*|keep\w*|apply|applied|update\w*|switch\w*|rais\w*|lower\w*|assign\w*|adopt\w*|lock\w*|pin\w*|enable\w*|choose|chose)\b)`)
+	postPredicateNegateRe = regexp.MustCompile(`(?i)^\s*(?:(?:is|was|are|were|must\s+be|should\s+be|cannot\s+be|can't\s+be)\s+(?:not\b|never\b|forbid\w*|disallow\w*|prohibit\w*|reject\w*)|(?:must|should|can|may)\s+(?:not|never)\b|\(\s*(?:do\s+not|don't|dont|never|avoid|forbid\w*|prohibit\w*|disallow\w*|reject\w*)\b)`)
+)
 
-// isNegatedAssertion checks the clause immediately preceding matchStart for
-// negation or contrastive rejection ("do not use pool_size=999", "instead of port=80").
-func isNegatedAssertion(line string, matchStart int) bool {
-	if matchStart <= 0 {
+// isNegatedAssertion checks the local clause preceding keyStart AND any immediate
+// post-predicate negation following valEnd ("do not use pool_size=999",
+// "instead of X=999, set X=128", "X=999 is forbidden").
+func isNegatedAssertion(line string, keyStart, valEnd int) bool {
+	if valEnd >= 0 && valEnd < len(line) {
+		if postPredicateNegateRe.MatchString(line[valEnd:]) {
+			return true
+		}
+	}
+	if keyStart <= 0 {
 		return false
 	}
-	if matchStart > len(line) {
-		matchStart = len(line)
+	if keyStart > len(line) {
+		keyStart = len(line)
 	}
-	prefix := line[:matchStart]
-	// Restrict to the local clause after the last sentence/clause separator.
-	for _, sep := range []string{"; ", ". ", " — ", " but ", " however "} {
+	prefix := line[:keyStart]
+	// Restrict to the local clause after the last sentence/contrast separator.
+	for _, sep := range []string{"; ", ". ", " — ", " -- ", " - ", " but ", " however ", " whereas ", " while "} {
 		if idx := strings.LastIndex(strings.ToLower(prefix), sep); idx >= 0 {
 			prefix = prefix[idx+len(sep):]
 		}
 	}
-	if len(prefix) > 64 {
-		prefix = prefix[len(prefix)-64:]
+	// Reset polarity after a comma-introduced affirmative directive
+	// ("Never set X=999, set X=128", "Instead of X=999, use X=128",
+	// "Do not use X=999, instead set X=128") while keeping coordinate
+	// negated lists ("Never set X=999, Y=888, or Z=777") negated.
+	if matches := affirmativeResetRe.FindAllStringIndex(prefix, -1); len(matches) > 0 {
+		last := matches[len(matches)-1]
+		prefix = prefix[last[0]+1:]
+	}
+	lowPrefix := strings.ToLower(prefix)
+	if idx := strings.LastIndex(lowPrefix, ", instead"); idx >= 0 {
+		after := strings.TrimSpace(lowPrefix[idx+len(", instead"):])
+		if after != "of" && !strings.HasPrefix(after, "of ") {
+			prefix = prefix[idx+len(", instead"):]
+		}
+	}
+	if len(prefix) > 120 {
+		prefix = prefix[len(prefix)-120:]
 	}
 	return negationCueRe.MatchString(prefix)
 }
 
+var numberedBulletRe = regexp.MustCompile(`^\d+[.)]\s+`)
+
+func isCodeFenceMarker(trimmed string) bool {
+	return strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~")
+}
+
+func isBulletOrIndentedLine(rawLine, trimmed string) bool {
+	if strings.HasPrefix(rawLine, " ") || strings.HasPrefix(rawLine, "\t") {
+		return true
+	}
+	return strings.HasPrefix(trimmed, "- ") || strings.HasPrefix(trimmed, "* ") || strings.HasPrefix(trimmed, "+ ") || numberedBulletRe.MatchString(trimmed)
+}
+
+// negatedBlockLines returns a per-line boolean slice marking lines that sit
+// inside a fenced code block or bullet/indented list introduced by a negated
+// header line (e.g. "Do NOT apply the snippet below:\n```\nX=999\n```").
+func negatedBlockLines(lines []string) []bool {
+	flags := make([]bool, len(lines))
+	inFence := false
+	fenceNegated := false
+	listNegated := false
+	prevHeaderNegated := false
+
+	for i, ln := range lines {
+		trimmed := strings.TrimSpace(ln)
+		if isCodeFenceMarker(trimmed) {
+			if !inFence {
+				inFence = true
+				fenceNegated = prevHeaderNegated || listNegated
+				flags[i] = fenceNegated
+			} else {
+				flags[i] = fenceNegated
+				inFence = false
+				fenceNegated = false
+				listNegated = false
+				prevHeaderNegated = false
+			}
+			continue
+		}
+		if inFence {
+			flags[i] = fenceNegated
+			continue
+		}
+		if trimmed == "" {
+			listNegated = false
+			continue
+		}
+		if listNegated {
+			if isBulletOrIndentedLine(ln, trimmed) {
+				flags[i] = true
+				continue
+			}
+			listNegated = false
+		}
+		// Check whether this prose header introduces a negated block/fence.
+		isKVLine := kvEqRe.MatchString(ln) || kvColonRe.MatchString(ln)
+		headerNeg := !strings.HasSuffix(trimmed, "?") && !isKVLine && isNegatedAssertion(trimmed, len(trimmed), len(trimmed))
+		prevHeaderNegated = headerNeg
+		if strings.HasSuffix(trimmed, ":") {
+			listNegated = headerNeg
+		}
+	}
+	return flags
+}
+
+// StripNegatedClauses removes sentences/clauses carrying explicit negation cues
+// so cautionary reminders ("Remember: never set pool_size=999") do not surface
+// prohibited values as new factual updates during receipt staleness checks.
+func StripNegatedClauses(text string) string {
+	var kept []string
+	lines := strings.Split(text, "\n")
+	blockNeg := negatedBlockLines(lines)
+	for i, ln := range lines {
+		if blockNeg[i] {
+			continue
+		}
+		s := strings.TrimSpace(ln)
+		if s == "" || strings.HasSuffix(s, "?") || isCodeFenceMarker(s) {
+			continue
+		}
+		for _, cl := range strings.FieldsFunc(s, func(r rune) bool { return r == ';' || r == '.' }) {
+			c := strings.TrimSpace(cl)
+			if c == "" {
+				continue
+			}
+			// Split contrastive subclauses ("never set X=999, set X=128") if present.
+			if matches := affirmativeResetRe.FindAllStringIndex(c, -1); len(matches) > 0 {
+				first := c[:matches[0][0]]
+				rest := strings.TrimSpace(c[matches[0][0]+1:])
+				if !negationCueRe.MatchString(first) && !postPredicateNegateRe.MatchString(first) {
+					kept = append(kept, first)
+				}
+				if !negationCueRe.MatchString(rest) {
+					kept = append(kept, rest)
+				}
+				continue
+			}
+			if idx := strings.Index(strings.ToLower(c), " instead of "); idx > 0 {
+				left := strings.TrimSpace(c[:idx])
+				if !negationCueRe.MatchString(left) {
+					kept = append(kept, left)
+				}
+				continue
+			}
+			if negationCueRe.MatchString(c) {
+				continue
+			}
+			kept = append(kept, c)
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
+// ExtractReferencedKeys returns all structured key=value / key: value mentions
+// in text (excluding interrogative lines), tagging each as affirmative or
+// negated. If the same key is both negated ("never set X=999") and affirmed
+// ("set X=128") in the same text, the affirmative assertion wins.
+func ExtractReferencedKeys(text string) []ReferencedKey {
+	var out []ReferencedKey
+	seen := map[string]int{}
+	record := func(k, v string, neg bool) {
+		row := ReferencedKey{Key: k, RawValue: v, Negated: neg}
+		if idx, exists := seen[k]; exists {
+			// Never let a later negated warning clobber an affirmative assignment in the same atom.
+			if !neg || out[idx].Negated {
+				out[idx] = row
+			}
+			return
+		}
+		seen[k] = len(out)
+		out = append(out, row)
+	}
+
+	lines := strings.Split(text, "\n")
+	blockNeg := negatedBlockLines(lines)
+	for i, ln := range lines {
+		one := strings.TrimSpace(ln)
+		if one == "" || strings.HasSuffix(one, "?") || isCodeFenceMarker(one) {
+			continue
+		}
+		sanitized := strings.ReplaceAll(ln, "==", "  ")
+		sanitized = strings.ReplaceAll(sanitized, "!=", "  ")
+		sanitized = strings.ReplaceAll(sanitized, "<=", "  ")
+		sanitized = strings.ReplaceAll(sanitized, ">=", "  ")
+		for _, idxPair := range kvEqRe.FindAllStringSubmatchIndex(sanitized, -1) {
+			k, okK := cleanKVKeyMin(sanitized[idxPair[2]:idxPair[3]], 1)
+			v, okV := cleanKVVal(sanitized[idxPair[4]:idxPair[5]])
+			if !okK || !okV {
+				continue
+			}
+			neg := blockNeg[i] || isNegatedAssertion(sanitized, idxPair[2], idxPair[5])
+			record(k, v, neg)
+		}
+		for _, idxPair := range kvColonRe.FindAllStringSubmatchIndex(ln, -1) {
+			fullMatch := ln[idxPair[0]:idxPair[1]]
+			if strings.HasSuffix(strings.TrimSpace(fullMatch), "?") {
+				continue
+			}
+			k, okK := cleanKVKeyMin(ln[idxPair[2]:idxPair[3]], 2)
+			v, okV := cleanKVVal(ln[idxPair[4]:idxPair[5]])
+			if !okK || !okV {
+				continue
+			}
+			neg := blockNeg[i] || isNegatedAssertion(ln, idxPair[2], idxPair[5])
+			record(k, v, neg)
+		}
+	}
+	return out
+}
+
 // ExtractKeyAssertions deterministically extracts structured key/value
-// assertions (`pool_size=20`, `--port=5432`, YAML/bullet `timeout: 45s`) from
-// one atom's verbatim text without any model call, filtering out questions and
-// negated/prohibited values.
+// assertions (`pool_size=20`, `X=128`, `--port=5432`, YAML/bullet `timeout: 45s`)
+// from one atom's verbatim text without any model call, filtering out questions
+// and negated/prohibited values.
 func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 	var out []KeyAssertion
 	seen := map[string]int{} // key -> index in out (last assertion in atom wins)
 	lines := strings.Split(text, "\n")
-	for _, ln := range lines {
+	blockNeg := negatedBlockLines(lines)
+	for i, ln := range lines {
+		if blockNeg[i] {
+			continue
+		}
 		one := strings.TrimSpace(ln)
 		// Skip empty lines and interrogative questions ("What if pool_size=999?").
-		if one == "" || strings.HasSuffix(one, "?") {
+		if one == "" || strings.HasSuffix(one, "?") || isCodeFenceMarker(one) {
 			continue
 		}
 		if len(one) > 160 {
@@ -142,10 +358,10 @@ func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 		sanitized = strings.ReplaceAll(sanitized, "<=", "  ")
 		sanitized = strings.ReplaceAll(sanitized, ">=", "  ")
 		for _, idxPair := range kvEqRe.FindAllStringSubmatchIndex(sanitized, -1) {
-			if isNegatedAssertion(sanitized, idxPair[0]) {
+			if isNegatedAssertion(sanitized, idxPair[2], idxPair[5]) {
 				continue
 			}
-			k, okK := cleanKVKey(sanitized[idxPair[2]:idxPair[3]])
+			k, okK := cleanKVKeyMin(sanitized[idxPair[2]:idxPair[3]], 1)
 			v, okV := cleanKVVal(sanitized[idxPair[4]:idxPair[5]])
 			if !okK || !okV {
 				continue
@@ -159,22 +375,27 @@ func ExtractKeyAssertions(turnSeq, atomK int, text string) []KeyAssertion {
 			}
 		}
 	}
-	for _, idxPair := range kvColonRe.FindAllStringSubmatchIndex(text, -1) {
-		fullMatch := text[idxPair[0]:idxPair[1]]
-		if strings.HasSuffix(strings.TrimSpace(fullMatch), "?") || isNegatedAssertion(text, idxPair[0]) {
+	for i, ln := range lines {
+		if blockNeg[i] {
 			continue
 		}
-		k, okK := cleanKVKey(text[idxPair[2]:idxPair[3]])
-		v, okV := cleanKVVal(text[idxPair[4]:idxPair[5]])
-		if !okK || !okV {
-			continue
-		}
-		row := KeyAssertion{Key: k, TurnSeq: turnSeq, AtomK: atomK, RawValue: v, Quote: strings.TrimSpace(fullMatch)}
-		if idx, exists := seen[k]; exists {
-			out[idx] = row
-		} else {
-			seen[k] = len(out)
-			out = append(out, row)
+		for _, idxPair := range kvColonRe.FindAllStringSubmatchIndex(ln, -1) {
+			fullMatch := ln[idxPair[0]:idxPair[1]]
+			if strings.HasSuffix(strings.TrimSpace(fullMatch), "?") || isNegatedAssertion(ln, idxPair[2], idxPair[5]) {
+				continue
+			}
+			k, okK := cleanKVKeyMin(ln[idxPair[2]:idxPair[3]], 2)
+			v, okV := cleanKVVal(ln[idxPair[4]:idxPair[5]])
+			if !okK || !okV {
+				continue
+			}
+			row := KeyAssertion{Key: k, TurnSeq: turnSeq, AtomK: atomK, RawValue: v, Quote: strings.TrimSpace(fullMatch)}
+			if idx, exists := seen[k]; exists {
+				out[idx] = row
+			} else {
+				seen[k] = len(out)
+				out = append(out, row)
+			}
 		}
 	}
 	return out
@@ -360,6 +581,9 @@ func rebuildKeyTimelineTx(tx *sql.Tx, key string) error {
 // superseded AFTER asOfSeq is reconstructed with ValidUntilSeq=0 (active at asOfSeq)
 // so stale/future exposure is strictly 0%.
 func (s *Store) QueryKeyHistory(key string, asOfSeq int) ([]KeyStateRow, error) {
+	if asOfSeq < 0 {
+		return nil, fmt.Errorf("views: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
 	k, ok := cleanKVKey(key)
 	if !ok {
 		k = strings.ToLower(strings.TrimSpace(key))
@@ -396,6 +620,9 @@ func (s *Store) QueryKeyHistory(key string, asOfSeq int) ([]KeyStateRow, error) 
 // materialized key=value state across the archive, optionally filtered by
 // substring. Achieves O(1) lookup per key with 0% stale value exposure.
 func (s *Store) ListActiveKeys(filter string, asOfSeq, limit int) ([]KeyStateRow, error) {
+	if asOfSeq < 0 {
+		return nil, fmt.Errorf("views: -as-of sequence must be >= 0 (got %d)", asOfSeq)
+	}
 	if limit <= 0 {
 		limit = 100
 	}

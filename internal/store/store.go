@@ -491,21 +491,44 @@ func phraseMatchQuery(text string) string {
 // backward compatibility; call SearchE when errors must be distinguished from
 // an empty result.
 func (s *Store) Search(text string, limit int, types ...string) []Hit {
-	hits, _ := s.SearchE(text, limit, types...)
+	hits, _ := s.SearchBeforeE(text, limit, 0, types...)
+	return hits
+}
+
+// SearchBefore runs Search restricted to records whose indexed sequence number
+// is either unsequenced (0) or strictly before beforeSeq, preventing future
+// turns/facts/decisions from crowding out historical records under LIMIT.
+func (s *Store) SearchBefore(text string, limit, beforeSeq int, types ...string) []Hit {
+	hits, _ := s.SearchBeforeE(text, limit, beforeSeq, types...)
 	return hits
 }
 
 // SearchE is Search with explicit error reporting so SQLite failures never
 // masquerade as an empty match set.
 func (s *Store) SearchE(text string, limit int, types ...string) ([]Hit, error) {
+	return s.SearchBeforeE(text, limit, 0, types...)
+}
+
+// SearchBeforeE is SearchBefore with explicit error reporting.
+func (s *Store) SearchBeforeE(text string, limit, beforeSeq int, types ...string) ([]Hit, error) {
 	match := matchQuery(text)
 	if match == "" {
 		return nil, nil
 	}
-	q := `SELECT id, type, bm25(fts) FROM fts WHERE fts MATCH ?`
+	var q string
 	args := []any{match}
+	if beforeSeq > 0 {
+		q = `SELECT fts.id, fts.type, bm25(fts) FROM fts JOIN records r ON r.search_key = fts.rowid WHERE fts MATCH ? AND (r.seq = 0 OR r.seq < ?)`
+		args = append(args, beforeSeq)
+	} else {
+		q = `SELECT id, type, bm25(fts) FROM fts WHERE fts MATCH ?`
+	}
 	if len(types) > 0 {
-		q += ` AND type IN (` + strings.TrimSuffix(strings.Repeat("?,", len(types)), ",") + `)`
+		col := "type"
+		if beforeSeq > 0 {
+			col = "fts.type"
+		}
+		q += ` AND ` + col + ` IN (` + strings.TrimSuffix(strings.Repeat("?,", len(types)), ",") + `)`
 		for _, t := range types {
 			args = append(args, t)
 		}
