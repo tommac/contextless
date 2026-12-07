@@ -1733,7 +1733,7 @@ def analyze_study(
     }
 
 
-def analyze_all() -> dict[str, Any]:
+def analyze_all(*, write_output: bool = True) -> dict[str, Any]:
     _, all_chronos_probes, chronos_held_out, _ = build_chronos_heldout_questions()
     held_ids = {q["id"] for q in chronos_held_out}
     dev_ids = {p["id"] for p in all_chronos_probes if p["id"] not in held_ids}
@@ -1766,7 +1766,12 @@ def analyze_all() -> dict[str, Any]:
         allowed_qids=helios_ids,
     )
     combined = {"chronos_180": chronos, "helios_120": helios}
-    (RESULTS_DIR / "analysis.json").write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
+    analysis_path = RESULTS_DIR / "analysis.json"
+    if write_output:
+        analysis_path.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
+    elif analysis_path.exists():
+        committed = json.loads(analysis_path.read_text(encoding="utf-8"))
+        assert committed == combined, "recomputed analysis diverges from committed results/analysis.json"
     return combined
 
 
@@ -1815,7 +1820,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.verify_results:
-        combined = analyze_all()
+        combined = analyze_all(write_output=False)
         print_summary(combined)
         if not (combined["chronos_180"]["all_trust_gates_passed"] and combined["helios_120"]["all_trust_gates_passed"]):
             print("ERROR: one or more mandatory trust gates failed!", file=sys.stderr)

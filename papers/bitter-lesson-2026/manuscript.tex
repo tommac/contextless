@@ -1,0 +1,356 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,breaklinks=true]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\sloppy
+
+\title{\textbf{Beyond Raw Event Logs in Agent Memory: Snapshot-Isolated SQL, Polarity-Aware State Supersession, and Zero-Model Compiler Self-Tuning}}
+
+\author{Tom Maciejewski\\
+\small Independent Researcher \quad ORCID: \href{https://orcid.org/0009-0004-5702-5302}{0009-0004-5702-5302}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Long-horizon language-model coding and systems agents commonly manage growing transcripts either through iterative LLM summarization (``compaction'') or by retaining raw logs queried via full-text search and multi-step SQL. We formalize and measure four failure modes where raw lexical search and rolling summarization diverge from active archive state: (i) diagnostic facts recorded exclusively inside structured tool events omitted from conversational prose, (ii) clause-level negations (\texttt{"never set k=v"}) competing with terse later zero-overlap updates (\texttt{"set k=v'"}), (iii) future-row and ranking-boundary leakage under historical (\texttt{-as-of}) queries, and (iv) silent invalidation of previously verified answers. Within the open-source \texttt{ContextlessAI} (\texttt{cx}) engine, we implement an append-only bi-stream archive (\texttt{turns/} and \texttt{events/events.jsonl}), physical \texttt{-as-of} read-only SQLite/FTS5 projections, a deterministic clause-polarity state relation (\texttt{key\_history}), SHA-256 byte-span watched answer receipts, and a zero-LLM-call compiler self-tuning loop (\texttt{cx evolve}) governed by a stratified 3-way split ($60$ Train / $60$ Validation / $60$ Locked Blind Held-Out) and a 5-miss stopping rule.
+
+Across $100$ held-out questions ($880$ live \texttt{gpt-5.4-2026-03-05} answers) on two Apache-2.0 synthetic systems corpora, graded blind by cross-vendor \texttt{kimi-code/k3.1-pro-highspeed} and \texttt{gpt-4o-2024-08-06} ($\kappa = 1.000$ on \texttt{Chronos-180}; $\kappa = 0.945$ on \texttt{Helios-120}), strictly token-matched 1-call \texttt{cx\_evolved\_900} ($1{,}179$ mean input tokens, $0$ write-time LLM tokens) answers $59/60$ ($0.983$) correctly on 24-session \texttt{Chronos-180}. It outperforms token-matched 1-pass Porter FTS5 ($30/60$, $0.500$, Holm-adjusted $p = 1.12 \times 10^{-8}$), pre-evolve \texttt{cx\_base\_900} ($20/60$, $0.333$, $p_{\text{Holm}} = 1.46 \times 10^{-11}$), and 7-window \texttt{gpt-5.4} rolling compaction ($50/60$, $0.833$, $85{,}639$ write-time tokens, $p_{\text{Holm}} = 0.00391$, scoring $0/10$ on zero-overlap supersessions). Enabling live recall (\texttt{cx\_full}, $1.05$ mean calls) reaches $60/60$ ($1.000$), outperforming 2-round ($41/60$, $p_{\text{Holm}} = 7.63 \times 10^{-6}$) and 5-round ($46/60$, unadjusted $p = 1.22 \times 10^{-4}$) multi-step FTS5/SQL baselines. Conversely, on 6-session \texttt{Helios-120} ($N = 40$), 4-window \texttt{gpt-5.4} compaction ($24{,}615$ write-time tokens) scores $40/40$ ($1.000$), falsifying a heuristic compaction-collapse prediction at low parameter density, and repairing an FTS5 conjunctive-\texttt{AND} query defect lifts multi-step SQL from $30/40$ to $35/40$, rendering its difference from zero-note \texttt{cx\_bitter\_sql} ($39/40$) inconclusive at $N = 40$ ($p_{\text{Holm}} = 0.375$).
+\end{abstract}
+
+\paragraph{Plain-Language Summary.}
+When an AI assistant works across dozens of sessions, summarizing old work to save context window space acts like shredding original receipts every Friday and keeping a one-page memo: exact error codes from raw tool outputs vanish, and quiet later parameter changes get dropped once the memo fills up. Replacing summaries with plain keyword or database search preserves the original files but introduces different errors: keyword search ranks warnings such as \emph{``never set limit=999''} ahead of terse later updates such as \emph{``set X=128''} that omit earlier topic words, leaks future edits into historical \emph{``as-of Tuesday''} audits, and gives no alert when a saved answer becomes outdated. We test deterministic local software rules---requiring zero background AI calls---that preserve raw tool events, separate warnings from active settings, physically isolate historical snapshots, check quoted bytes via SHA-256 hashes, and tune retrieval weights on practice questions before seeing held-out test questions. Across $880$ blind-graded live AI answers, rolling summarization excels on a short 6-session project ($40/40$) but misses all $10$ quiet updates on a 24-session project ($50/60$), whereas the tuned zero-summary compiler answers $59/60$ in one call and $60/60$ with optional paging.
+
+\section{Introduction and Related Work}
+
+Long-horizon language-model agents face an architectural trade-off between write-time memory compression and query-time retrieval over immutable logs. Memory-augmented agent architectures such as MemGPT \cite{packer2023memgpt}, MemWalker \cite{chen2024memwalker}, and ReadAgent \cite{lee2024readagent} counter context-window limits and mid-context utilization degradation \cite{liu2024middle} by maintaining rolling summaries, hierarchical gists, or LLM-curated memory blocks, optionally paging back to underlying episodes. However, write-time LLM summarization incurs continuous token expenditure during ingestion and makes irreversible lossy decisions before the downstream query distribution is known. Motivated by Rich Sutton's \emph{Bitter Lesson} (\url{http://www.incompleteideas.net/IncIdeas/BitterLesson.html}), recent engineering systems---exemplified by Arjun Kumar's December 2026 Tardigrade study (\emph{``The Bitter Lesson for Agent Memory,''} \url{https://hatchery.build/blog/the-bitter-lesson-for-agent-memory})---argue against LLM-managed memory extraction altogether: keep every raw conversational turn and structured tool event in an append-only archive, index them with SQLite and Porter-stemmed FTS5 BM25 \cite{robertson2009bm25}, and allow the frontier model to search and issue read-only SQL queries at inference time via a ReAct-style tool loop \cite{yao2023react}.
+
+Evaluating that proposal requires separating what raw full-text search and agentic SQL solve from the failure modes where lexical matching and voluntary multi-step exploration break down:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Conversational benchmarks and query-time selection.} Multi-session benchmarks such as LoCoMo \cite{maharana2024locomo} (which pairs observations with contributing turn identifiers) and LongMemEval \cite{wu2025longmem} (which decomposes memory systems into indexing, retrieval, and reading stages) demonstrate that surface retrieval recall often diverges from end-to-end answer accuracy. Query-time context selectors such as LiveCtx \cite{liu2026livectx} and our companion study on source-linked passage retrieval and amendment detection \cite{certxiv_2612_00022v2} show that budget-constrained excerpt packing can omit answer-bearing tokens even when touching the annotated turn. Prior public evaluations, however, largely test prose transcripts rather than interleaved prose turns and raw command-line tool events.
+  \item \textbf{Obsolete facts, negation polarity, and cascading invalidation.} Poikarayil et al.\ \cite{poikarayil2026obsolete} demonstrate that retrieving current evidence alongside obsolete facts leaves language models vulnerable to stale distractors when temporal supersession is not resolved explicitly. Wang et al.\ \cite{wang2026pacmi} introduce PACMI, a provenance-aware cascading memory invalidation framework that maintains a typed dependency graph over natural-language memories using a four-state validity lattice (\emph{active}, \emph{needs-verification}, \emph{historical-only}, \emph{superseded}). Our work addresses a complementary, strictly deterministic regime: rather than invoking an LLM relation classifier at write time, we examine how far zero-model syntactic clause-polarity parsing, bipartite rare-identifier Personalized PageRank (cf.\ HippoRAG \cite{gutierrez2024hipporag}), and Reciprocal Rank Fusion \cite{cormack2009rrf} can resolve zero-overlap updates and negated cautions (\texttt{"never set k=999"} vs.\ \texttt{"set k=128"}) while preserving retrospective point-in-time queries.
+  \item \textbf{Temporal databases, provenance, and incremental view maintenance.} In database theory, Snodgrass and Ahn \cite{snodgrass1985temporal} distinguish \emph{transaction time} (when a record enters the immutable store) from \emph{valid time}, while Buneman et al.\ \cite{buneman2001where} formalize \emph{why-} and \emph{where-}provenance for query results. Incremental view maintenance (IVM) and continuous-query systems---from Gupta et al.\ \cite{gupta1993maintenance} and NiagaraCQ \cite{chen2000niagaracq} to higher-order delta compilation in DBToaster \cite{koch2014dbtoaster} and algebraic stream maintenance in DBSP \cite{budiu2025dbsp}---maintain relational views under append/delete streams. Applying these guarantees to agent memory requires two adaptations that unscoped SQLite FTS5 lacks: (i) physical transaction-time snapshot projection (\texttt{-as-of}) across both base tables and FTS5 virtual indices so top-$k$ \texttt{LIMIT} clauses cannot suffer read-boundary crowding from post-cutoff rows, and (ii) byte-addressed cryptographic SHA-256 witnesses binding cached natural-language receipts to both canonical state keys and underlying file spans.
+  \item \textbf{Zero-model retrieval compilation vs.\ LLM prompt compilation.} Frameworks such as DSPy \cite{khattab2024dspy} optimize multi-stage LM pipelines by evaluating candidate prompts through live model calls on a development split. Here we ask whether purely deterministic retrieval-compiler hyperparameters (lane weights, RRF constant, tool-event budgets, reply-window adjacency, rare-token bridge depth, and key-supersession reopen budgets) tuned via zero-LLM-call hill-climbing (\texttt{cx evolve}) on a Train/Validation split transfer 1-for-1 to blind-judged frontier LLM answer accuracy on a locked held-out split.
+\end{enumerate}
+
+\paragraph{Contributions and Scope.}
+We report three bounded contributions implemented in \texttt{ContextlessAI} (\texttt{cx}):
+(1) a formal specification and Go implementation of an append-only turn-and-event store with physical \texttt{-as-of} SQLite/FTS5 snapshot isolation, clause-polarity \texttt{key\_history} extraction, SHA-256 watched answer receipts, and 3-way-split \texttt{cx evolve} compiler tuning (Section~\ref{sec:arch});
+(2) a pre-registered, cross-family blind-judged live evaluation of $880$ \texttt{gpt-5.4-2026-03-05} answers across \texttt{Chronos-180} ($N = 60$ locked blind held-out questions, $10$ arms) and \texttt{Helios-120} ($N = 40$ questions, $7$ arms), including real iterative \texttt{gpt-5.4} rolling compaction and steelmanned 2-round and 5-round multi-step SQL baselines (Sections~\ref{sec:design}--\ref{sec:results}); and
+(3) a read-only, zero-network Python verification package (\texttt{papers/bitter-lesson-2026/verify\_bitter\_lesson.py}) that independently checks corpus reconstruction, split disjointness, in-memory SQLite FTS5 four-pillar invariants, the 18-step \texttt{cx evolve} trace, all $880$ raw responses, all $1{,}760$ blind judge labels, and every statistical test reported in this paper (Section~\ref{sec:repro}). We report two falsified expectations alongside our positive findings: real 4-window \texttt{gpt-5.4} compaction achieves ceiling accuracy ($40/40$) on 6-session \texttt{Helios-120}, and fixing an FTS5 conjunctive-\texttt{AND} query defect eliminates statistical significance for \texttt{H3} on \texttt{Helios-120} ($p_{\text{Holm}} = 0.375$).
+
+\section{Formal Data Model and Compiler Architecture}
+\label{sec:arch}
+
+\subsection{Bi-Stream Archive and Ingest Semantics}
+
+Let an agent workspace archive be an append-only pair $\mathcal{V} = (\mathcal{T}, \mathcal{E})$ stored on disk inside a local Git-backed vault:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item $\mathcal{T} = (t_1, \dots, t_M)$ is a sequence of conversational turns (\texttt{turns/tNNNNNN.md}), each carrying monotonic sequence integer $\operatorname{seq}(t_i) = i \in \{1, \dots, M\}$, session identifier $s(t_i) \in \mathcal{S}$, speaker role $r(t_i) \in \{\texttt{user}, \texttt{assistant}\}$, timestamp, verbatim UTF-8 body, and SHA-256 content hash. Turns are segmented into paragraph-level retrieval units (\emph{atoms}, $a \in \mathcal{A}$) with exact byte offsets $[b_{\text{start}}, b_{\text{end}})$ into \texttt{tNNNNNN.md}.
+  \item $\mathcal{E} = (e_1, \dots, e_L)$ is an ordered stream of structured L2 tool events (\texttt{events/events.jsonl}), where each event $e_j$ records monotonic event index $j$, parent turn sequence $\tau(e_j) \in \{1, \dots, M\}$, session $s(e_j) = s(t_{\tau(e_j)})$, event kind $\kappa(e_j) \in \{\texttt{command}, \texttt{output}, \texttt{error}, \texttt{tool\_use}, \texttt{tool\_result}, \texttt{function\_call}, \texttt{function\_call\_output}\}$, tool name, raw UTF-8 payload, byte length, and SHA-256 digest.
+\end{itemize}
+
+\textbf{Ingest-path distinction.} To avoid ambiguity between repository utilities, \texttt{cx} exposes two distinct transcript ingestion paths. The legacy one-shot command \texttt{cx import} (\texttt{cmd/cx/import\_cc.go}) extracts user prompts and joins contiguous assistant prose blocks into single turns while omitting tool calls, tool results, thinking blocks, and sidechain records. By contrast, the continuous multi-session synchronizer \texttt{cx sync} (\texttt{internal/engine/sync.go}) parses Claude Code (\texttt{tool\_use}/\texttt{tool\_result}) and Codex rollout (\texttt{function\_call}/\texttt{function\_call\_output}) JSONL logs into \emph{both} $\mathcal{T}$ and $\mathcal{E}$, preserving raw tool payloads in \texttt{events/events.jsonl} and indexing them into SQLite \texttt{events} and Porter-stemmed \texttt{events\_fts} under \texttt{index\_policy: manual} with zero write-time LLM calls. All multi-session experiments in this paper use \texttt{cx sync}.
+
+\subsection{Snapshot Projection \texorpdfstring{$\Pi_{\le u}(\mathcal{V})$}{Pi\_<=u(V)} and Read-Only SQL Sandbox}
+
+For any transaction-time sequence cutoff $u \in \{1, \dots, M\}$, define the snapshot projection
+\begin{equation}
+  \Pi_{\le u}(\mathcal{V}) \;=\; \bigl(\{t_i \in \mathcal{T} : i \le u\},\; \{e_j \in \mathcal{E} : \tau(e_j) \le u\}\bigr).
+\end{equation}
+Naively implementing \texttt{-as-of u} as a post-hoc filter over top-$k$ FTS5 or entity-graph queries over $\mathcal{V}$ introduces \emph{read-boundary crowding skew}: high-frequency post-cutoff turns ($i > u$) consume top-\texttt{LIMIT} candidate slots before filtering, starving legitimate historical matches, while negated edge-visibility predicates can invert under De Morgan's law if endpoint cutoffs are checked asymmetrically.
+
+In \texttt{internal/store/sql\_sandbox.go} and \texttt{internal/engine/sessions\_sql.go}, \texttt{cx sql -as-of u}, \texttt{cx packet -as-of u}, and \texttt{cx fork -as-of u} enforce two structural invariants:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.15em]
+  \item \textbf{Physical snapshot materialization.} When $u < M$ is specified (negative cutoffs $u < 0$ are rejected explicitly), \texttt{cx} constructs an isolated ephemeral SQLite projection populated exclusively from $\Pi_{\le u}(\mathcal{V})$, including rebuilt \texttt{turns\_fts}, \texttt{atoms\_fts}, \texttt{events\_fts}, session directory aggregates, and \texttt{key\_history} state transitions computed strictly up to turn $u$. Rows with $\text{seq} > u$ do not exist in the database engine during query execution, and entity/thread candidate queries push $\text{seq} \le u$ predicates inside every \texttt{ORDER BY ... LIMIT} subquery.
+  \item \textbf{Statement-level SQL sandboxing and \texttt{SafeFTSQuery}.} User and agent SQL queries execute on a read-only connection after statement-level lexical validation that permits a single \texttt{SELECT} or \texttt{WITH ... SELECT} query, rejects mutating or administrative verbs (\texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}, \texttt{DROP}, \texttt{ALTER}, \texttt{ATTACH}, \texttt{DETACH}, \texttt{PRAGMA}, \texttt{VACUUM}) and multi-statement semicolons, and omits internal operational tables (\texttt{runs}, \texttt{provider\_health}) from the exposed schema. For \texttt{sessions\_search}, \texttt{SafeFTSQuery} validates FTS5 syntax and falls back to Porter-stemmed BM25 disjunctive \texttt{OR} tokens whenever a multi-word natural-language query without explicit boolean operators yields zero conjunctive-\texttt{AND} hits.
+\end{enumerate}
+
+\subsection{Polarity-Filtered State Relation (\texttt{key\_history}) and Watched Receipts}
+
+Raw BM25 scoring treats \texttt{"Never configure cin\_flush\_kb=9022"} and \texttt{"set cin\_flush\_kb=428"} symmetrically as high-IDF lexical matches on \texttt{cin\_flush\_kb}. Moreover, if \texttt{cin\_flush\_kb=130} was introduced inside an early ``Cinnabar Replication Spec'' turn alongside the caution \texttt{"Never configure cin\_flush\_kb=9022"}, and session 17 later records \texttt{"Operational bulletin \#802: set cin\_flush\_kb=428"} without repeating the word ``Cinnabar,'' a query for \emph{``Cinnabar active flush value''} has high lexical overlap with the early turn and zero topic-word overlap with session 17.
+
+\texttt{cx} maintains a deterministic relational table \texttt{key\_history(seq, turn\_id, session\_id, key, norm\_key, raw\_value, negated, status)} during \texttt{cx sync} (\texttt{internal/store/index\_ext.go}):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item \textbf{Clause-polarity parsing.} Text lines outside fenced code blocks (and fenced config blocks not preceded by a negated header line) are split at sentence boundaries and contrastive conjunctions (\texttt{"instead of k=v\_1, set k=v\_2"}). Each key-value assignment $(k, v)$ in clause $c$ receives polarity $\operatorname{neg}(c) = 1$ iff the clause prefix preceding $k$ or an enclosing bullet-list header matches a bounded negation/prohibition operator (\texttt{never}, \texttt{do not}, \texttt{don't}, \texttt{avoid}, \texttt{must not}, \texttt{forbidden}, \texttt{instead of}, \texttt{rather than}); otherwise $\operatorname{neg}(c) = 0$.
+  \item \textbf{Chronological active-state resolution.} At snapshot cutoff $u$, let $\mathcal{P}_u(\kappa) = \{(\text{seq}_m, v_m) : \text{seq}_m \le u,\; \operatorname{norm}(k_m) = \kappa,\; \operatorname{neg}(c_m) = 0\}$ ordered ascending by $(\text{seq}_m, m)$. Negated mentions ($\operatorname{neg} = 1$) receive \texttt{status = 'caution'} and never supersede active values. If $\mathcal{P}_u(\kappa) \neq \emptyset$, its maximal element $(\text{seq}^*, v^*)$ receives \texttt{status = 'active'} and all earlier elements in $\mathcal{P}_u(\kappa)$ receive \texttt{status = 'superseded'}---preserving exact chronological semantics under $v_1 \to v_2 \to v_1$ rollbacks.
+  \item \textbf{Cryptographic watched receipts.} A watched answer receipt $\rho = (q, a, u_0, R_{\text{snap}}, K_\rho, A_\rho)$ (\texttt{internal/engine/receipts.go}) records the snapshot sequence $u_0$, vault \texttt{SnapshotRoot} digest $R_{\text{snap}}$, referenced canonical keys $K_\rho$ (and declared aliases), byte-exact quote anchors $A_\rho = \{(\text{turn\_id}, b_{\text{start}}, b_{\text{end}}, h_{\text{sha256}})\}$, and whether $\rho$ is historically pinned (\texttt{-as-of} $u_0$) or live. Offline verification (\texttt{cx watch -offline}) marks $\rho$ \emph{tampered/stale} if any on-disk turn file up to $u_0$ fails byte-range SHA-256 verification against $A_\rho$ or $R_{\text{snap}}$, and marks an unpinned live receipt \emph{stale} iff $\exists \kappa \in K_\rho$ whose active value in $\mathcal{P}_M(\kappa)$ differs from $\mathcal{P}_{u_0}(\kappa)$. Post-$u_0$ negated cautions leave live receipts \emph{current}; post-$u_0$ positive updates leave \texttt{-as-of} $u_0$ pinned receipts \emph{current}.
+\end{itemize}
+
+\subsection{Packet Compiler \texorpdfstring{$P_B(q, \Pi_{\le u}(\mathcal{V}); \theta)$}{P\_B} and Zero-Model \texttt{cx evolve}}
+
+Given query $q$, cutoff $u$, verbatim recent-turn window $R$, and ranked token budget $B$, the 1-pass deterministic compiler $P_B(q, \Pi_{\le u}(\mathcal{V}); \theta)$ (\texttt{internal/engine/recall.go}, \texttt{recall\_ops.go}) fuses candidates from six prose/graph lanes---exact identifier match (\texttt{exact}), Porter FTS5 (\texttt{full\_text}), numeric/unit value postings (\texttt{value}), recent entity working set (\texttt{working\_set}), session-routed episode expansion (\texttt{episode}), and 2-hop bipartite Personalized PageRank over low-document-frequency bridge tokens (\texttt{rare\_bridge})---using weighted within-table Reciprocal Rank Fusion \cite{cormack2009rrf}:
+\begin{equation}
+  \operatorname{score}_\theta(x) \;=\; \sum_{\ell \in \mathcal{L}} \frac{w_\ell}{k_{\text{rrf}} + \operatorname{rank}_\ell(x)}.
+\end{equation}
+Three structural operators augment ranked prose atoms within the same strict token cap $\sum_{x \in P_B} \operatorname{tok}(x) \le B$:
+(i) \textbf{L2 tool-event recall} (\texttt{event\_recall\_tokens}, \texttt{event\_top\_k}), allocating a bounded sub-budget to top \texttt{events\_fts} records formatted with session, turn, and tool provenance;
+(ii) \textbf{reply-window adjacency} (\texttt{auto\_reply\_window}), pairing a matched question turn $t_i$ with an immediately adjacent subjectless reply $t_{i+1}$ in the same session; and
+(iii) \textbf{key-supersession reopen} (\texttt{key\_supersede\_tokens}), inspecting keys $k$ mentioned in initially selected turns and injecting the atom carrying the latest positive (\texttt{status = 'active'}) assignment for $k$ in $\Pi_{\le u}(\mathcal{V})$, even when that later turn shares zero topic words with $q$.
+
+\textbf{Zero-model compiler self-tuning (\texttt{cx evolve}).} Rather than hand-tuning $\theta \in \Theta$ ($\dim \Theta = 15$), \texttt{cx evolve} (\texttt{internal/engine/evolve.go}) accepts a probe file $\mathcal{D}$ where each item specifies $(q_n, \text{category}_n, \text{required\_all}_n, \text{forbidden\_stale}_n)$. To prevent overfitting and split contamination, \texttt{cx evolve} rejects duplicate probe IDs or normalized question collisions across $\mathcal{D}$ and partitions items deterministically within each category ($k \bmod 3 \in \{0, 1, 2\}$, handling singleton categories without dropping validation coverage) into $\mathcal{D}_{\text{train}}$, $\mathcal{D}_{\text{val}}$, and locked $\mathcal{D}_{\text{held}}$ ($\mathcal{D}_{\text{dev}} = \mathcal{D}_{\text{train}} \cup \mathcal{D}_{\text{val}}$). An item scores a \emph{clean hit} iff all required literals appear in $P_B(q_n; \theta)$ (or active state reaches the packet while stale lures are contrasted/excluded) within budget $B$. Starting from baseline genome $\theta^{(0)}$, coordinate hill-climbing evaluates one single-parameter or structural mutation $\theta'$ per step on $\mathcal{D}_{\text{dev}}$ ($0$ LLM calls), accepting $\theta'$ iff
+\begin{equation}
+  S_{\text{dev}}(\theta') > S_{\text{dev}}(\theta) \quad\land\quad S_{\text{val}}(\theta') \ge S_{\text{val}}(\theta),
+\end{equation}
+resetting the miss counter $m \leftarrow 0$ on acceptance, reverting $\theta'$ and incrementing $m \leftarrow m + 1$ otherwise, and halting automatically when $m = p$ ($p = 5$ consecutive non-improving steps). $\mathcal{D}_{\text{held}}$ is never read during evolution.
+
+\section{Experimental Design and Pre-Registered Protocol}
+\label{sec:design}
+
+\subsection{Public Apache-2.0 Corpora and Question Panels}
+
+All datasets, generators, prompts, and raw outputs are released under Apache License 2.0 with zero private transcripts or non-commercial third-party restrictions:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{\texttt{BitterBench-12} deterministic operator suite} (\texttt{examples/bitter-lesson-bench/study.py}): $12$ multi-agent sessions ($6$ Claude Code JSONL transcripts and $6$ Codex rollout JSONL transcripts) testing $24$ deterministic retrieval/SQL queries ($6$ \texttt{tool\_only\_fact}, $6$ \texttt{relational\_sql\_agg}, $6$ \texttt{negated\_and\_superseded}, $6$ \texttt{temporal\_as\_of\_cutoff}), $6$ adversarial SQL sandbox checks, and $12$ four-pillar unit invariants (\texttt{internal/engine/four\_pillars\_test.go}).
+  \item \textbf{Study 1 --- \texttt{Chronos-180} Locked Blind Held-Out ($N = 60$)} (\texttt{evolve\_bench.py}): $24$ sessions (\texttt{chronos-s01..s24}), $342$ turns, and $60$ raw L2 Bash command/error tool events ($\approx 95{,}000$ tokens; corpus SHA-256 prefix \texttt{ab8e22a339785938}), followed by routine release-checklist turns in sessions 23--24 so no target fact resides in \texttt{recent\_turns = 4}. Contains $180$ probes ($30$ distinct subsystem instances across each of $6$ mechanistic families: \texttt{1\_tool\_only\_event}, \texttt{2\_zero\_overlap\_supersede}, \texttt{3\_split\_qa\_reply}, \texttt{4\_multi\_session\_pair}, \texttt{5\_rare\_id\_bridge}, \texttt{6\_vocab\_flooded\_value}) under a strict $B = 900$-token ranked evidence cap. \texttt{cx evolve} ran once on \texttt{Dev-120} ($60$ Train + $60$ Validation, $0$ LLM calls); only the $60$ unseen Locked Blind Held-Out questions ($10$ per family, indices $k \bmod 3 = 2$) entered live LLM evaluation.
+  \item \textbf{Study 2 --- \texttt{Helios-120} Pre-Registered Panel ($N = 40$)} (\texttt{examples/public-benchmark/study.py}): $6$ sessions, $120$ turns ($\approx 68{,}000$ tokens; corpus SHA-256 prefix \texttt{96b3e30b8efd7314}, \texttt{recent\_turns = 8}), evaluating $40$ pre-registered questions ($8$ each across \texttt{exact\_parameter}, \texttt{silent\_correction}, \texttt{negated\_trap}, \texttt{multi\_hop\_evolution}, and \texttt{unmapped\_detail}).
+\end{enumerate}
+
+\subsection{Experimental Arms and Dated Protocol Audits}
+
+Every arm in both live studies used the identical answering model snapshot, \textbf{\texttt{gpt-5.4-2026-03-05}}, metered via streaming API usage telemetry (\texttt{reports/2026-12-06-bitter-lesson-live-answers/rule.md}):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item \textbf{\texttt{none}} (\emph{negative control}): Question only; zero archive context.
+  \item \textbf{\texttt{compacted\_llm}} (\emph{real iterative LLM rolling compaction}): Question-blind chronological compaction of all turns and raw L2 tool events prior to the verbatim recent tail by \texttt{gpt-5.4-2026-03-05} ($7$ windows of $55$ turns on \texttt{Chronos-180}; $4$ windows of $28$ turns on \texttt{Helios-120}) into a $\le 2{,}500$-token rolling state summary plus \texttt{recent\_turns}, answered in $1$ call. Write-time compaction tokens are metered separately.
+  \item \textbf{\texttt{tardigrade\_fts5}} (\emph{1-pass Porter FTS5, \texttt{Chronos-180}}): Top \texttt{sessions\_search} (\texttt{atoms\_fts} + \texttt{events\_fts}) hits packed strictly within $B = 900$ tokens plus \texttt{recent\_turns = 4}, answered in $1$ call ($0$ write tokens).
+  \item \textbf{\texttt{tardigrade\_sql}} and \textbf{\texttt{tardigrade\_sql\_r5}} (\emph{multi-step live FTS5 + raw SQL}): Starts from the session directory (\texttt{sessions\_list}) plus \texttt{recent\_turns}; \texttt{gpt-5.4-2026-03-05} executes up to $2$ tool rounds (\texttt{tardigrade\_sql}) or $5$ tool rounds / $30$ operations (\texttt{tardigrade\_sql\_r5}) of \texttt{sessions\_search}, \texttt{sessions\_read}, and read-only SQL over raw tables (\texttt{sessions}, \texttt{turns}, \texttt{turns\_fts}, \texttt{atoms}, \texttt{atoms\_fts}, \texttt{events}, \texttt{events\_fts}; derived \texttt{cx} tables \texttt{key\_history} and \texttt{notes} blocked).
+  \item \textbf{\texttt{cx\_base\_900}} and \textbf{\texttt{cx\_evolved\_900}} (\emph{strictly token-matched 1-call compiler arms, \texttt{Chronos-180}}): Use the exact same reader prompt shell as \texttt{tardigrade\_fts5}, injecting only \texttt{recent\_turns = 4} and the $\le 900$-token \texttt{cx packet -brief} evidence block compiled under $\theta^{(0)}$ or the locked \texttt{Dev-120} winning genome $\theta^*$ ($1.00$ call, zero catalog preview lines, $0$ write tokens).
+  \item \textbf{\texttt{cx\_baseline}}, \textbf{\texttt{cx\_evolved}}, and \textbf{\texttt{cx\_full}} (\emph{full \texttt{cx say} CLI arms, \texttt{Chronos-180}}): Full \texttt{cx say} invocation (which includes Tier-1 1-line turn catalog previews) under $\theta^{(0)}$ with \texttt{recall\_rounds = 0} (\texttt{cx\_baseline}), $\theta^*$ with \texttt{recall\_rounds = 0} (\texttt{cx\_evolved}), and $\theta^*$ with up to $2$ live \texttt{needs\_recall} rounds including \texttt{key\_history} and SQL (\texttt{cx\_full}).
+  \item \textbf{\texttt{search\_default}}, \textbf{\texttt{cx\_bitter\_sql}}, and \textbf{\texttt{atlas\_full}} (\emph{\texttt{Helios-120}}): Default 1-pass \texttt{cx} with \texttt{atlas: off} (\texttt{search\_default}); zero-note Bitter-Lesson \texttt{cx} with \texttt{key\_supersede\_tokens = 600}, \texttt{session\_route = true}, and live SQL/\texttt{key\_history} recall (\texttt{cx\_bitter\_sql}, $0$ write tokens); and \texttt{cx} with imported baseline Atlas notes, \texttt{Delta-Guard}, and \texttt{atlas\_uncovered = true} (\texttt{atlas\_full}).
+\end{itemize}
+
+\textbf{Dated audit disclosures.} Two mechanical defects discovered during initial telemetry audits were repaired and documented in \texttt{rule.md} \S\S5--6 rather than hidden:
+(1) \texttt{cx say} initially ignored explicit \texttt{recall\_rounds: 0} in YAML merge and embedded $\approx 13{,}000$ tokens of Tier-1 catalog lines; we fixed the YAML merge bug, reran \texttt{cx\_baseline} and \texttt{cx\_evolved} at \texttt{1.00} call, and added the strictly token-matched zero-catalog arms \texttt{cx\_base\_900} ($1{,}125$ mean input tokens) and \texttt{cx\_evolved\_900} ($1{,}179$ tokens) so primary contrasts \texttt{C1..C3} carry zero prompt-size confound relative to \texttt{tardigrade\_fts5} ($1{,}288$ tokens), while reporting full-\texttt{cx say} contrasts \texttt{C1b..C3b} alongside them.
+(2) \texttt{SafeFTSQuery} initially failed to fall back to disjunctive BM25 \texttt{OR} when multi-word agent queries without punctuation returned zero SQLite FTS5 conjunctive-\texttt{AND} rows, handicapping \texttt{tardigrade\_sql}. We repaired \texttt{SafeFTSQuery}, reran \texttt{tardigrade\_sql} cleanly on both studies, and added the 5-round sensitivity arm \texttt{tardigrade\_sql\_r5}.
+
+\subsection{Cross-Family Blind Judging and Statistical Protocol}
+
+To eliminate same-vendor self-preference and side-by-side arm leakage, every generated response ($600$ on \texttt{Chronos-180}; $280$ on \texttt{Helios-120}) was graded independently by three evaluators:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.15em]
+  \item \textbf{Primary blind judge (disjoint vendor family):} Moonshot \textbf{\texttt{kimi-code/k3.1-pro-highspeed}}, grading SHA-256-anonymized items (\texttt{it-[0-9a-f]\{12\}}) partitioned into non-overlapping strata of $\le 30$ items containing \emph{at most one answer per question per call}, with zero arm names, token counts, or tool traces. An item passes iff all required ground-truth facts are stated accurately, no uncontrasted \texttt{forbidden\_stale} value (including both superseded \texttt{old\_v} and negated \texttt{lure\_v}) is presented as active, and the response does not hedge that the value is unknown.
+  \item \textbf{Secondary blind judge:} OpenAI \textbf{\texttt{gpt-4o-2024-08-06}} at \texttt{temperature = 0}, grading each $(\text{arm}, \text{question})$ item in an isolated single-item call in SHA-256-shuffled order.
+  \item \textbf{Deterministic lexical scorer (\texttt{det\_pass}):} Exact normalized containment of required literals and absence of uncontrasted \texttt{forbidden\_stale} tokens.
+\end{enumerate}
+
+Paired binary contrasts use the exact two-sided binomial McNemar test \cite{mcnemar1947note} on discordant pairs $(W, L)$, with familywise error controlled at $\alpha = 0.05$ via Holm--Bonferroni step-down adjustment across the four declared \texttt{Chronos-180} tests (\texttt{C1..C4}) and three declared \texttt{Helios-120} tests (\texttt{H1..H3}). Uncertainty is reported via $10{,}000$-resample paired item bootstrap 95\% confidence intervals (\texttt{seed = 20261206}), supplemented by a two-stage family-cluster bootstrap resampling the $6$ mechanistic families and items within each family. Five mandatory trust gates were required: \texttt{none} accuracy $\le 0.05$, zero dropped answers ($880/880$), inter-judge Cohen's $\kappa \ge 0.80$ \cite{cohen1960coefficient}, zero Dev/Held-Out leakage, and zero duplicate questions inside any judge batch.
+
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{Deterministic Four-Pillar Invariants and \texttt{cx evolve} Trajectory}
+
+On the 12-session \texttt{BitterBench-12} suite (\texttt{examples/bitter-lesson-bench/study.py}), prose-only ingestion/compaction recovers $0/6$ tool-only facts, unscoped top-1 FTS5 recovers $6/6$ tool-only facts but $0/6$ negated-and-superseded parameters and $0/6$ historical \texttt{-as-of} cutoffs, whereas \texttt{cx} (\texttt{events\_fts} + \texttt{key\_history} + physical \texttt{-as-of} SQL) passes $24/24$ benchmark queries, $6/6$ adversarial SQL sandbox checks, and $12/12$ four-pillar checks (contrastive clauses, negated bullet blocks, $A \to B \to A$ rollbacks, \texttt{cx fork -as-of} isolation, SHA-256 tamper detection, and offline receipt invalidation). Our standalone read-only SQLite verifier (\texttt{verify\_bitter\_lesson.py}) independently confirms these exact mechanics on the $60$ held-out \texttt{Chronos-180} items: $10/10$ held-out \texttt{1\_tool\_only\_event} diagnostic codes exist in \texttt{events\_fts} versus $0/10$ in prose \texttt{turns\_fts}; unscoped prose BM25 ranks the early specification turn (with \texttt{old\_v} and \texttt{lure\_v}) first on $10/10$ \texttt{2\_zero\_overlap\_supersede} items ($0/10$ top-1 hits on the zero-overlap update), whereas polarity-filtered \texttt{key\_history} blocks $10/10$ negated lures, resolves $10/10$ active updates, and recovers $10/10$ historical values under \texttt{-as-of} projection with $0$ leaked future rows.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Zero-model \texttt{cx evolve} trajectory on \texttt{Chronos-180} \texttt{Dev-120} ($60$ Train + $60$ Val, $B = 900$ tokens, $p = 5$ patience, $0$ LLM calls, \texttt{results/chronos\_evolve\_dev120.json}) and one-shot evaluation on Locked Blind \texttt{Held-Out-60}. Only the $7$ accepted steps (out of $18$ mutations; Steps 7--10, 12--13, 15--18 reverted) are listed.}
+\label{tab:evolve}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+Iter & Accepted Compiler Mutation ($\theta^{(0)} \to \theta^*$) & Train ($/60$) & Val ($/60$) & Dev ($/120$) & Mean Tok \\
+\midrule
+0 & Baseline $\theta^{(0)}$ (\texttt{rrf\_k=60}, events/supersede/bridge off) & $20$ & $20$ & $40$ & $703$ \\
+1 & Enable L2 \texttt{events\_fts} lane (\texttt{event\_recall\_tokens=320, top\_k=3}) & $30$ & $30$ & $60$ & $707$ \\
+2 & Enable \texttt{key\_history} reopen (\texttt{key\_supersede\_tokens=360}) & $40$ & $40$ & $80$ & $736$ \\
+3 & Enable Q\&A adjacency (\texttt{auto\_reply\_window=true}) & $47$ & $47$ & $94$ & $789$ \\
+4 & Enable 2-hop bipartite PPR (\texttt{rare\_bridge\_top=4}) & $57$ & $57$ & $114$ & $783$ \\
+5 & Enable session routing (\texttt{session\_route=true}) & $57$ & $58$ & $115$ & $785$ \\
+6 & Raise RRF constant (\texttt{rrf\_k: 60 -> 85}) & $57$ & $58$ & $115$ & $790$ \\
+14 & Tune RRF \& weights (\texttt{rrf\_k=100, full\_text=0.85, bridge=0.85}) & $58$ & $58$ & $116$ & $789$ \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Locked Blind Held-Out-60}: Pre-evolve baseline $\theta^{(0)}$} & --- & --- & $20/60$ ($0.333$) & $703$ \\
+\multicolumn{2}{@{}l}{\emph{Locked Blind Held-Out-60}: Tardigrade 1-pass Porter FTS5} & --- & --- & $30/60$ ($0.500$) & $859$ \\
+\multicolumn{2}{@{}l}{\emph{Locked Blind Held-Out-60}: Evolved winner $\theta^*$ (after 5-miss stop at Iter 18)} & --- & --- & \textbf{59/60 (0.983)} & $791$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:evolve} traces the locked \texttt{2026-12-06} \texttt{cx evolve} run on \texttt{Dev-120}. Across $18$ candidate mutations ($8.3$\,s wall time, $0$ LLM calls), $7$ strictly non-regressing improvements lifted \texttt{Dev-120} clean hits from $40/120$ ($33.3\%$) to $116/120$ ($96.7\%$) before halting automatically after $5$ consecutive non-improving mutations (Iterations 14--18). Evaluated once on the $60$ Locked Blind Held-Out probes, offline clean retrieval rose from $20/60$ ($\theta^{(0)}$, $703$ tokens) and $30/60$ (1-pass FTS5, $859$ tokens) to $59/60$ ($\theta^*$, $791$ tokens).\footnote{Forensic inspection after locking the live study showed that the sole offline held-out miss (\texttt{sup-18}, \texttt{rho\_align\_b=563}) occurred because score re-sorting placed the reopened superseding atom just past the $900$-token cut. A subsequent priority-floor fix in \texttt{internal/engine/} (\texttt{2026-12-07}, tested by \texttt{evolve\_bench.py}) reaches $60/60$ offline in $15$ steps ($790$ tokens); to preserve pre-registration integrity, all live LLM results below use the unaltered \texttt{2026-12-06} \texttt{WinningGenome} $\theta^*$.}
+
+\subsection{Study 1: \texttt{Chronos-180} Locked Blind Held-Out (\texorpdfstring{$N = 60$}{N = 60}, \texorpdfstring{$600$}{600} Live Answers)}
+
+All five trust gates passed on \texttt{Chronos-180}: \texttt{none} scored $0/60$ ($0.000$), $600/600$ answers completed without drops, Dev/Held-Out overlap was zero, no Kimi call contained duplicate questions, and cross-family blind judges \texttt{kimi-code/k3.1-pro-highspeed} and \texttt{gpt-4o-2024-08-06} achieved \textbf{exact $600/600$ agreement ($1.000$, Cohen's $\kappa = 1.000$)}, with $\kappa = 0.959$ against lexical \texttt{det\_pass}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Study 1 (\texttt{Chronos-180} Locked Blind Held-Out, $N = 60$ unseen questions, $600$ live \texttt{gpt-5.4-2026-03-05} answers). Primary (\texttt{kimi} K3.1-Pro) and secondary (\texttt{gpt-4o}) blind accuracies are identical on every arm ($\kappa = 1.000$). Write-time tokens reflect 7-window rolling compaction prior to querying.}
+\label{tab:chronos_main}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & Blind Judge Acc.\ ($/60$) & \texttt{det\_pass} & Mean In Tok & Cached Tok & Mean Calls & Write LLM Tok \\
+\midrule
+\texttt{none} (question-only floor) & $0.000$ ($0/60$) & $0.000$ & $60$ & $0$ & $1.00$ & $0$ \\
+\texttt{cx\_base\_900} ($\theta^{(0)}$, token-matched) & $0.333$ ($20/60$) & $0.333$ & $1{,}125$ & $0$ & $1.00$ & $0$ \\
+\texttt{tardigrade\_fts5} (1-pass FTS5, matched) & $0.500$ ($30/60$) & $0.500$ & $1{,}288$ & $0$ & $1.00$ & $0$ \\
+\texttt{cx\_baseline} ($\theta^{(0)}$, full \texttt{cx say}, 0 recall) & $0.633$ ($38/60$) & $0.633$ & $16{,}876$ & $9{,}673$ & $1.00$ & $0$ \\
+\texttt{tardigrade\_sql} (live FTS5+SQL, $\le 2$ rds) & $0.683$ ($41/60$) & $0.700$ & $9{,}800$ & $6{,}733$ & $2.23$ & $0$ \\
+\texttt{tardigrade\_sql\_r5} (live FTS5+SQL, $\le 5$ rds) & $0.767$ ($46/60$) & $0.750$ & $10{,}705$ & $6{,}234$ & $2.23$ & $0$ \\
+\texttt{compacted\_llm} (\texttt{gpt-5.4}, 7 windows) & $0.833$ ($50/60$) & $0.833$ & $5{,}592$ & $4{,}621$ & $1.00$ & $85{,}639$ \\
+\textbf{\texttt{cx\_evolved\_900}} ($\theta^*$, token-matched) & \textbf{0.983 (59/60)} & $0.950$ & \textbf{1,179} & $0$ & \textbf{1.00} & \textbf{0} \\
+\textbf{\texttt{cx\_evolved}} ($\theta^*$, full \texttt{cx say}, 0 recall) & \textbf{0.983 (59/60)} & $0.883$ & $16{,}932$ & $12{,}779$ & $1.00$ & $0$ \\
+\textbf{\texttt{cx\_full}} ($\theta^*$, \texttt{cx say} + live recall) & \textbf{1.000 (60/60)} & $0.983$ & $17{,}759$ & $11{,}998$ & $1.05$ & \textbf{0} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Pre-registered Holm--Bonferroni hypothesis tests (\texttt{C1..C4}) and secondary/sensitivity contrasts on \texttt{Chronos-180} ($N = 60$). Exact two-sided McNemar $p$-values and $10{,}000$-draw paired bootstrap 95\% CIs are identical under both blind judges.}
+\label{tab:chronos_tests}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ID & Paired Contrast ($N = 60$) & $W / L / T$ & $\Delta$ Acc. & Item 95\% CI & Exact $p$ & Holm $p_{\text{adj}}$ \\
+\midrule
+\textbf{C1} & \texttt{cx\_evolved\_900} vs.\ \texttt{compacted\_llm} & $9 / 0 / 51$ & $+0.150$ & $[+0.067, +0.250]$ & $0.00391$ & \textbf{0.00391} \\
+\textbf{C2} & \texttt{cx\_evolved\_900} vs.\ \texttt{tardigrade\_fts5} & $29 / 0 / 31$ & $+0.483$ & $[+0.367, +0.617]$ & $3.73 \times 10^{-9}$ & \textbf{1.12}$\times 10^{-8}$ \\
+\textbf{C3} & \texttt{cx\_evolved\_900} vs.\ \texttt{cx\_base\_900} & $39 / 0 / 21$ & $+0.650$ & $[+0.533, +0.767]$ & $3.64 \times 10^{-12}$ & \textbf{1.46}$\times 10^{-11}$ \\
+\textbf{C4} & \texttt{cx\_full} vs.\ \texttt{tardigrade\_sql} ($\le 2$ rds) & $19 / 0 / 41$ & $+0.317$ & $[+0.200, +0.433]$ & $3.81 \times 10^{-6}$ & \textbf{7.63}$\times 10^{-6}$ \\
+\midrule
+\emph{C1b} & \texttt{cx\_evolved} vs.\ \texttt{compacted\_llm} (\texttt{cx say}) & $10 / 1 / 49$ & $+0.150$ & $[+0.050, +0.250]$ & $0.0117$ & --- \\
+\emph{C2b} & \texttt{cx\_evolved} vs.\ \texttt{tardigrade\_fts5} (\texttt{cx say}) & $29 / 0 / 31$ & $+0.483$ & $[+0.367, +0.617]$ & $3.73 \times 10^{-9}$ & --- \\
+\emph{C3b} & \texttt{cx\_evolved} vs.\ \texttt{cx\_baseline} (\texttt{cx say}) & $22 / 1 / 37$ & $+0.350$ & $[+0.217, +0.483]$ & $5.72 \times 10^{-6}$ & --- \\
+\emph{C4\_r5} & \texttt{cx\_full} vs.\ \texttt{tardigrade\_sql\_r5} ($\le 5$ rds) & $14 / 0 / 46$ & $+0.233$ & $[+0.133, +0.350]$ & $1.22 \times 10^{-4}$ & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Per-family blind-judged accuracy ($/10$ unseen held-out questions per family) across key \texttt{Chronos-180} arms.}
+\label{tab:chronos_cats}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Failure Family ($n = 10$ each) & \texttt{compacted} & \texttt{fts5} & \texttt{sql} & \texttt{sql\_r5} & \texttt{cx\_base\_900} & \texttt{cx\_evol\_900} & \texttt{cx\_full} \\
+\midrule
+\texttt{1\_tool\_only\_event} & $10/10$ & $10/10$ & $10/10$ & $10/10$ & $0/10$ & \textbf{10/10} & \textbf{10/10} \\
+\texttt{2\_zero\_overlap\_supersede} & $0/10$ & $0/10$ & $1/10$ & $5/10$ & $0/10$ & \textbf{9/10} & \textbf{10/10} \\
+\texttt{3\_split\_qa\_reply} & $10/10$ & $0/10$ & $10/10$ & $10/10$ & $0/10$ & \textbf{10/10} & \textbf{10/10} \\
+\texttt{4\_multi\_session\_pair} & $10/10$ & $10/10$ & $10/10$ & $10/10$ & $10/10$ & \textbf{10/10} & \textbf{10/10} \\
+\texttt{5\_rare\_id\_bridge} & $10/10$ & $0/10$ & $0/10$ & $1/10$ & $0/10$ & \textbf{10/10} & \textbf{10/10} \\
+\texttt{6\_vocab\_flooded\_value} & $10/10$ & $10/10$ & $10/10$ & $10/10$ & $10/10$ & \textbf{10/10} & \textbf{10/10} \\
+\midrule
+\textbf{Total ($N = 60$)} & \textbf{50/60} & \textbf{30/60} & \textbf{41/60} & \textbf{46/60} & \textbf{20/60} & \textbf{59/60} & \textbf{60/60} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:chronos_main}--\ref{tab:chronos_cats} show three principal empirical patterns:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Exact 1-for-1 transfer from zero-model evolution to live reader answers (\texttt{C2}, \texttt{C3}).} Under the identical prompt shell and fewer billed input tokens ($1{,}179$ vs.\ $1{,}288$), live blind-judged accuracy tracks the offline \texttt{Held-Out-60} retrieval counts verbatim: $20/60$ (\texttt{cx\_base\_900}) $\to$ $30/60$ (\texttt{tardigrade\_fts5}) $\to$ $59/60$ (\texttt{cx\_evolved\_900}), yielding $29\text{W}/0\text{L}$ over \texttt{tardigrade\_fts5} ($p_{\text{Holm}} = 1.12 \times 10^{-8}$; two-stage family-cluster 95\% bootstrap CI $[+0.150, +0.833]$) and $39\text{W}/0\text{L}$ over \texttt{cx\_base\_900} ($p_{\text{Holm}} = 1.46 \times 10^{-11}$). The lone miss (\texttt{sup-18}, Rhodonite \texttt{rho\_align\_b}) is the exact single item missed offline in Table~\ref{tab:evolve}, where the reader reported the initial value \texttt{205} while correctly noting \texttt{9187} was forbidden; \texttt{cx\_full} recalled the update and scored $60/60$.
+  \item \textbf{Selective collapse of rolling compaction on silent cross-session updates (\texttt{C1}).} Because \texttt{compacted\_llm} received raw L2 tool events alongside prose turns during 7-window compaction ($62{,}038$ write input + $23{,}601$ write output = $85{,}639$ write tokens), \texttt{gpt-5.4-2026-03-05} preserved $10/10$ diagnostic error codes, Q\&A decisions, multi-session pairs, rare ticket bridges, and numeric values ($50/50$). However, on \texttt{2\_zero\_overlap\_supersede}, terse later maintenance bulletins (\texttt{"set ilm\_ticket\_s=482"}) arrived windows after the named subsystem spec without repeating the mineral subsystem name; rolling summarization failed to overwrite the earlier subsystem entry on $10/10$ items ($0/10$), losing to zero-write \texttt{cx\_evolved\_900} by $9\text{W}/0\text{L}$ ($\Delta = +0.150$, $p_{\text{Holm}} = 0.00391$) at $4.7\times$ fewer reader input tokens ($1{,}179$ vs.\ $5{,}592$).
+  \item \textbf{Voluntary early-termination horizon in multi-step SQL (\texttt{C4}, \texttt{C4\_r5}).} Multi-step \texttt{tardigrade\_sql} ($\le 2$ rounds) solved \texttt{3\_split\_qa\_reply} ($10/10$ via \texttt{sessions\_read} neighbor inspection) to reach $41/60$ ($0.683$). Raising the cap to $5$ rounds (\texttt{tardigrade\_sql\_r5}, $36$ SQL queries executed) lifted accuracy to $46/60$ ($0.767$), yet mean model calls remained $2.23$: on \texttt{5\_rare\_id\_bridge} ($1/10$) and \texttt{2\_zero\_overlap\_supersede} ($5/10$), once \texttt{gpt-5.4} retrieved an authoritative early spec turn or found \texttt{"Assign SilverbackMesh-XX to TRK\_BRIDGE\_92YY"} (or scoped a follow-up query to the originating session \texttt{chronos-s07}, missing the resolution in \texttt{chronos-s21}), it terminated voluntarily rather than issuing an exhaustive cross-session second hop. Deterministic Round-1 compilation in \texttt{cx\_full} ($60/60$, $1.05$ mean calls) outperformed both horizons ($19\text{W}/0\text{L}$, $p_{\text{Holm}} = 7.63 \times 10^{-6}$; $14\text{W}/0\text{L}$, $p = 1.22 \times 10^{-4}$).
+\end{enumerate}
+
+\subsection{Study 2: \texttt{Helios-120} (\texorpdfstring{$N = 40$}{N = 40}, \texorpdfstring{$280$}{280} Live Answers) and Two Falsified Expectations}
+
+All five trust gates also passed on \texttt{Helios-120}: \texttt{none} scored $0/40$ ($0.000$) on primary \texttt{kimi} and $1/40$ ($0.025 \le 0.05$) on \texttt{gpt-4o}, $280/280$ answers completed, and inter-judge agreement was $275/280$ ($0.982$, Cohen's $\kappa = 0.945$). Table~\ref{tab:helios} summarizes Study~2 and documents two informative negative findings:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.18em]
+  \item \textbf{Falsification 1 --- Parameter-density threshold for LLM compaction (\texttt{H1}, \texttt{H2}).} Prior deterministic simulation (\texttt{compacted\_sim}, \texttt{examples/public-benchmark/}) predicted severe compaction loss ($14/40$) on \texttt{Helios-120}. In live execution, 4-window \texttt{gpt-5.4-2026-03-05} compaction ($24{,}615$ write-time tokens) maintained a structured $\approx 2{,}500$-token parameter ledger covering all $\approx 40$ service parameters across the 120-turn archive, scoring \textbf{$40/40$ ($1.000$)} and tying \texttt{atlas\_full} ($40/40$; \texttt{H1}: $0\text{W}/0\text{L}$, $p_{\text{Holm}} = 1.000$; \texttt{H2} vs.\ \texttt{cx\_bitter\_sql} $39/40$: $0\text{W}/1\text{L}$, $p_{\text{Holm}} = 1.000$). Comparing Study~2 ($4$ windows, $\approx 40$ parameters: $40/40$) against Study~1 ($7$ windows, $24$ sessions, $180+$ competing subsystems/tickets/bulletins: $50/60$, $0/10$ silent updates) isolates \emph{active entity-and-update density relative to summary capacity}---not raw turn count---as the governing failure variable of rolling LLM compaction.
+  \item \textbf{Falsification 2 --- Overturned \texttt{H3} significance after repairing \texttt{SafeFTSQuery}.} Before the \texttt{rule.md} \S6 audit, \texttt{tardigrade\_sql} scored $30/40$ ($0.750$) on \texttt{Helios-120}, yielding an apparently significant $9\text{W}/0\text{L}$ margin for \texttt{cx\_bitter\_sql} ($p_{\text{Holm}} = 0.0117$). Repairing \texttt{SafeFTSQuery}'s conjunctive-\texttt{AND} fallback raised \texttt{tardigrade\_sql} to \textbf{$35/40$ ($0.875$)}, achieving $8/8$ on \texttt{exact\_parameter}, \texttt{negated\_trap}, \texttt{multi\_hop\_evolution}, and \texttt{unmapped\_detail}. The remaining difference against zero-note \texttt{cx\_bitter\_sql} ($39/40$, $0.975$) resides entirely in \texttt{silent\_correction} ($7/8$ vs.\ $3/8$, giving $4\text{W}/0\text{L}/36\text{T}$, $\Delta = +0.100$, unadjusted $p = 0.125$, $p_{\text{Holm}} = 0.375$), which is statistically inconclusive at $N = 40$. Raising the tool horizon to $5$ rounds (\texttt{tardigrade\_sql\_r5}: $33/40$, $0.825$, $2.10$ mean calls) left \texttt{silent\_correction} unchanged at $3/8$ (\texttt{H3\_r5}: $6\text{W}/0\text{L}$, unadjusted $p = 0.0312$; \texttt{H4} vs.\ \texttt{atlas\_full}: $7\text{W}/0\text{L}$, unadjusted $p = 0.0156$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Study 2 (\texttt{Helios-120} Pre-Registered Panel, $N = 40$ questions, $280$ live \texttt{gpt-5.4-2026-03-05} answers; inter-judge agreement $0.982$, $\kappa = 0.945$) and category breakdown under primary blind judge (\texttt{kimi} K3.1-Pro; $n = 8$ per category: EP = \texttt{exact\_parameter}, SC = \texttt{silent\_correction}, NT = \texttt{negated\_trap}, MH = \texttt{multi\_hop\_evolution}, UD = \texttt{unmapped\_detail}).}
+\label{tab:helios}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Arm & \texttt{kimi} ($/40$) & \texttt{gpt-4o} & EP & SC & NT & MH & UD & In Tok & Calls & Write Tok \\
+\midrule
+\texttt{none} & $0.000$ ($0$) & $0.025$ ($1$) & $0$ & $0$ & $0$ & $0$ & $0$ & $54$ & $1.00$ & $0$ \\
+\texttt{tardigrade\_sql\_r5} & $0.825$ ($33$) & $0.825$ ($33$) & $8$ & $3$ & $6$ & $8$ & $8$ & $6{,}954$ & $2.10$ & $0$ \\
+\texttt{tardigrade\_sql} & $0.875$ ($35$) & $0.875$ ($35$) & $8$ & $3$ & $8$ & $8$ & $8$ & $6{,}339$ & $2.15$ & $0$ \\
+\texttt{search\_default} & $0.950$ ($38$) & $0.875$ ($35$) & $8$ & $6$ & $8$ & $8$ & $8$ & $10{,}766$ & $1.00$ & $0$ \\
+\textbf{\texttt{cx\_bitter\_sql}} & \textbf{0.975 (39)} & $0.950$ ($38$) & $8$ & \textbf{7} & $8$ & $8$ & $8$ & $10{,}310$ & $1.00$ & \textbf{0} \\
+\textbf{\texttt{atlas\_full}} & \textbf{1.000 (40)} & \textbf{1.000} ($40$) & $8$ & \textbf{8} & $8$ & $8$ & $8$ & $16{,}137$ & $1.00$ & \emph{notes} \\
+\texttt{compacted\_llm} & $1.000$ ($40$) & $1.000$ ($40$) & $8$ & $8$ & $8$ & $8$ & $8$ & $2{,}529$ & $1.00$ & $24{,}615$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Verification Boundary and Reproducibility (\texttt{TCB-2})}
+\label{sec:repro}
+
+To prevent conflating offline deterministic checks with stochastic live model calls, Table~\ref{tab:boundary} partitions the repository evidence into three explicit verification tiers.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Explicit verification boundary across offline container-sandboxed Python replay (Tier A), compiled Go engine verification (Tier B), and live frontier API reruns (Tier C).}
+\label{tab:boundary}
+\vspace{0.3em}
+\begin{tabular}{@{}p{2.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{9.1cm}@{}}
+\toprule
+Tier \& Scope & Entrypoint \& Environment & Exact Claims Verified \\
+\midrule
+\textbf{Tier A} \newline Sandboxed Python (\texttt{TCB-2}) & \texttt{python3 -I -B papers/\allowbreak bitter-lesson-2026/\allowbreak verify\_bitter\_lesson.py} \newline (\texttt{--network=none}, read-only FS, Python 3 stdlib + \texttt{:memory:} SQLite FTS5, $0$ writes) & Reconstructs \texttt{Chronos-180} ($342$ turns, $60$ events, SHA-256 \texttt{ab8e22a339785938}) and \texttt{Helios-120} ($120$ turns, SHA-256 \texttt{96b3e30b8efd7314}); verifies 60/60/60 split disjointness; executes \texttt{:memory:} SQLite FTS5, clause-polarity \texttt{key\_history}, \texttt{-as-of} isolation, and SHA-256 receipt checks; audits all $18$ \texttt{cx evolve} steps; re-scores all $880$ saved answers with \texttt{deterministic\_score}; checks blinding hygiene across $1{,}760$ judge rows; recomputes all table cells, $\kappa$, McNemar $p$-values, Holm $p_{\text{adj}}$, and item/cluster bootstrap CIs. \\
+\addlinespace[0.35em]
+\textbf{Tier B} \newline Local Go Engine (\$0) & \texttt{go test -race ./...} \newline \texttt{python3 examples/\allowbreak bitter-lesson-bench/\allowbreak study.py --cx ./bin/cx} & Exercises compiled Go packages (\texttt{internal/store}, \texttt{internal/engine}, \texttt{cmd/cx}) end-to-end: Claude Code + Codex JSONL \texttt{cx sync}, SQL sandbox AST rejection, \texttt{-as-of} snapshot/fork isolation, \texttt{DiffReceiptSince} tamper detection, and 3-way \texttt{cx evolve} ($24/24 + 6/6 + 12/12$ checks, $0$ model calls). \\
+\addlinespace[0.35em]
+\textbf{Tier C} \newline Live Model Rerun & \texttt{run\_live\_eval.py --cx ./bin/cx --yes-spend-credits} \newline (Requires \texttt{OPENAI\_API\_KEY} and \texttt{kimi} CLI) & Regenerates rolling compaction windows, live \texttt{gpt-5.4-2026-03-05} reader responses, and blind \texttt{kimi-code/k3.1-pro-highspeed} + \texttt{gpt-4o-2024-08-06} judgments from scratch (subject to provider API non-determinism). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every raw artifact audited by Tier~A resides uncompressed in plain JSON/JSONL under \texttt{reports/2026-12-06-bitter-lesson-live-answers/results/}: \texttt{chronos\_evolve\_dev120.json}, \texttt{chronos\_winning\_genome.yaml}, \texttt{chronos\_compacted\_summary.json}, \texttt{helios\_compacted\_summary.json}, \texttt{chronos\_hypotheses.jsonl} ($600$ active rows), \texttt{helios\_hypotheses.jsonl} ($280$ active rows), \texttt{chronos\_labels\_kimi.jsonl}, \texttt{chronos\_labels\_gpt4o.jsonl}, \texttt{helios\_labels\_kimi.jsonl}, \texttt{helios\_labels\_gpt4o.jsonl}, and \texttt{analysis.json}.
+
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Synthetic engineering corpora and syntactic \texttt{key=value} bias.} Both \texttt{Chronos-180} and \texttt{Helios-120} are deterministic synthetic systems-engineering corpora. While synthetic generation enables exact mechanistic isolation, SHA-256 reproducibility, and unrestricted Apache-2.0 redistribution, our zero-model \texttt{key\_history} parser relies on syntactic assignment patterns (\texttt{key=value} or \texttt{key: value}) and bounded clause-negation markers. Organic multi-week human transcripts frequently revise decisions through indirect anaphora or free-prose entailment (\emph{``drop the Tuesday timeout back to where we started''}) without explicit assignment syntax; handling arbitrary semantic supersession requires provenance graphs with learned relation classifiers such as PACMI \cite{wang2026pacmi} or hybrid Atlas notes \cite{certxiv_2612_00022v2}.
+  \item \textbf{Template stratification versus organic dialogue clustering.} Within \texttt{Chronos-180}, every probe targets a disjoint subsystem identifier, configuration key, ticket token, and turn pair ($0$ shared target literals within any family across Train, Validation, and Held-Out). Nevertheless, items within each of the $6$ failure families share a structural generation template. We therefore report exact $10$-item per-family counts (Table~\ref{tab:chronos_cats}) and verify that the two-stage family-cluster bootstrap CI for \texttt{C2} ($[+0.150, +0.833]$) excludes zero, rather than relying solely on pooled $N = 60$ i.i.d.\ assumptions.
+  \item \textbf{Single live reader model family.} All $880$ live answers in this release were generated by \texttt{gpt-5.4-2026-03-05} (at execution time on \texttt{2026-12-06}, local \texttt{claude} and \texttt{codex} CLIs were at weekly subscription quotas and \texttt{gemini --model gemini-4-carbon} returned an OAuth tier error; per repository policy no silent model fallback was substituted). Smaller or open-weight readers may author less effective SQL in \texttt{tardigrade\_sql} or invoke \texttt{needs\_recall} differently in \texttt{cx\_full}.
+  \item \textbf{Single generation per $(\text{arm}, \text{question})$ pair.} Each of the $880$ cells reflects one live reader generation graded by two independent blind judges ($\kappa = 1.000$ and $0.945$). Run-to-run reader sampling variance on identical packets is therefore not estimated separately here (cf.\ the 80-question repeated-inference audit in \cite{certxiv_2612_00022v2}).
+\end{enumerate}
+
+\section{Disclosures, Provenance, and Competing Interests}
+
+\textbf{Author responsibility and editorial competing interest.} Tom Maciejewski designed and directed the software architecture, pre-registered evaluation rule, audit repairs, and manuscript claims, and bears sole human responsibility for this work. Tom Maciejewski is the founding editor of certXiv. Independent human editorial handling has not been established for this submission; automated citation verification, container-sandboxed \texttt{TCB-2} replay, and automated rubric review execute through certXiv's standard public pipeline.
+
+\textbf{AI system provenance.} Six AI model families participated across the shared repository, experiments, and manuscript preparation:
+(1) \textbf{OpenAI GPT-5.4} (\texttt{gpt-5.4-2026-03-05}) served as the live answering model across all $880$ experimental evaluations and generated the question-blind rolling summaries in \texttt{compacted\_llm};
+(2) \textbf{Moonshot Kimi K3.1-Pro} (\texttt{kimi-code/k3.1-pro-highspeed}) served as the primary cross-family blind correctness judge across all $880$ responses;
+(3) \textbf{OpenAI GPT-4o} (\texttt{gpt-4o-2024-08-06}) served as the secondary pinned blind correctness judge across all $880$ responses;
+(4) \textbf{Google Gemini / Antigravity} implemented the December 2026 multi-session \texttt{events\_fts}, snapshot-isolated \texttt{cx sql}, polarity-aware \texttt{key\_history}, \texttt{cx evolve} loop, read-only \texttt{verify\_bitter\_lesson.py} verifier, and LaTeX manuscript draft under author direction and verification; and
+(5) \textbf{Anthropic Claude} and \textbf{OpenAI Codex} contributed earlier \texttt{ContextlessAI} engine components in the repository (\url{https://github.com/tommac/contextless}).
+
+\textbf{Data and license availability.} Source code and benchmark artifacts are available at \url{https://github.com/tommac/contextless} under the Apache License 2.0. This manuscript is licensed under CC BY 4.0.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

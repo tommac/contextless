@@ -21,6 +21,7 @@ test-memory-studies: build
 	python3 -B -m unittest discover -s examples/bitter-lesson-bench
 	python3 -B -m unittest discover -s reports/2026-12-06-bitter-lesson-live-answers/scripts -p "test_*.py"
 	python3 -B reports/2026-12-06-bitter-lesson-live-answers/scripts/run_live_eval.py --verify-results > /dev/null
+	python3 -I -B papers/bitter-lesson-2026/verify_bitter_lesson.py > /dev/null
 	python3 -B examples/atlas-reopen/verify.py --cx ./$(BIN)
 	python3 -B examples/obsidian/failure-notes/study.py replay
 	python3 -B examples/obsidian/failure-notes/transfer.py --ledger-only
