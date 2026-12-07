@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "contextless-thought-collider-pilot",
+  "description": "Bounded 15-minute ContextlessAI 2D Higher-Categorical Thought Collider pilot; stores all vaults, SQLite ledgers, and certificates outside Git.",
+  "lane": "compute",
+  "enabled": false,
+  "allow_execute": false,
+  "project_root": "~/code/ContextlessAI-public",
+  "checkout": {
+    "require_clean": true
+  },
+  "command": [
+    "/opt/homebrew/bin/python3",
+    "examples/thought-collider/macmini_pilot.py",
+    "--mode",
+    "gemini-carbon",
+    "--wall-seconds",
+    "900",
+    "--max-steps",
+    "12",
+    "--state-dir",
+    "{artifact_dir}/collider-state"
+  ],
+  "singleton": true,
+  "timeout_seconds": 1200,
+  "environment": {
+    "pass": [],
+    "set": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "NO_COLOR": "1"
+    }
+  },
+  "resources": {
+    "cpu_cores": 1,
+    "min_free_disk_gb": 20,
+    "min_available_memory_gb": 4,
+    "nice": 15,
+    "taskpolicy": "background"
+  }
+}

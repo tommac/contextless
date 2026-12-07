@@ -1,14 +1,18 @@
 package engine
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/tommac/contextless/internal/config"
 )
@@ -23,8 +27,12 @@ type ProfileColliderThinker struct {
 
 func (p ProfileColliderThinker) Propose(ctx context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
 	prof := strings.TrimSpace(p.Profile)
-	if strings.Contains(strings.ToLower(prof), "gemini") && !strings.Contains(prof, "gemini-4-carbon") {
+	lowerProf := strings.ToLower(prof)
+	if strings.Contains(lowerProf, "gemini") && !strings.Contains(prof, "gemini-4-carbon") {
 		return ColliderProposal{}, ColliderUsage{}, fmt.Errorf("collider profile thinker: Gemini requires gemini-4-carbon (got %q)", prof)
+	}
+	if strings.HasPrefix(lowerProf, "kimi/") && !strings.Contains(lowerProf, "k3.1-pro") {
+		return ColliderProposal{}, ColliderUsage{}, fmt.Errorf("collider profile thinker: Kimi requires explicit k3.1-pro profile (got %q)", prof)
 	}
 	tmpRoot, err := os.MkdirTemp("", "cx-collider-prof-*")
 	if err != nil {
@@ -59,6 +67,61 @@ func (p ProfileColliderThinker) Propose(ctx context.Context, brief ColliderBrief
 	return prop, ColliderUsage{
 		InputTokens:  len(brief.Prompt) / 4,
 		OutputTokens: len(reply) / 4,
+	}, nil
+}
+
+// CommandColliderThinker invokes a reviewed, tool-free stdin->stdout wrapper
+// executable (for example Mac mini's `./bin/kimi-advisor` once verified with
+// K3.1 PRO, or an explicit `"$HOME/.local/bin/gemini" --model gemini-4-carbon`
+// wrapper) in an empty temporary working directory with a hard step timeout.
+type CommandColliderThinker struct {
+	Command []string
+	Timeout time.Duration
+}
+
+func (ct CommandColliderThinker) Propose(ctx context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
+	if len(ct.Command) == 0 || strings.TrimSpace(ct.Command[0]) == "" {
+		return ColliderProposal{}, ColliderUsage{}, errors.New("collider cmd thinker: executable path required")
+	}
+	joinedLower := strings.ToLower(strings.Join(ct.Command, " "))
+	if strings.Contains(joinedLower, "gemini") && !strings.Contains(strings.Join(ct.Command, " "), "gemini-4-carbon") {
+		return ColliderProposal{}, ColliderUsage{}, fmt.Errorf("collider cmd thinker: Gemini CLI requires explicit --model gemini-4-carbon (got %v)", ct.Command)
+	}
+	timeout := ct.Timeout
+	if timeout <= 0 {
+		timeout = 90 * time.Second
+	}
+	tmpDir, err := os.MkdirTemp("", "cx-collider-cmd-*")
+	if err != nil {
+		return ColliderProposal{}, ColliderUsage{}, err
+	}
+	defer os.RemoveAll(tmpDir)
+
+	tCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	fullPrompt := brief.Prompt + "\n\nRespond ONLY with a single valid JSON object matching ColliderProposal."
+	cmd := exec.CommandContext(tCtx, ct.Command[0], ct.Command[1:]...)
+	cmd.Dir = tmpDir
+	cmd.Stdin = strings.NewReader(fullPrompt)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &limitedBuffer{buf: &stdout, max: 262144}
+	cmd.Stderr = &limitedBuffer{buf: &stderr, max: 65536}
+
+	if err := cmd.Run(); err != nil {
+		if errors.Is(tCtx.Err(), context.DeadlineExceeded) {
+			return ColliderProposal{}, ColliderUsage{}, fmt.Errorf("collider cmd thinker timed out after %s", timeout)
+		}
+		return ColliderProposal{}, ColliderUsage{}, fmt.Errorf("collider cmd thinker failed (%v): %s", err, oneLine(stderr.String(), 240))
+	}
+	reply := stdout.String()
+	prop, err := ParseColliderProposalJSON(reply)
+	if err != nil {
+		return ColliderProposal{}, ColliderUsage{}, err
+	}
+	return prop, ColliderUsage{
+		InputTokens:  maxInt(1, len(fullPrompt)/4),
+		OutputTokens: maxInt(1, len(reply)/4),
 	}, nil
 }
 

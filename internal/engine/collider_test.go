@@ -233,6 +233,18 @@ func TestColliderRealityGateTimeoutAndOpenAICompatibleEndpoint(t *testing.T) {
 	if _, _, err := badProf.Propose(context.Background(), ColliderBrief{}); err == nil || !strings.Contains(err.Error(), "gemini-4-carbon") {
 		t.Fatalf("expected non-carbon Gemini profile rejection, got %v", err)
 	}
+	badKimi := ProfileColliderThinker{Profile: "kimi/kimi-code/k3/high"}
+	if _, _, err := badKimi.Propose(context.Background(), ColliderBrief{}); err == nil || !strings.Contains(err.Error(), "k3.1-pro") {
+		t.Fatalf("expected non-k3.1-pro Kimi profile rejection, got %v", err)
+	}
+	badCmdGemini := CommandColliderThinker{Command: []string{"gemini", "--model", "gemini-3-flash-preview"}}
+	if _, _, err := badCmdGemini.Propose(context.Background(), ColliderBrief{}); err == nil || !strings.Contains(err.Error(), "gemini-4-carbon") {
+		t.Fatalf("expected non-carbon Gemini cmd rejection, got %v", err)
+	}
+	okCmd := CommandColliderThinker{Command: []string{"python3", "-I", "-B", "-c", `import sys; _ = sys.stdin.read(); print('{"action":"test_claim","thought":"stdin ok","conclude":true,"python_script":"print(\x27VERIFIED: cmd\x27)"}')`}}
+	if prop, _, err := okCmd.Propose(context.Background(), ColliderBrief{Prompt: "hello"}); err != nil || prop.Action != ColliderActionTestClaim {
+		t.Fatalf("expected CommandColliderThinker success, got prop=%+v err=%v", prop, err)
+	}
 
 	// 2. Mock local Mac mini Ollama/MLX OpenAI-compatible HTTP server + Reality Gate timeout check.
 	callCount := 0

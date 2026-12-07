@@ -22,9 +22,9 @@ const colliderUsage = `usage: cx collider <subcommand> [args]
                                        1D synapse collision, 2D simplicial horn-filling, and sheaf gluing)
   seed <name> [-title T] [-priority P] [-patience 5] [-budget 1200] <goal...>
                                        seed a new root problem branch into collider <name>
-  run <name> [-endpoint URL] [-model M] [-profile ID] [-max-steps 20] [-max-tokens 0]
-             [-patience 5] [-budget 1200] [-verify-timeout 5s] [-no-hyper]
-             [-canvas FILE] [-html FILE] [-json] -yes
+  run <name> [-endpoint URL -model M | -profile ID | -cmd-thinker BIN]
+             [-max-steps 20] [-max-tokens 0] [-patience 5] [-budget 1200]
+             [-verify-timeout 5s] [-no-hyper] [-canvas FILE] [-html FILE] [-json] -yes
                                        execute a bounded Thought Collider loop (requires -yes)
   status <name> [-json]                inspect branches, 0/1/2-cells, sheaf covers, and collisions
   shapes <name> [-kind all|cells0|cells1|cells2|horns|squares|globes|sheaves] [-json]
@@ -107,7 +107,8 @@ func runColliderCLI(ctx context.Context, cfg config.Config, args []string, logf 
 		f := flag.NewFlagSet("collider run", flag.ContinueOnError)
 		endpoint := f.String("endpoint", "", "OpenAI-compatible endpoint (e.g. http://127.0.0.1:11434/v1 for local Ollama/MLX)")
 		model := f.String("model", "", "model name for -endpoint (e.g. qwen3:8b, gpt-5.4-mini)")
-		profile := f.String("profile", "", "ContextlessAI profile ID (e.g. kimi/kimi-code/k3, gemini/gemini-4-carbon)")
+		profile := f.String("profile", "", "ContextlessAI profile ID (e.g. kimi/kimi-code/k3.1-pro/high, gemini/gemini-4-carbon)")
+		cmdThinker := f.String("cmd-thinker", "", "tool-free stdin->stdout wrapper command (e.g. /path/to/wrapper or 'gemini --model gemini-4-carbon -p ...')")
 		maxSteps := f.Int("max-steps", 20, "hard cap on executed thinking steps")
 		maxTokens := f.Int("max-tokens", 0, "optional hard cap on total prompt+completion tokens (0 = unlimited within max-steps)")
 		patience := f.Int("patience", 5, "consecutive non-verifying step limit before pruning")
@@ -129,7 +130,11 @@ func runColliderCLI(ctx context.Context, cfg config.Config, args []string, logf 
 			return errors.New("collider run invokes a model loop; pass -yes to confirm bounded execution")
 		}
 		var thinker engine.ColliderThinker
-		if strings.TrimSpace(*endpoint) != "" || strings.TrimSpace(*model) != "" {
+		if strings.TrimSpace(*cmdThinker) != "" {
+			thinker = engine.CommandColliderThinker{
+				Command: strings.Fields(*cmdThinker),
+			}
+		} else if strings.TrimSpace(*endpoint) != "" || strings.TrimSpace(*model) != "" {
 			thinker = engine.OpenAICompatibleThinker{
 				Endpoint: *endpoint,
 				Model:    *model,
