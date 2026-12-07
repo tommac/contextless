@@ -111,6 +111,13 @@ func TestColliderEndToEndDemoAndExports(t *testing.T) {
 	if !strings.Contains(string(htmlBytes), "Cross-Timeline Synapse Collisions") {
 		t.Fatalf("HTML workbench missing collision panel")
 	}
+	if !strings.Contains(string(htmlBytes), "2D Higher-Categorical Hyperdata") {
+		t.Fatalf("HTML workbench missing 2D hyperdata panel")
+	}
+	if len(st.HyperShapes.Cells2) < 1 || len(st.HyperShapes.SheafCovers) < 1 {
+		t.Fatalf("expected demo to populate >=1 2-cell and >=1 glued sheaf cover, got cells2=%d sheaves=%d",
+			len(st.HyperShapes.Cells2), len(st.HyperShapes.SheafCovers))
+	}
 }
 
 func TestColliderTwoHopBipartiteBridgeAndAntiHallucinationGate(t *testing.T) {
@@ -311,5 +318,443 @@ func TestColliderRealityGateTimeoutAndOpenAICompatibleEndpoint(t *testing.T) {
 	entries, _ := filepath.Glob(filepath.Join(cfg.Root, "cx-collider-gate-*"))
 	if len(entries) != 0 {
 		t.Fatalf("leaked gate temp dirs: %v", entries)
+	}
+}
+
+func TestColliderSimplicialMultiHopHornFillingAndBoundaryObstruction(t *testing.T) {
+	runChain := func(disableHyper bool) ColliderStatus {
+		cfg := config.Default()
+		cfg.Root = t.TempDir()
+		cfg.Sandbox = false
+
+		col, err := OpenOrCreateCollider(cfg, "simplicial", ColliderOptions{
+			Patience:           4,
+			PacketBudget:       1200,
+			DisableHyperAgenda: disableHyper,
+		})
+		if err != nil {
+			t.Fatalf("OpenOrCreateCollider: %v", err)
+		}
+		defer col.Close()
+
+		// Target parks waiting on 3-hop composite ObjA -> ObjD (no single branch directly yields ObjA -> ObjD).
+		_, _ = col.SeedProblem("Goal ObjA->ObjD", "Construct verified morphism from ObjA to ObjD.", 1.5)
+		_, _ = col.SeedProblem("Leg f", "Verify f: ObjA -> ObjB.", 1.3)
+		_, _ = col.SeedProblem("Leg g", "Verify g: ObjB -> ObjC.", 1.2)
+		_, _ = col.SeedProblem("Leg k", "Verify k: ObjC -> ObjD.", 1.1)
+		// Also test a boundary-incompatible pair X -p-> Y -q-> Z (post y in [-1,1] violates pre y > 0).
+		_, _ = col.SeedProblem("Bad Leg p", "Verify p: SpaceX -> SpaceY.", 0.9)
+		_, _ = col.SeedProblem("Bad Leg q", "Verify q: SpaceY -> SpaceZ.", 0.85)
+
+		thinker := ColliderThinkerFunc(func(_ context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
+			b := brief.Branch
+			switch {
+			case b.Title == "Goal ObjA->ObjD":
+				return ColliderProposal{
+					Action:         ColliderActionParkObstruction,
+					Thought:        "Need an end-to-end verified transformation from ObjA to ObjD.",
+					NeedStatement:  "Need verified morphism ObjA -> ObjD.",
+					StructuralTags: "morphism_obja_objd",
+					SourceObject:   "ObjA",
+					TargetObject:   "ObjD",
+				}, ColliderUsage{}, nil
+			case b.Title == "Leg f":
+				return ColliderProposal{
+					Action:        ColliderActionTestClaim,
+					Thought:       "Verify f(x) = x + 1: ObjA -> ObjB.",
+					Conclude:      true,
+					SourceObject:  "ObjA",
+					TargetObject:  "ObjB",
+					MorphismLabel: "f_shift",
+					Precondition:  "x >= 0",
+					Postcondition: "y >= 1",
+					PythonScript:  "assert (0 + 1) >= 1\nprint('VERIFIED: f: ObjA -> ObjB')",
+				}, ColliderUsage{}, nil
+			case b.Title == "Leg g":
+				return ColliderProposal{
+					Action:        ColliderActionTestClaim,
+					Thought:       "Verify g(y) = 2*y: ObjB -> ObjC.",
+					Conclude:      true,
+					SourceObject:  "ObjB",
+					TargetObject:  "ObjC",
+					MorphismLabel: "g_double",
+					Precondition:  "y >= 1",
+					Postcondition: "z >= 2",
+					PythonScript:  "assert (2 * 1) >= 2\nprint('VERIFIED: g: ObjB -> ObjC')",
+				}, ColliderUsage{}, nil
+			case b.Title == "Leg k":
+				return ColliderProposal{
+					Action:        ColliderActionTestClaim,
+					Thought:       "Verify k(z) = z * z: ObjC -> ObjD.",
+					Conclude:      true,
+					SourceObject:  "ObjC",
+					TargetObject:  "ObjD",
+					MorphismLabel: "k_square",
+					Precondition:  "z >= 2",
+					Postcondition: "w >= 4",
+					PythonScript:  "assert (2 * 2) >= 4\nprint('VERIFIED: k: ObjC -> ObjD')",
+				}, ColliderUsage{}, nil
+			case b.Title == "Bad Leg p":
+				return ColliderProposal{
+					Action:        ColliderActionTestClaim,
+					Thought:       "p maps SpaceX into [-1, 1] in SpaceY.",
+					Conclude:      true,
+					SourceObject:  "SpaceX",
+					TargetObject:  "SpaceY",
+					MorphismLabel: "p_signed",
+					Precondition:  "x in R",
+					Postcondition: "y in [-1, 1]",
+					PythonScript:  "print('VERIFIED: p: SpaceX -> SpaceY')",
+				}, ColliderUsage{}, nil
+			case b.Title == "Bad Leg q":
+				return ColliderProposal{
+					Action:        ColliderActionTestClaim,
+					Thought:       "q requires strictly positive y > 0 on SpaceY.",
+					Conclude:      true,
+					SourceObject:  "SpaceY",
+					TargetObject:  "SpaceZ",
+					MorphismLabel: "q_log",
+					Precondition:  "y > 0",
+					Postcondition: "z = ln(y)",
+					PythonScript:  "print('VERIFIED: q: SpaceY -> SpaceZ')",
+				}, ColliderUsage{}, nil
+			case b.Kind == BranchKindHornFiller && strings.Contains(b.Goal, "c0_spacey"):
+				return ColliderProposal{
+					Action:       ColliderActionFillHorn,
+					Thought:      "Test intermediate SpaceY boundary: p produces y = -0.5 which violates q's guard y > 0.",
+					Conclude:     true,
+					PythonScript: "y = -0.5\nassert not (y > 0)\nprint('BOUNDARY_OBSTRUCTION: y=-0.5 from p violates q guard y>0 at SpaceY')",
+				}, ColliderUsage{}, nil
+			case b.Kind == BranchKindHornFiller:
+				return ColliderProposal{
+					Action:       ColliderActionFillHorn,
+					Thought:      "Verify boundary inclusion and composite map coherence.",
+					Conclude:     true,
+					PythonScript: "x = 3\nw = (2 * (x + 1)) ** 2\nassert w >= 4\nprint('COHERENT_2_SIMPLEX: composite verified')",
+				}, ColliderUsage{}, nil
+			case b.Kind == BranchKindSplice:
+				return ColliderProposal{
+					Action:       ColliderActionTestClaim,
+					Thought:      "Apply synthesized 3-hop morphism ObjA -> ObjD.",
+					Conclude:     true,
+					PythonScript: "f = lambda x: (2 * (x + 1)) ** 2\nassert f(0) == 4 and f(2) == 36\nprint('VERIFIED: 3-hop ObjA -> ObjD solved')",
+				}, ColliderUsage{}, nil
+			default:
+				return ColliderProposal{Action: ColliderActionThink, Thought: "noop"}, ColliderUsage{}, nil
+			}
+		})
+
+		rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 30})
+		if err != nil {
+			t.Fatalf("Run(disableHyper=%v): %v", disableHyper, err)
+		}
+		return rep.Status
+	}
+
+	// 1D ablation (-no-hyper): cannot synthesize 3-hop composite ObjA -> ObjD, so Goal stays parked!
+	st1D := runChain(true)
+	if len(st1D.Collisions) != 0 {
+		t.Fatalf("expected 0 collisions in 1D mode on 3-hop chain without pairwise overlap, got %d", len(st1D.Collisions))
+	}
+
+	// 2D hyperdata mode: fills 2-horns transitively (ObjA->ObjC, ObjB->ObjD, then ObjA->ObjD), wakes splice, AND records SpaceY boundary obstruction!
+	st2D := runChain(false)
+	if len(st2D.Collisions) < 1 {
+		t.Fatalf("expected 2D transitive horn-filling to wake ObjA->ObjD splice branch, got 0 collisions")
+	}
+	spliceSolved := false
+	for _, b := range st2D.Branches {
+		if b.Kind == BranchKindSplice && b.Status == BranchStatusVerified {
+			spliceSolved = true
+		}
+	}
+	if !spliceSolved {
+		t.Fatalf("expected woken ObjA->ObjD splice branch to verify")
+	}
+
+	sawCoherent := 0
+	sawObstruction := false
+	for _, c2 := range st2D.HyperShapes.Cells2 {
+		if c2.Shape == ShapeSimplex2 && c2.Coherence == CoherenceSimplexOK {
+			sawCoherent++
+		}
+		if c2.Shape == ShapeSimplex2 && c2.Coherence == CoherenceBoundaryGap {
+			sawObstruction = true
+		}
+	}
+	// Catalan deduplication check: 3-hop chain should fill (f,g), (g,k), and ONE associative 3-hop completion (3 coherent 2-simplices, not >3).
+	if sawCoherent != 3 {
+		t.Fatalf("expected exactly 3 coherent 2-simplices on 3-hop chain (Catalan deduplicated), got %d", sawCoherent)
+	}
+	if !sawObstruction {
+		t.Fatalf("expected BOUNDARY_OBSTRUCTION 2-cell on incompatible SpaceX->SpaceY->SpaceZ horn")
+	}
+}
+
+func TestColliderCubicalSquareGlobularBridgeAndSheafGluing(t *testing.T) {
+	cfg := config.Default()
+	cfg.Root = t.TempDir()
+	cfg.Sandbox = false
+
+	col, err := OpenOrCreateCollider(cfg, "geometries", ColliderOptions{Patience: 4, PacketBudget: 1200})
+	if err != nil {
+		t.Fatalf("OpenOrCreateCollider: %v", err)
+	}
+	defer col.Close()
+
+	// 1. Cubical non-commuting sibling morphisms from VecState -> ShiftedVec and VecState -> ScaledVec.
+	_, _ = col.SeedProblem("Cube Alpha", "Verify shift operator VecState -> ShiftedVec.", 1.3)
+	_, _ = col.SeedProblem("Cube Beta", "Verify scale operator VecState -> ScaledVec.", 1.25)
+
+	// 2. Globular parallel morphisms PolyCoeffs => GridValues from two distinct methods.
+	_, _ = col.SeedProblem("Globe Horner", "Verify Horner polynomial evaluation PolyCoeffs -> GridValues.", 1.15)
+	_, _ = col.SeedProblem("Globe Vandermonde", "Verify matrix-vector evaluation PolyCoeffs -> GridValues.", 1.10)
+
+	// 3. Sheaf Cover #1 (glues cleanly) & Sheaf Cover #2 (Cech overlap obstruction!).
+	_, _ = col.SeedProblem("Good Sheaf Cover", "Glue piecewise C^0 ramp across x=0.", 1.0)
+	_, _ = col.SeedProblem("Obstructed Sheaf Cover", "Test discontinuous jump across overlap x=0.", 0.9)
+
+	thinker := ColliderThinkerFunc(func(_ context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
+		b := brief.Branch
+		switch {
+		case b.Title == "Cube Alpha":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "alpha(x) = x + 2.",
+				Conclude:      true,
+				SourceObject:  "VecState",
+				TargetObject:  "ShiftedVec",
+				MorphismLabel: "shift_plus_2",
+				PythonScript:  "print('VERIFIED: shift_plus_2')",
+			}, ColliderUsage{}, nil
+		case b.Title == "Cube Beta":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "beta(x) = 3 * x.",
+				Conclude:      true,
+				SourceObject:  "VecState",
+				TargetObject:  "ScaledVec",
+				MorphismLabel: "scale_times_3",
+				PythonScript:  "print('VERIFIED: scale_times_3')",
+			}, ColliderUsage{}, nil
+		case b.Kind == BranchKindCubeSquare:
+			return ColliderProposal{
+				Action:       ColliderActionCloseSquare,
+				Thought:      "Check commutator [alpha, beta](1): 3*(1+2)=9 != (3*1)+2=5.",
+				Conclude:     true,
+				PythonScript: "x = 1\nassert 3*(x+2) != (3*x)+2\nprint('NON_COMMUTATIVE_DEFECT: [shift_plus_2, scale_times_3] = 4 != 0')",
+			}, ColliderUsage{}, nil
+
+		case b.Title == "Globe Horner":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Horner evaluation.",
+				Conclude:      true,
+				SourceObject:  "PolyCoeffs",
+				TargetObject:  "GridValues",
+				MorphismLabel: "horner_eval",
+				PythonScript:  "print('VERIFIED: horner_eval')",
+			}, ColliderUsage{}, nil
+		case b.Title == "Globe Vandermonde":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Direct monomial sum evaluation.",
+				Conclude:      true,
+				SourceObject:  "PolyCoeffs",
+				TargetObject:  "GridValues",
+				MorphismLabel: "vandermonde_eval",
+				PythonScript:  "print('VERIFIED: vandermonde_eval')",
+			}, ColliderUsage{}, nil
+		case b.Kind == BranchKindGlobeBridge:
+			return ColliderProposal{
+				Action:   ColliderActionBridgeGlobe,
+				Thought:  "Verify natural equivalence between Horner nested multiplication and Vandermonde dot product.",
+				Conclude: true,
+				PythonScript: `coeffs = [3, -2, 5, 1]
+for x in (-2.0, -0.5, 0.0, 1.5, 4.0):
+    horner = ((coeffs[3]*x + coeffs[2])*x + coeffs[1])*x + coeffs[0]
+    vander = sum(c * (x**i) for i, c in enumerate(coeffs))
+    assert abs(horner - vander) < 1e-12
+print("GLOBULAR_2_CELL_VERIFIED: horner_eval <=> vandermonde_eval isomorphic")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Title == "Good Sheaf Cover":
+			return ColliderProposal{
+				Action:       ColliderActionDecomposeCover,
+				Thought:      "Cover [-1, 1] by U1=[-1, 0] and U2=[0, 1] overlapping at {0}.",
+				CoverTitle:   "Continuous ReLU Ramp",
+				SourceObject: "InputDomain",
+				TargetObject: "ReLUEnvelope",
+				OverlapSpec:  "x = 0: s1(0) == s2(0)",
+				Patches: []SheafPatchSpec{
+					{Label: "U1_neg", Goal: "s1(x)=0 on [-1,0]"},
+					{Label: "U2_pos", Goal: "s2(x)=x on [0,1]"},
+				},
+			}, ColliderUsage{}, nil
+		case b.Title == "Obstructed Sheaf Cover":
+			return ColliderProposal{
+				Action:      ColliderActionDecomposeCover,
+				Thought:     "Cover [-1, 1] with mismatched step sections at x=0.",
+				CoverTitle:  "Step Discontinuity Test",
+				OverlapSpec: "x = 0: s1(0) == s2(0)",
+				Patches: []SheafPatchSpec{
+					{Label: "V1_left", Goal: "s1(x)=-1 on [-1,0]"},
+					{Label: "V2_right", Goal: "s2(x)=+1 on [0,1]"},
+				},
+			}, ColliderUsage{}, nil
+		case b.Kind == BranchKindSheafPatch:
+			return ColliderProposal{
+				Action:       ColliderActionTestClaim,
+				Thought:      "Verify local patch section.",
+				Conclude:     true,
+				PythonScript: "print('VERIFIED: local patch section ok')",
+			}, ColliderUsage{}, nil
+		case b.Kind == BranchKindSheafGluing && strings.Contains(b.Title, "Continuous ReLU"):
+			return ColliderProposal{
+				Action:       ColliderActionGlueSheaf,
+				Thought:      "s1(0)=0 == s2(0)=0.",
+				Conclude:     true,
+				PythonScript: "assert 0.0 == 0.0\nprint('SHEAF_GLUED_GLOBAL: s1(0)==s2(0)==0')",
+			}, ColliderUsage{}, nil
+		case b.Kind == BranchKindSheafGluing:
+			return ColliderProposal{
+				Action:       ColliderActionGlueSheaf,
+				Thought:      "Detect Cech jump s1(0)=-1 != s2(0)=+1.",
+				Conclude:     true,
+				PythonScript: "assert -1.0 != 1.0\nprint('CECH_OVERLAP_OBSTRUCTION: jump of +2.0 at overlap x=0')",
+			}, ColliderUsage{}, nil
+		default:
+			return ColliderProposal{Action: ColliderActionThink, Thought: "noop"}, ColliderUsage{}, nil
+		}
+	})
+
+	rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 35})
+	if err != nil {
+		t.Fatalf("col.Run: %v", err)
+	}
+	sh := rep.Status.HyperShapes
+
+	var sawCubeDefect, sawGlobeIso, sawGlued, sawSheafObs bool
+	for _, c2 := range sh.Cells2 {
+		if c2.Shape == ShapeCube2 && c2.Coherence == CoherenceCubeDefect {
+			sawCubeDefect = true
+		}
+		if c2.Shape == ShapeGlobe2 && c2.Coherence == CoherenceGlobeIso {
+			sawGlobeIso = true
+		}
+	}
+	for _, sc := range sh.SheafCovers {
+		if sc.Status == SheafStatusGlued && sc.GluedCellID != "" {
+			sawGlued = true
+		}
+		if sc.Status == SheafStatusObstruction {
+			sawSheafObs = true
+		}
+	}
+	if !sawCubeDefect || !sawGlobeIso || !sawGlued || !sawSheafObs {
+		t.Fatalf("missing expected 2D shapes: cubeDefect=%v globeIso=%v sheafGlued=%v sheafObs=%v",
+			sawCubeDefect, sawGlobeIso, sawGlued, sawSheafObs)
+	}
+}
+
+func TestColliderFunctorialHigherCellFalsificationCascade(t *testing.T) {
+	cfg := config.Default()
+	cfg.Root = t.TempDir()
+	cfg.Sandbox = false
+
+	col, err := OpenOrCreateCollider(cfg, "functorial_cascade", ColliderOptions{Patience: 5, PacketBudget: 1200})
+	if err != nil {
+		t.Fatalf("OpenOrCreateCollider: %v", err)
+	}
+	defer col.Close()
+
+	// Root dilemma branch + independent leg g: MidObj -> EndObj.
+	_, _ = col.SeedProblem("Conditional Leg f Root", "Investigate f: StartObj -> MidObj under linear superposition.", 1.4)
+	_, _ = col.SeedProblem("Independent Leg g", "Verify unconditional g: MidObj -> EndObj.", 1.35)
+
+	// Force -C to wait 2 think steps so +C AND the horn_filler (g o f) BOTH reach 'verified' first,
+	// then -C proves COUNTEREXAMPLE_VERIFIED and cascades refutation across +C, horn_filler, f, g o f, and simplex_2!
+	thinker := ColliderThinkerFunc(func(_ context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
+		b := brief.Branch
+		switch {
+		case b.Title == "Conditional Leg f Root":
+			return ColliderProposal{
+				Action:          ColliderActionForkDilemma,
+				Thought:         "Fork on linear_superposition.",
+				AssumptionKey:   "linear_superposition",
+				ConstructiveAim: "Verify f: StartObj -> MidObj assuming linear_superposition=true.",
+				AdversarialAim:  "Search nonlinear saturation counterexample to linear_superposition.",
+			}, ColliderUsage{}, nil
+
+		case b.Title == "Independent Leg g":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Unconditional 1-cell g: MidObj -> EndObj.",
+				Conclude:      true,
+				SourceObject:  "MidObj",
+				TargetObject:  "EndObj",
+				MorphismLabel: "g_unconditional",
+				PythonScript:  "print('VERIFIED: g_unconditional')",
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindConstructive:
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Conditional 1-cell f: StartObj -> MidObj under assumption_linear_superposition.",
+				Conclude:      true,
+				SourceObject:  "StartObj",
+				TargetObject:  "MidObj",
+				MorphismLabel: "f_conditional",
+				PythonScript:  "print('VERIFIED: f_conditional')",
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindHornFiller:
+			return ColliderProposal{
+				Action:       ColliderActionFillHorn,
+				Thought:      "Compose g o f: StartObj -> EndObj.",
+				Conclude:     true,
+				PythonScript: "print('COHERENT_2_SIMPLEX: g o f verified conditionally')",
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindAdversarial:
+			if b.StepsRun < 2 {
+				// Yield scheduling priority via consecutive_miss decay until +C and horn_filler finish!
+				return ColliderProposal{Action: ColliderActionThink, Thought: "Refining counterexample search grid..."}, ColliderUsage{}, nil
+			}
+			return ColliderProposal{
+				Action:       ColliderActionFalsify,
+				Thought:      "tanh(1+1) != tanh(1)+tanh(1) refutes linear_superposition!",
+				PythonScript: "import math\nassert abs(math.tanh(2.0) - 2*math.tanh(1.0)) > 0.5\nprint('COUNTEREXAMPLE_VERIFIED: saturation nonlinearity refutes linear_superposition')",
+			}, ColliderUsage{}, nil
+
+		default:
+			return ColliderProposal{Action: ColliderActionThink, Thought: "noop"}, ColliderUsage{}, nil
+		}
+	})
+
+	rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 20})
+	if err != nil {
+		t.Fatalf("col.Run: %v", err)
+	}
+	sh := rep.Status.HyperShapes
+
+	// Check 1-cells: f_conditional AND composite (g_unconditional o f_conditional) MUST be 'refuted',
+	// while g_unconditional MUST remain 'verified'!
+	c1Status := map[string]string{}
+	for _, c1 := range sh.Cells1 {
+		c1Status[c1.Label] = c1.Status
+	}
+	if c1Status["f_conditional"] != "refuted" {
+		t.Fatalf("expected f_conditional 1-cell to be refuted, got %q (all=%v)", c1Status["f_conditional"], c1Status)
+	}
+	if c1Status["(g_unconditional o f_conditional)"] != "refuted" {
+		t.Fatalf("expected composite 1-cell (g o f) to cascade to refuted, got %q (all=%v)", c1Status["(g_unconditional o f_conditional)"], c1Status)
+	}
+	if c1Status["g_unconditional"] != "verified" {
+		t.Fatalf("expected independent 1-cell g_unconditional to remain verified, got %q", c1Status["g_unconditional"])
+	}
+	if len(sh.Cells2) != 1 || sh.Cells2[0].Status != "refuted" {
+		t.Fatalf("expected 2-simplex cell to cascade to refuted, got %+v", sh.Cells2)
 	}
 }

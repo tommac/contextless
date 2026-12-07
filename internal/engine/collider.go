@@ -187,10 +187,11 @@ CREATE TABLE IF NOT EXISTS step_log (
 
 // ColliderOptions configures a Thought Collider instance.
 type ColliderOptions struct {
-	Patience      int           `json:"patience"`
-	PacketBudget  int           `json:"packet_budget"`
-	MaxForkDepth  int           `json:"max_fork_depth"`
-	VerifyTimeout time.Duration `json:"verify_timeout"`
+	Patience           int           `json:"patience"`
+	PacketBudget       int           `json:"packet_budget"`
+	MaxForkDepth       int           `json:"max_fork_depth"`
+	VerifyTimeout      time.Duration `json:"verify_timeout"`
+	DisableHyperAgenda bool          `json:"disable_hyper_agenda,omitempty"`
 }
 
 // ColliderBranch represents one isolated timeline in the Thought DAG.
@@ -260,18 +261,26 @@ type ColliderBrief struct {
 
 // ColliderProposal is the structured step move returned by a Thinker.
 type ColliderProposal struct {
-	Action          string `json:"action"` // think_step | fork_dilemma | test_claim | falsify | park_obstruction | spawn_tangent
-	Thought         string `json:"thought"`
-	AssumptionKey   string `json:"assumption_key,omitempty"`
-	ConstructiveAim string `json:"constructive_goal,omitempty"`
-	AdversarialAim  string `json:"adversarial_goal,omitempty"`
-	PythonScript    string `json:"python_script,omitempty"`
-	Conclude        bool   `json:"conclude,omitempty"`
-	NeedStatement   string `json:"need_statement,omitempty"`
-	YieldStatement  string `json:"yield_statement,omitempty"`
-	StructuralTags  string `json:"structural_tags,omitempty"`
-	TangentTitle    string `json:"tangent_title,omitempty"`
-	TangentGoal     string `json:"tangent_goal,omitempty"`
+	Action          string           `json:"action"` // think_step | fork_dilemma | test_claim | falsify | park_obstruction | spawn_tangent | decompose_cover | fill_horn | close_square | bridge_globe | glue_sheaf
+	Thought         string           `json:"thought"`
+	AssumptionKey   string           `json:"assumption_key,omitempty"`
+	ConstructiveAim string           `json:"constructive_goal,omitempty"`
+	AdversarialAim  string           `json:"adversarial_goal,omitempty"`
+	PythonScript    string           `json:"python_script,omitempty"`
+	Conclude        bool             `json:"conclude,omitempty"`
+	NeedStatement   string           `json:"need_statement,omitempty"`
+	YieldStatement  string           `json:"yield_statement,omitempty"`
+	StructuralTags  string           `json:"structural_tags,omitempty"`
+	TangentTitle    string           `json:"tangent_title,omitempty"`
+	TangentGoal     string           `json:"tangent_goal,omitempty"`
+	SourceObject    string           `json:"source_object,omitempty"`
+	TargetObject    string           `json:"target_object,omitempty"`
+	MorphismLabel   string           `json:"morphism_label,omitempty"`
+	Precondition    string           `json:"precondition,omitempty"`
+	Postcondition   string           `json:"postcondition,omitempty"`
+	CoverTitle      string           `json:"cover_title,omitempty"`
+	OverlapSpec     string           `json:"overlap_spec,omitempty"`
+	Patches         []SheafPatchSpec `json:"patches,omitempty"`
 }
 
 // ColliderUsage tracks token accounting for a single thinker step.
@@ -326,6 +335,7 @@ type ColliderStatus struct {
 	Branches          []ColliderBranch    `json:"branches"`
 	Synapses          []ColliderSynapse   `json:"synapses"`
 	Collisions        []ColliderCollision `json:"collisions"`
+	HyperShapes       HyperShapesSummary  `json:"hyper_shapes"`
 }
 
 // ColliderRunOptions bounds a multi-step execution loop.
@@ -345,12 +355,13 @@ type ColliderRunReport struct {
 // Collider manages a DAG of isolated ContextlessAI branch vaults and a global
 // SQLite + FTS5 synapse ledger.
 type Collider struct {
-	Cfg           config.Config
-	Name          string
-	Dir           string
-	DB            *sql.DB
-	VerifyTimeout time.Duration
-	Log           func(string)
+	Cfg                config.Config
+	Name               string
+	Dir                string
+	DB                 *sql.DB
+	VerifyTimeout      time.Duration
+	DisableHyperAgenda bool
+	Log                func(string)
 
 	mu sync.Mutex
 }
@@ -398,6 +409,10 @@ func OpenOrCreateCollider(cfg config.Config, name string, opt ColliderOptions) (
 		db.Close()
 		return nil, fmt.Errorf("collider schema: %w", err)
 	}
+	if _, err := db.Exec(colliderHyperSchema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("collider hyper schema: %w", err)
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	_, err = db.Exec(
 		`INSERT OR IGNORE INTO collider_meta(name, created_at, patience, packet_budget, max_fork_depth)
@@ -409,11 +424,12 @@ func OpenOrCreateCollider(cfg config.Config, name string, opt ColliderOptions) (
 		return nil, err
 	}
 	return &Collider{
-		Cfg:           cfg,
-		Name:          name,
-		Dir:           dir,
-		DB:            db,
-		VerifyTimeout: opt.VerifyTimeout,
+		Cfg:                cfg,
+		Name:               name,
+		Dir:                dir,
+		DB:                 db,
+		VerifyTimeout:      opt.VerifyTimeout,
+		DisableHyperAgenda: opt.DisableHyperAgenda,
 	}, nil
 }
 
@@ -685,7 +701,7 @@ func (c *Collider) Step(ctx context.Context, thinker ColliderThinker) (ColliderS
 	// 3. Execute Reality Gate script outside DB lock if provided.
 	gateExit := -1
 	gateOut := ""
-	if strings.TrimSpace(prop.PythonScript) != "" && (prop.Action == ColliderActionTestClaim || prop.Action == ColliderActionFalsify) {
+	if strings.TrimSpace(prop.PythonScript) != "" && isRealityGateAction(prop.Action) {
 		gateExit, gateOut = c.runRealityGate(ctx, prop.PythonScript)
 	}
 
@@ -744,8 +760,11 @@ Active Assumption Dependencies: %v
    Fields: {"action":"park_obstruction","thought":"...","need_statement":"...","structural_tags":"tag1 tag2 ..."}
 5. "spawn_tangent": Queue an unexpected anomaly as a separate tangent branch without derailing this branch (does not reset patience).
    Fields: {"action":"spawn_tangent","thought":"...","tangent_title":"...","tangent_goal":"..."}
-6. "think_step": Record an intermediate reasoning note (WARNING: unverified prose never resets patience; %d consecutive non-verifying steps prune the branch).
+6. "decompose_cover": Decompose a multi-regime problem into >=2 local sheaf patches {U_i} with an overlap obligation U_i \cap U_j; once all patches verify, a sheaf_gluing branch spawns automatically.
+   Fields: {"action":"decompose_cover","thought":"...","cover_title":"...","source_object":"A","target_object":"B","overlap_spec":"...","patches":[{"label":"U1","goal":"..."},{"label":"U2","goal":"..."}]}
+7. "think_step": Record an intermediate reasoning note (WARNING: unverified prose never resets patience; %d consecutive non-verifying steps prune the branch).
    Fields: {"action":"think_step","thought":"..."}
+   (Tip: on "test_claim" you may also attach 1-cell endpoints "source_object","target_object","morphism_label","precondition","postcondition" so the 2D hyperdata engine automatically fills simplicial 2-horns, cubical commutation squares, and globular 2-cells; on "park_obstruction" you may attach "source_object" and "target_object" to wake when a composite morphism A->B is synthesized.)
 `,
 		stepNum, b.ID, b.Kind, b.Depth, b.ConsecutiveMiss, patience,
 		b.Title, b.Goal, b.DependsOnKeys, budget, evText, patience,
@@ -939,10 +958,30 @@ func (c *Collider) applyProposalLocked(
 			b.ConsecutiveMiss++
 		}
 
-	case ColliderActionTestClaim:
-		if gateExit == 0 && strings.Contains(gateOut, "VERIFIED") {
+	case ColliderActionDecomposeCover:
+		if !c.DisableHyperAgenda && len(prop.Patches) >= 2 && b.Depth < maxDepth {
+			pSpawn, derr := c.decomposeSheafCoverLocked(b, appendedTurn.Seq, prop, budget, now)
+			if derr != nil {
+				return ColliderStepResult{}, derr
+			}
+			spawned = append(spawned, pSpawn...)
+			b.Status = BranchStatusForked
+			b.ConsecutiveMiss = 0
+			progress = true
+		} else {
+			b.ConsecutiveMiss++
+		}
+
+	case ColliderActionTestClaim, ColliderActionFillHorn, ColliderActionCloseSquare, ColliderActionBridgeGlobe, ColliderActionGlueSheaf:
+		if gateExit == 0 && hasValidGateMarker(gateOut) {
 			progress = true
 			b.ConsecutiveMiss = 0
+			handled, gSpawn, gCols, herr := c.handleHigherGeometryVerificationLocked(&b, prop, appendedTurn, gateOut, budget, now)
+			if herr != nil {
+				return ColliderStepResult{}, herr
+			}
+			spawned = append(spawned, gSpawn...)
+			collisions = append(collisions, gCols...)
 			if strings.TrimSpace(prop.YieldStatement) != "" {
 				cols, yerr := c.recordYieldAndCollideLocked(b, appendedTurn, prop.YieldStatement, prop.StructuralTags, gateOut, budget, now)
 				if yerr != nil {
@@ -953,9 +992,11 @@ func (c *Collider) applyProposalLocked(
 					spawned = append(spawned, col.SpliceBranchID)
 				}
 			}
-			if prop.Conclude {
+			if (prop.Conclude && !handled) || b.Status == BranchStatusVerified {
 				b.Status = BranchStatusVerified
-				b.VerifiedSummary = oneLine(gateOut, 280)
+				if b.VerifiedSummary == "" {
+					b.VerifiedSummary = oneLine(gateOut, 280)
+				}
 				if rcptID, rerr := c.sealBranchReceipt(b, appendedTurn, gateOut, budget); rerr == nil {
 					b.ReceiptID = rcptID
 				}
@@ -967,8 +1008,12 @@ func (c *Collider) applyProposalLocked(
 	case ColliderActionParkObstruction:
 		needStmt := strings.TrimSpace(prop.NeedStatement)
 		if needStmt != "" {
-			if _, nerr := c.insertSynapseLocked(b.ID, "need", appendedTurn, needStmt, prop.StructuralTags, prop.Thought, false, now); nerr != nil {
+			needSyn, nerr := c.insertSynapseLocked(b.ID, "need", appendedTurn, needStmt, prop.StructuralTags, prop.Thought, false, now)
+			if nerr != nil {
 				return ColliderStepResult{}, nerr
+			}
+			if !c.DisableHyperAgenda && strings.TrimSpace(prop.SourceObject) != "" && strings.TrimSpace(prop.TargetObject) != "" {
+				_ = c.recordMorphNeedLocked(b.ID, needSyn.ID, prop.SourceObject, prop.TargetObject, now)
 			}
 			b.Status = BranchStatusParked
 			b.ConsecutiveMiss = 0
@@ -1296,8 +1341,35 @@ func boolToInt(v bool) int {
 	return 0
 }
 
+func isRealityGateAction(action string) bool {
+	switch action {
+	case ColliderActionTestClaim, ColliderActionFalsify, ColliderActionFillHorn, ColliderActionCloseSquare, ColliderActionBridgeGlobe, ColliderActionGlueSheaf:
+		return true
+	default:
+		return false
+	}
+}
+
+func hasValidGateMarker(gateOut string) bool {
+	for _, m := range []string{
+		"VERIFIED",
+		"COHERENT_2_SIMPLEX",
+		"BOUNDARY_OBSTRUCTION",
+		"COMMUTATIVE_SQUARE",
+		"NON_COMMUTATIVE_DEFECT",
+		"GLOBULAR_2_CELL_VERIFIED",
+		"SHEAF_GLUED_GLOBAL",
+		"CECH_OVERLAP_OBSTRUCTION",
+	} {
+		if strings.Contains(gateOut, m) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Collider) cascadeFalsificationLocked(falsifierBranchID, targetKey, counterexample string, budget int, now string) ([]string, error) {
-	rows, err := c.DB.Query(`SELECT ` + selectBranchCols + ` FROM branches WHERE status IN ('active', 'parked_obstruction', 'forked')`)
+	rows, err := c.DB.Query(`SELECT ` + selectBranchCols + ` FROM branches WHERE status IN ('active', 'parked_obstruction', 'forked', 'verified')`)
 	if err != nil {
 		return nil, err
 	}
@@ -1352,6 +1424,7 @@ func (c *Collider) cascadeFalsificationLocked(falsifierBranchID, targetKey, coun
 		}
 		refuted = append(refuted, depB.ID)
 	}
+	_ = c.cascadeHigherCellsLocked(falsifierBranchID, targetKey, counterexample)
 	return refuted, nil
 }
 
@@ -1780,6 +1853,10 @@ func (c *Collider) Status() (ColliderStatus, error) {
 		st.Collisions = append(st.Collisions, col)
 	}
 	cRows.Close()
+
+	if shapes, serr := c.shapesLocked(); serr == nil {
+		st.HyperShapes = shapes
+	}
 
 	return st, nil
 }

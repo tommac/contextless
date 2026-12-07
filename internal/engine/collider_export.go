@@ -95,13 +95,17 @@ type obsidianCanvasSpec struct {
 func obsidianColorForStatus(status, kind string) string {
 	switch status {
 	case BranchStatusVerified:
+		switch kind {
+		case BranchKindHornFiller, BranchKindCubeSquare, BranchKindGlobeBridge, BranchKindSheafGluing:
+			return "6" // purple highlight for verified 2D higher-categorical shapes
+		}
 		return "4" // green
 	case BranchStatusRefuted:
 		return "1" // red
 	case BranchStatusParked:
 		return "3" // yellow / amber
 	case BranchStatusActive:
-		if kind == BranchKindSplice {
+		if kind == BranchKindSplice || kind == BranchKindHornFiller || kind == BranchKindCubeSquare || kind == BranchKindGlobeBridge || kind == BranchKindSheafGluing {
 			return "6" // purple
 		}
 		return "5" // cyan
@@ -124,6 +128,20 @@ func (c *Collider) ExportObsidianCanvas(outPath string) error {
 	synByBranch := map[string][]ColliderSynapse{}
 	for _, s := range st.Synapses {
 		synByBranch[s.BranchID] = append(synByBranch[s.BranchID], s)
+	}
+	c1ByBranch := map[string][]Cell1{}
+	for _, c1 := range st.HyperShapes.Cells1 {
+		c1ByBranch[c1.BranchID] = append(c1ByBranch[c1.BranchID], c1)
+	}
+	c2ByBranch := map[string][]Cell2{}
+	for _, c2 := range st.HyperShapes.Cells2 {
+		c2ByBranch[c2.BranchID] = append(c2ByBranch[c2.BranchID], c2)
+	}
+	coverByGlueBranch := map[string]SheafCoverRow{}
+	for _, cov := range st.HyperShapes.SheafCovers {
+		if cov.GluingBranchID != "" {
+			coverByGlueBranch[cov.GluingBranchID] = cov
+		}
 	}
 
 	// Group branches by depth for clean top-to-bottom layered layout.
@@ -156,6 +174,15 @@ func (c *Collider) ExportObsidianCanvas(outPath string) error {
 			}
 			for _, syn := range synByBranch[b.ID] {
 				fmt.Fprintf(&md, "- **%s** (`%s`): %s\n", strings.ToUpper(syn.Kind), syn.ID, oneLine(syn.Statement, 90))
+			}
+			for _, c1 := range c1ByBranch[b.ID] {
+				fmt.Fprintf(&md, "- **1-CELL** `%s`: `%s` -> `%s` (%s) [%s]\n", c1.ID, c1.SourceObj, c1.TargetObj, c1.Label, c1.Status)
+			}
+			for _, c2 := range c2ByBranch[b.ID] {
+				fmt.Fprintf(&md, "- **2-CELL** `%s` (`%s` · `%s`): `%s` x `%s`\n", c2.ID, c2.Shape, c2.Coherence, c2.LeftCellID, c2.RightCellID)
+			}
+			if cov, ok := coverByGlueBranch[b.ID]; ok {
+				fmt.Fprintf(&md, "- **SHEAF** `%s` (`%s`): %d patches on `%s`\n", cov.ID, cov.Status, len(cov.Patches), oneLine(cov.OverlapSpec, 60))
 			}
 			if b.VerifiedSummary != "" {
 				fmt.Fprintf(&md, "\n> **Verified**: %s\n", oneLine(b.VerifiedSummary, 140))
@@ -191,6 +218,33 @@ func (c *Collider) ExportObsidianCanvas(outPath string) error {
 					ToNode:   b.ID,
 					ToSide:   "top",
 					Label:    lbl,
+				})
+			}
+			if b.SpliceFromID != "" && (b.Kind == BranchKindHornFiller || b.Kind == BranchKindCubeSquare || b.Kind == BranchKindGlobeBridge) {
+				spec.Edges = append(spec.Edges, obsidianCanvasSpecEdge{
+					ID:       fmt.Sprintf("e2-%s-%s", b.SpliceFromID, b.ID),
+					FromNode: b.SpliceFromID,
+					FromSide: "right",
+					ToNode:   b.ID,
+					ToSide:   "left",
+					Color:    "6",
+					Label:    "2-CELL: " + strings.ToUpper(b.Kind),
+				})
+			}
+		}
+	}
+
+	for _, cov := range st.HyperShapes.SheafCovers {
+		if cov.GluingBranchID != "" {
+			for _, p := range cov.Patches {
+				spec.Edges = append(spec.Edges, obsidianCanvasSpecEdge{
+					ID:       fmt.Sprintf("esheaf-%s-%s", p.BranchID, cov.GluingBranchID),
+					FromNode: p.BranchID,
+					FromSide: "bottom",
+					ToNode:   cov.GluingBranchID,
+					ToSide:   "top",
+					Color:    "5",
+					Label:    fmt.Sprintf("SHEAF PATCH %s (%s)", p.ID, p.Status),
 				})
 			}
 		}
@@ -293,7 +347,7 @@ func (c *Collider) ExportWorkbenchHTML(outPath string) error {
 </head>
 <body>
 <h1>ContextlessAI Thought Collider: ` + html.EscapeString(st.Name) + `</h1>
-<div class="sub">Falsification-driven -as-of branching, watched-receipt cascades, 5-miss pruning, and cross-timeline synapse collisions</div>
+<div class="sub">2D Higher-Categorical Hyperdata Engine: -as-of branching, watched-receipt &amp; functorial cascades, simplicial 2-horns (&Delta;&sup2;), cubical squares (&square;), globular 2-cells, sheaf Čech gluing, and cross-timeline synapse collisions</div>
 <div class="stats">
   <div class="pill">Total Steps: <b>` + fmt.Sprintf("%d", st.TotalSteps) + `</b></div>
   <div class="pill">Branches: <b>` + fmt.Sprintf("%d", len(st.Branches)) + `</b></div>
@@ -302,6 +356,8 @@ func (c *Collider) ExportWorkbenchHTML(outPath string) error {
   <div class="pill">Parked Obstructions: <b style="color:var(--amber)">` + fmt.Sprintf("%d", st.CountsByStatus[BranchStatusParked]) + `</b></div>
   <div class="pill">Pruned (Patience): <b style="color:var(--gray)">` + fmt.Sprintf("%d", st.CountsByStatus[BranchStatusPruned]) + `</b></div>
   <div class="pill">Synapse Collisions: <b style="color:var(--purple)">` + fmt.Sprintf("%d", len(st.Collisions)) + `</b></div>
+  <div class="pill">0-Cells / 1-Cells / 2-Cells: <b style="color:var(--cyan)">` + fmt.Sprintf("%d / %d / %d", len(st.HyperShapes.Cells0), len(st.HyperShapes.Cells1), len(st.HyperShapes.Cells2)) + `</b></div>
+  <div class="pill">Sheaf Covers: <b style="color:var(--green)">` + fmt.Sprintf("%d", len(st.HyperShapes.SheafCovers)) + `</b></div>
 </div>
 <div class="grid">
   <div class="card">
@@ -347,6 +403,33 @@ func (c *Collider) ExportWorkbenchHTML(outPath string) error {
 			html.EscapeString(col.YieldBranchID), html.EscapeString(col.YieldSynapseID),
 			html.EscapeString(col.SpliceBranchID), col.Score,
 			html.EscapeString(strings.Join(col.BridgeTerms, ", ")),
+		))
+	}
+	doc.WriteString(`<h3>2D Higher-Categorical Hyperdata (0/1/2-Cells &amp; Sheaf Gluing)</h3>`)
+	if len(st.HyperShapes.Cells1) == 0 && len(st.HyperShapes.Cells2) == 0 && len(st.HyperShapes.SheafCovers) == 0 {
+		doc.WriteString(`<div style="color:var(--muted);font-size:13px;margin-bottom:10px">No higher-dimensional cells recorded yet.</div>`)
+	}
+	for _, c2 := range st.HyperShapes.Cells2 {
+		doc.WriteString(fmt.Sprintf(
+			`<div class="collision" style="border-color:var(--cyan);background:#0c1d33"><b>2-Cell %s</b> · <span class="badge">%s</span> · <span class="badge">%s</span> · status=<code>%s</code><div style="font-size:12px;margin-top:4px">Faces: <code>%s</code> &times; <code>%s</code> &rarr; Composite: <code>%s</code></div><div style="font-size:12px;color:var(--muted);margin-top:3px">%s</div></div>`,
+			html.EscapeString(c2.ID), html.EscapeString(c2.Shape), html.EscapeString(c2.Coherence), html.EscapeString(c2.Status),
+			html.EscapeString(c2.LeftCellID), html.EscapeString(c2.RightCellID), html.EscapeString(c2.CompositeCellID),
+			html.EscapeString(c2.WitnessStatement),
+		))
+	}
+	for _, cov := range st.HyperShapes.SheafCovers {
+		doc.WriteString(fmt.Sprintf(
+			`<div class="collision" style="border-color:var(--green);background:#0c261c"><b>Sheaf Cover %s</b> · <span class="badge">%s</span> · <b>%s</b><div style="font-size:12px;margin-top:4px">Overlap <code>U_i &cap; U_j</code>: %s · Patches: %d · Glued 1-Cell: <code>%s</code></div><div style="font-size:12px;color:var(--muted);margin-top:3px">%s</div></div>`,
+			html.EscapeString(cov.ID), html.EscapeString(cov.Status), html.EscapeString(cov.GlobalTitle),
+			html.EscapeString(cov.OverlapSpec), len(cov.Patches), html.EscapeString(cov.GluedCellID),
+			html.EscapeString(cov.WitnessSummary),
+		))
+	}
+	for _, c1 := range st.HyperShapes.Cells1 {
+		doc.WriteString(fmt.Sprintf(
+			`<div class="step"><b>1-Cell %s</b> [<code>%s</code>] <code>%s</code> &rarr; <code>%s</code> (%s) · branch <code>%s</code></div>`,
+			html.EscapeString(c1.ID), html.EscapeString(c1.Status), html.EscapeString(c1.SourceObj),
+			html.EscapeString(c1.TargetObj), html.EscapeString(c1.Label), html.EscapeString(c1.BranchID),
 		))
 	}
 	doc.WriteString(`<h3>Execution Step Audit</h3>`)
@@ -548,6 +631,109 @@ print("VERIFIED: Spliced 3-to-1 continuous zigzag preserves L^1 Lebesgue pullbac
 `,
 			}, ColliderUsage{}, nil
 
+		case b.Title == "Simplicial Leg 1: Log-Odds Coordinate Chart":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Verify bijection f(x) = ln(x) mapping PosOdds (x > 0) onto RealLine (-inf, +inf).",
+				Conclude:      true,
+				SourceObject:  "PosOdds",
+				TargetObject:  "RealLine",
+				MorphismLabel: "ln_chart",
+				Precondition:  "x > 0",
+				Postcondition: "z in (-inf, +inf) with z = ln(x)",
+				PythonScript: `import math
+for x in (0.1, 0.5, 1.0, 2.5, 10.0):
+    z = math.log(x)
+    assert abs(math.exp(z) - x) < 1e-12
+print("VERIFIED: 1-cell ln_chart: PosOdds -> RealLine")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Title == "Simplicial Leg 2: Logistic Sigmoid Compression":
+			return ColliderProposal{
+				Action:        ColliderActionTestClaim,
+				Thought:       "Verify bijection g(z) = 1 / (1 + exp(-z)) mapping RealLine onto OpenUnitInterval (0, 1).",
+				Conclude:      true,
+				SourceObject:  "RealLine",
+				TargetObject:  "OpenUnitInterval",
+				MorphismLabel: "logistic_sigmoid",
+				Precondition:  "z in (-inf, +inf)",
+				Postcondition: "p in (0, 1) with p = 1/(1+exp(-z))",
+				PythonScript: `import math
+for z in (-5.0, -1.0, 0.0, 1.0, 5.0):
+    p = 1.0 / (1.0 + math.exp(-z))
+    assert 0.0 < p < 1.0
+print("VERIFIED: 1-cell logistic_sigmoid: RealLine -> OpenUnitInterval")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindHornFiller:
+			return ColliderProposal{
+				Action:   ColliderActionFillHorn,
+				Thought:  "Verify inner 2-horn coherence at RealLine and algebraic collapse (logistic_sigmoid o ln_chart)(x) = x / (1 + x).",
+				Conclude: true,
+				PythonScript: `import math
+for x in (0.05, 0.25, 1.0, 4.0, 25.0):
+    comp = 1.0 / (1.0 + math.exp(-math.log(x)))
+    rational = x / (1.0 + x)
+    assert abs(comp - rational) < 1e-14
+print("COHERENT_2_SIMPLEX: g(f(x)) == x/(1+x) on PosOdds -> OpenUnitInterval")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Title == "Sheaf Cover: Global C^1 Huber Penalty Envelope":
+			return ColliderProposal{
+				Action:       ColliderActionDecomposeCover,
+				Thought:      "Split C^1 Huber loss verification into U1 (quadratic core |x|<=1) and U2 (affine tails |x|>=1) overlapping on boundary {-1, +1}.",
+				CoverTitle:   "C^1 Huber Envelope on R",
+				SourceObject: "RealResiduals",
+				TargetObject: "C1ConvexPenalty",
+				OverlapSpec:  "x in {-1.0, +1.0}: value and first derivative agreement s1(x)==s2(x) and s1'(x)==s2'(x)",
+				Patches: []SheafPatchSpec{
+					{Label: "U1_quadratic_core", Goal: "Verify convex section s1(x) = 0.5*x^2 and s1'(x) = x on [-1, 1]."},
+					{Label: "U2_affine_tails", Goal: "Verify convex section s2(x) = |x| - 0.5 and s2'(x) = sign(x) on |x| >= 1."},
+				},
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindSheafPatch && strings.Contains(b.Title, "U1_quadratic_core"):
+			return ColliderProposal{
+				Action:   ColliderActionTestClaim,
+				Thought:  "Verify local quadratic core section s1(x) = 0.5*x^2, s1'(-1)=-1, s1'(1)=1, s1(+-1)=0.5.",
+				Conclude: true,
+				PythonScript: `s1 = lambda x: 0.5 * x * x
+ds1 = lambda x: x
+assert abs(s1(-1.0) - 0.5) < 1e-15 and abs(s1(1.0) - 0.5) < 1e-15
+assert abs(ds1(-1.0) - (-1.0)) < 1e-15 and abs(ds1(1.0) - 1.0) < 1e-15
+print("VERIFIED: local section s1 on U1=[-1,1]: s1(+-1)=0.5, s1'(+-1)=+-1")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindSheafPatch && strings.Contains(b.Title, "U2_affine_tails"):
+			return ColliderProposal{
+				Action:   ColliderActionTestClaim,
+				Thought:  "Verify local affine tail section s2(x) = |x| - 0.5, s2'(-1)=-1, s2'(1)=1, s2(+-1)=0.5.",
+				Conclude: true,
+				PythonScript: `s2 = lambda x: abs(x) - 0.5
+ds2 = lambda x: 1.0 if x > 0 else -1.0
+assert abs(s2(-1.0) - 0.5) < 1e-15 and abs(s2(1.0) - 0.5) < 1e-15
+assert abs(ds2(-1.0) - (-1.0)) < 1e-15 and abs(ds2(1.0) - 1.0) < 1e-15
+print("VERIFIED: local section s2 on U2=(|x|>=1): s2(+-1)=0.5, s2'(+-1)=+-1")
+`,
+			}, ColliderUsage{}, nil
+
+		case b.Kind == BranchKindSheafGluing:
+			return ColliderProposal{
+				Action:   ColliderActionGlueSheaf,
+				Thought:  "Verify Cech restriction C^1 value and derivative agreement s1 == s2 and ds1 == ds2 on U1 \\cap U2 = {-1, +1}.",
+				Conclude: true,
+				PythonScript: `for x in (-1.0, 1.0):
+    s1, ds1 = 0.5 * x * x, x
+    s2, ds2 = abs(x) - 0.5, (1.0 if x > 0 else -1.0)
+    assert abs(s1 - s2) < 1e-15 and abs(ds1 - ds2) < 1e-15
+print("SHEAF_GLUED_GLOBAL: C^1 Huber section glued across U1 \\cap U2 = {-1, +1}")
+`,
+			}, ColliderUsage{}, nil
+
 		default:
 			return ColliderProposal{
 				Action:  ColliderActionThink,
@@ -566,7 +752,33 @@ print("VERIFIED: Spliced 3-to-1 continuous zigzag preserves L^1 Lebesgue pullbac
 		return sum, err
 	}
 
-	rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 25})
+	// Seed Higher-Categorical Simplicial Chain (\Lambda^2_1 -> \Delta^2) & Sheaf Cover Gluing (\mathcal{F}(\mathcal{U})):
+	_, err = col.SeedProblem(
+		"Simplicial Leg 1: Log-Odds Coordinate Chart",
+		"Verify 1-cell morphism f: PosOdds -> RealLine via log(x) and emit typed 0-cell endpoints.",
+		0.95,
+	)
+	if err != nil {
+		return sum, err
+	}
+	_, err = col.SeedProblem(
+		"Simplicial Leg 2: Logistic Sigmoid Compression",
+		"Verify 1-cell morphism g: RealLine -> OpenUnitInterval via 1/(1+exp(-z)) so the 2-horn filler synthesizes g o f(x) = x/(1+x).",
+		0.94,
+	)
+	if err != nil {
+		return sum, err
+	}
+	_, err = col.SeedProblem(
+		"Sheaf Cover: Global C^1 Huber Penalty Envelope",
+		"Decompose C^1 Huber loss verification on R into quadratic core [-1,1] and affine tails |x|>=1, then glue on boundary overlap |x|=1.",
+		0.92,
+	)
+	if err != nil {
+		return sum, err
+	}
+
+	rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 40})
 	if err != nil {
 		return sum, err
 	}
