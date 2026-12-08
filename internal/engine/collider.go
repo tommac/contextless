@@ -1538,8 +1538,9 @@ func (c *Collider) recordYieldAndCollideLocked(
 		return nil, err
 	}
 
-	// Load bipartite token graph across all synapses for 1-hop IDF + 2-hop PPR.
-	tokRows, err := c.DB.Query(`SELECT synapse_id, token FROM synapse_tokens`)
+	// Load bipartite token graph across all synapses for 1-hop IDF + 2-hop PPR
+	// (ORDER BY ensures deterministic traversal independent of row insertion order).
+	tokRows, err := c.DB.Query(`SELECT synapse_id, token FROM synapse_tokens ORDER BY synapse_id ASC, token ASC`)
 	if err != nil {
 		return nil, err
 	}
@@ -1560,37 +1561,19 @@ func (c *Collider) recordYieldAndCollideLocked(
 	if totalSyns < 1 {
 		totalSyns = 1
 	}
+	// Self-discovered scale-invariant rarity cap (Mac mini 2D Sheaf U2/U3 run):
+	// smoothly scales 2-hop rarity ceiling with corpus size (6 at N<=75, 24 at N=300)
+	// while blocking high-df endpoint noise and wide (>14-token) chatter hubs.
+	rareLimit := maxInt(6, int(math.Ceil(0.08*totalSyns)))
 	idf := func(tok string) float64 {
 		df := float64(len(tokToSyns[tok]))
 		return math.Log(1.0 + (totalSyns+1.0)/(df+0.5))
 	}
 
-	// Compute token mass vector from yieldSyn: 1-hop direct tokens + 2-hop PPR propagation
-	// through intermediate synapses (bridging zero-direct-overlap terminologies).
 	yieldToks := synToToks[yieldSyn.ID]
-	tokMass := map[string]float64{}
 	directSet := map[string]bool{}
 	for _, t := range yieldToks {
 		directSet[t] = true
-		tokMass[t] += idf(t)
-	}
-	// 2-hop bipartite random walk: yieldSyn -> tok1 -> midSyn -> tok2
-	for _, t1 := range yieldToks {
-		df1 := len(tokToSyns[t1])
-		if df1 > 6 {
-			continue // restrict bridge hops to rare / high-specificity tokens
-		}
-		for _, midSyn := range tokToSyns[t1] {
-			if midSyn == yieldSyn.ID {
-				continue
-			}
-			for _, t2 := range synToToks[midSyn] {
-				if !directSet[t2] {
-					degNorm := math.Sqrt(float64(maxInt(1, len(synToToks[midSyn]))))
-					tokMass[t2] += 0.65 * idf(t1) * idf(t2) / degNorm
-				}
-			}
-		}
 	}
 
 	// Inspect unresolved NEED synapses on non-refuted branches outside donorBranch itself.
@@ -1598,7 +1581,8 @@ func (c *Collider) recordYieldAndCollideLocked(
 		`SELECT s.id, s.branch_id, s.turn_id, s.turn_seq, s.turn_sha256, s.statement, s.structural_tags
 		 FROM synapses s
 		 JOIN branches b ON b.id = s.branch_id
-		 WHERE s.kind = 'need' AND s.resolved_by = '' AND b.status IN ('parked_obstruction', 'active')`,
+		 WHERE s.kind = 'need' AND s.resolved_by = '' AND b.status IN ('parked_obstruction', 'active')
+		 ORDER BY s.id ASC`,
 	)
 	if err != nil {
 		return nil, err
@@ -1631,6 +1615,35 @@ func (c *Collider) recordYieldAndCollideLocked(
 		nToks := synToToks[nc.syn.ID]
 		if len(nToks) == 0 {
 			continue
+		}
+
+		// Compute target-specific token mass excluding `nc.syn.ID` from acting as its
+		// own 2-hop intermediary `midSyn` (prevents 1-token overlap self-laundering).
+		tokMass := make(map[string]float64, len(yieldToks)+8)
+		for _, t := range yieldToks {
+			tokMass[t] = idf(t)
+		}
+		for _, t1 := range yieldToks {
+			if len(tokToSyns[t1]) > rareLimit {
+				continue
+			}
+			for _, midSyn := range tokToSyns[t1] {
+				if midSyn == yieldSyn.ID || midSyn == nc.syn.ID {
+					continue
+				}
+				midToks := synToToks[midSyn]
+				if len(midToks) > 14 {
+					continue // suppress wide chatter-hub intermediaries
+				}
+				degNorm := math.Sqrt(float64(maxInt(1, len(midToks))))
+				for _, t2 := range midToks {
+					if directSet[t2] || len(tokToSyns[t2]) > rareLimit {
+						continue
+					}
+					add := 0.65 * idf(t1) * idf(t2) / degNorm
+					tokMass[t2] = math.Min(idf(t2), tokMass[t2]+add)
+				}
+			}
 		}
 		var sharedScore float64
 		var weights []float64

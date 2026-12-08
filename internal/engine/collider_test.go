@@ -775,3 +775,72 @@ func TestColliderFunctorialHigherCellFalsificationCascade(t *testing.T) {
 		t.Fatalf("expected 2-simplex cell to cascade to refuted, got %+v", sh.Cells2)
 	}
 }
+
+func TestColliderSelfDiscoveredSynapseScorerUpgrades(t *testing.T) {
+	cfg := config.Default()
+	cfg.Root = t.TempDir()
+	cfg.Sandbox = false
+
+	col, err := OpenOrCreateCollider(cfg, "self_discovered_v2", ColliderOptions{Patience: 4, PacketBudget: 1200})
+	if err != nil {
+		t.Fatalf("OpenOrCreateCollider: %v", err)
+	}
+	defer col.Close()
+
+	// 1. Target-need self-laundering trap: sharing ONLY 1 atomic token ("alpha") with a
+	// 3-token parked NEED ("alpha beta gamma") without any external intermediary MUST NOT
+	// launder `need` itself as `midSyn` to manufacture fake 2hop:beta / 2hop:gamma bridges!
+	_, _ = col.SeedProblem("Self-Laundering Trap Need", "Test 1-token overlap immunity.", 1.5)
+	// 2. Wide chatter hub trap: 18-token chatter intermediate MUST NOT manufacture a false 2-hop collision!
+	_, _ = col.SeedProblem("Wide Hub Trap Need", "Test wide-hub noise suppression.", 1.4)
+	_, _ = col.SeedProblem("Wide Chatter Hub Mid", "Noisy wide intermediate.", 1.3)
+	// 3. Donor emitting "alpha zeta rarehubentry".
+	_, _ = col.SeedProblem("Trap Donor", "Emit single-overlap and wide-hub tokens.", 1.1)
+
+	thinker := ColliderThinkerFunc(func(_ context.Context, brief ColliderBrief) (ColliderProposal, ColliderUsage, error) {
+		switch brief.Branch.Title {
+		case "Self-Laundering Trap Need":
+			return ColliderProposal{
+				Action:         ColliderActionParkObstruction,
+				Thought:        "Park 3-token need sharing only alpha with donor.",
+				NeedStatement:  "alpha beta gamma",
+				StructuralTags: "alpha beta gamma",
+			}, ColliderUsage{}, nil
+		case "Wide Hub Trap Need":
+			return ColliderProposal{
+				Action:         ColliderActionParkObstruction,
+				Thought:        "Park 2-token need connected only via an 18-token noisy hub.",
+				NeedStatement:  "hubtargetone hubtargettwo",
+				StructuralTags: "hubtargetone hubtargettwo",
+			}, ColliderUsage{}, nil
+		case "Wide Chatter Hub Mid":
+			return ColliderProposal{
+				Action:         ColliderActionParkObstruction,
+				Thought:        "Noisy 18-token chatter branch.",
+				NeedStatement:  "rarehubentry hubtargetone hubtargettwo chata chatb chatc chatd chate chatf chatg chath chati chatj chatk chatl chatm chatn chato",
+				StructuralTags: "rarehubentry",
+			}, ColliderUsage{}, nil
+		case "Trap Donor":
+			return ColliderProposal{
+				Action:         ColliderActionTestClaim,
+				Thought:        "Emit verified yield touching only 1 token of Trap Need 1 and only the wide hub for Trap Need 2.",
+				Conclude:       true,
+				YieldStatement: "alpha zeta rarehubentry",
+				StructuralTags: "alpha zeta rarehubentry",
+				PythonScript:   "print('VERIFIED: trap donor')",
+			}, ColliderUsage{}, nil
+		default:
+			return ColliderProposal{Action: ColliderActionThink, Thought: "noop"}, ColliderUsage{}, nil
+		}
+	})
+
+	rep, err := col.Run(context.Background(), thinker, ColliderRunOptions{MaxSteps: 10})
+	if err != nil {
+		t.Fatalf("col.Run: %v", err)
+	}
+	for _, c := range rep.Status.Collisions {
+		if c.NeedBranchID == "b001" || c.NeedBranchID == "b002" {
+			t.Fatalf("expected 0 false-positive collisions on self-laundering or wide-hub traps, got %+v", c)
+		}
+	}
+}
