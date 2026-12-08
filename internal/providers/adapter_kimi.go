@@ -115,6 +115,13 @@ func (KimiAdapter) ParseEvent(line []byte) (Event, bool) {
 		}
 		return ev, true
 	}
+	if str(m, "role") == "assistant" {
+		if txt, ok := m["content"].(string); ok && txt != "" {
+			ev.Kind = KindText
+			ev.Message = txt
+			return ev, true
+		}
+	}
 	if c := findObject(m, func(o map[string]any) bool {
 		return str(o, "sessionUpdate", "type") == "agent_message_chunk"
 	}); c != nil {

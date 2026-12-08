@@ -48,6 +48,9 @@ def verify_gemini_carbon_host() -> tuple[bool, str]:
 
 
 def verify_kimi_k31_pro_host() -> tuple[bool, str]:
+    kimi_bin = Path.home() / ".kimi-code" / "bin" / "kimi"
+    if not kimi_bin.exists():
+        return False, f"BLOCKER: Kimi binary not found at {kimi_bin}"
     cfg = Path.home() / ".kimi-code" / "config.toml"
     if not cfg.exists():
         return False, "BLOCKER: ~/.kimi-code/config.toml not found on this host"
@@ -58,7 +61,94 @@ def verify_kimi_k31_pro_host() -> tuple[bool, str]:
             "BLOCKER: ~/.kimi-code/config.toml does not define verified k3.1-pro on this host; "
             "refusing silent fallback to k3 per Mac mini policy",
         )
-    return True, "kimi/kimi-code/k3.1-pro/high"
+    return True, str(kimi_bin)
+
+
+TOOL_FREE_AGENT_MD = """---
+name: cx-collider-tool-free-thinker
+description: Tool-free proposal thinker for ContextlessAI Thought Collider
+tools: []
+subagents: []
+---
+
+You are a tool-free mathematical and systems discovery proposer inside ContextlessAI Thought Collider.
+Do not attempt to call tools, browse, or access files. Output ONLY a single valid JSON object matching the requested ColliderProposal schema.
+"""
+
+
+def run_tool_free_kimi_k31_pro_stdin() -> int:
+    """Strict, tool-free Kimi K3.1 PRO stdin->stdout wrapper following Mac mini policy."""
+    ok, info = verify_kimi_k31_pro_host()
+    if not ok:
+        print(info, file=sys.stderr)
+        return 3
+    prompt = sys.stdin.read()
+    if not prompt or len(prompt.encode("utf-8")) > 64 * 1024:
+        print("invalid prompt length", file=sys.stderr)
+        return 2
+
+    empty_skills = Path("/private/var/empty") if Path("/private/var/empty").is_dir() else Path(tempfile.gettempdir())
+    prev_umask = os.umask(0o077)
+    agent_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="cx-kimi-agent-", suffix=".md", delete=False) as fh:
+            fh.write(TOOL_FREE_AGENT_MD.encode("utf-8"))
+            agent_path = Path(fh.name)
+        env = {
+            "HOME": str(Path.home()),
+            "USER": os.environ.get("USER", ""),
+            "LOGNAME": os.environ.get("LOGNAME", ""),
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "LANG": "en_US.UTF-8",
+            "TERM": "dumb",
+            "NO_COLOR": "1",
+        }
+        proc = subprocess.run(
+            [
+                info,
+                "--agent-file", str(agent_path),
+                "--skills-dir", str(empty_skills),
+                "-m", "kimi-code/k3.1-pro",
+                "--output-format", "stream-json",
+                "--prompt", prompt,
+            ],
+            cwd=str(empty_skills),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=90,
+            start_new_session=True,
+        )
+        if proc.returncode != 0:
+            print(f"kimi exited {proc.returncode}: {proc.stderr.strip()}", file=sys.stderr)
+            return 1
+
+        response: str | None = None
+        for idx, raw in enumerate(proc.stdout.splitlines(), 1):
+            line = raw.strip()
+            if not line:
+                continue
+            ev = json.loads(line)
+            role, etype = ev.get("role"), ev.get("type")
+            if role == "meta" and etype in ("system.version", "session.resume_hint"):
+                continue
+            if role == "assistant" and etype is None and isinstance(ev.get("content"), str):
+                response = ev["content"]
+                continue
+            print(f"disallowed Kimi stream event at line {idx}: role={role!r} type={etype!r}", file=sys.stderr)
+            return 1
+
+        if not response:
+            print("empty assistant response from Kimi stream", file=sys.stderr)
+            return 1
+        sys.stdout.write(response)
+        sys.stdout.flush()
+        return 0
+    finally:
+        os.umask(prev_umask)
+        if agent_path is not None:
+            agent_path.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -71,7 +161,11 @@ def main() -> int:
     ap.add_argument("--wall-seconds", type=int, default=900, help="Hard wall-clock budget in seconds")
     ap.add_argument("--max-steps", type=int, default=12, help="Bounded thinking step cap")
     ap.add_argument("--max-tokens", type=int, default=40000, help="Bounded total token cap")
+    ap.add_argument("--kimi-thinker-stdin", action="store_true", help="Internal tool-free Kimi K3.1 PRO stdin->stdout wrapper")
     args = ap.parse_args()
+
+    if args.kimi_thinker_stdin:
+        return run_tool_free_kimi_k31_pro_stdin()
 
     t0 = time.monotonic()
     if not args.cx.exists():
@@ -125,7 +219,8 @@ def main() -> int:
             if not ok:
                 print(info, file=sys.stderr)
                 return 3
-            thinker_flags = ["-profile", info]
+            thinker_cmd = f"{sys.executable} {Path(__file__).resolve()} --kimi-thinker-stdin"
+            thinker_flags = ["-cmd-thinker", thinker_cmd]
         else:
             thinker_flags = ["-endpoint", args.endpoint, "-model", args.model]
 
