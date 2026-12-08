@@ -89,7 +89,7 @@ func (ct CommandColliderThinker) Propose(ctx context.Context, brief ColliderBrie
 	}
 	timeout := ct.Timeout
 	if timeout <= 0 {
-		timeout = 180 * time.Second
+		timeout = 420 * time.Second
 	}
 	tmpDir, err := os.MkdirTemp("", "cx-collider-cmd-*")
 	if err != nil {
