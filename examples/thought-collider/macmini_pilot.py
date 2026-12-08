@@ -117,7 +117,7 @@ def run_tool_free_kimi_k31_pro_stdin() -> int:
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=90,
+            timeout=180,
             start_new_session=True,
         )
         if proc.returncode != 0:

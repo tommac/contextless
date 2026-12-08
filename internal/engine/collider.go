@@ -1959,7 +1959,8 @@ func (t OpenAICompatibleThinker) Propose(ctx context.Context, brief ColliderBrie
 }
 
 // ParseColliderProposalJSON extracts a ColliderProposal JSON object even if a
-// small local model wraps it in Markdown code fences.
+// model wraps it in Markdown code fences or emits unescaped LaTeX backslashes
+// (e.g. \cap, \in, \Delta) or literal newlines inside JSON string literals.
 func ParseColliderProposalJSON(raw string) (ColliderProposal, error) {
 	s := strings.TrimSpace(raw)
 	if strings.HasPrefix(s, "```") {
@@ -1970,15 +1971,85 @@ func ParseColliderProposalJSON(raw string) (ColliderProposal, error) {
 		s = strings.TrimSpace(s)
 	}
 	var prop ColliderProposal
-	if err := json.Unmarshal([]byte(s), &prop); err == nil && prop.Action != "" {
-		return prop, nil
-	}
-	start := strings.IndexByte(s, '{')
-	end := strings.LastIndexByte(s, '}')
-	if start >= 0 && end > start {
-		if err := json.Unmarshal([]byte(s[start:end+1]), &prop); err == nil && prop.Action != "" {
+	for _, candidate := range []string{s, repairLLMJSON(s)} {
+		if err := json.Unmarshal([]byte(candidate), &prop); err == nil && prop.Action != "" {
 			return prop, nil
+		}
+		start := strings.IndexByte(candidate, '{')
+		end := strings.LastIndexByte(candidate, '}')
+		if start >= 0 && end > start {
+			if err := json.Unmarshal([]byte(candidate[start:end+1]), &prop); err == nil && prop.Action != "" {
+				return prop, nil
+			}
 		}
 	}
 	return ColliderProposal{}, fmt.Errorf("collider: could not parse ColliderProposal JSON from output (%s)", oneLine(raw, 160))
+}
+
+// repairLLMJSON escapes invalid backslash sequences (e.g. LaTeX \cap, \le, \in)
+// and raw control newlines/tabs inside JSON string literals without altering
+// valid JSON escapes (\", \\, \/, \b, \f, \n, \r, \t, \uXXXX).
+func repairLLMJSON(s string) string {
+	var out strings.Builder
+	out.Grow(len(s) + 32)
+	inStr := false
+	for i := 0; i < len(s); i++ {
+		ch := s[i]
+		if !inStr {
+			if ch == '"' {
+				inStr = true
+			}
+			out.WriteByte(ch)
+			continue
+		}
+		switch ch {
+		case '"':
+			inStr = false
+			out.WriteByte(ch)
+		case '\\':
+			if i+1 >= len(s) {
+				out.WriteString(`\\`)
+				continue
+			}
+			nxt := s[i+1]
+			switch nxt {
+			case '"', '\\', '/', 'b', 'f', 'n', 'r', 't':
+				out.WriteByte('\\')
+				out.WriteByte(nxt)
+				i++
+			case 'u':
+				if i+5 < len(s) && isHex4(s[i+2:i+6]) {
+					out.WriteString(s[i : i+6])
+					i += 5
+				} else {
+					out.WriteString(`\\`)
+				}
+			default:
+				// Unescaped LaTeX/Python backslash inside JSON string (e.g. \cap, \in, \'):
+				out.WriteString(`\\`)
+			}
+		case '\n':
+			out.WriteString(`\n`)
+		case '\r':
+			out.WriteString(`\r`)
+		case '\t':
+			out.WriteString(`\t`)
+		default:
+			out.WriteByte(ch)
+		}
+	}
+	return out.String()
+}
+
+func isHex4(h string) bool {
+	if len(h) != 4 {
+		return false
+	}
+	for i := 0; i < 4; i++ {
+		c := h[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return false
+		}
+	}
+	return true
 }

@@ -245,6 +245,11 @@ func TestColliderRealityGateTimeoutAndOpenAICompatibleEndpoint(t *testing.T) {
 	if prop, _, err := okCmd.Propose(context.Background(), ColliderBrief{Prompt: "hello"}); err != nil || prop.Action != ColliderActionTestClaim {
 		t.Fatalf("expected CommandColliderThinker success, got prop=%+v err=%v", prop, err)
 	}
+	// Verify repairLLMJSON handles unescaped LaTeX backslashes (\cap, \in) and literal newlines inside JSON strings.
+	latexJSON := "{\"action\":\"test_claim\",\"thought\":\"Check x \\in U_1 \\cap U_2\",\"conclude\":true,\"python_script\":\"x = 1\nprint('VERIFIED: ok')\"}"
+	if prop, err := ParseColliderProposalJSON(latexJSON); err != nil || !strings.Contains(prop.Thought, `\cap`) || !strings.Contains(prop.PythonScript, "print") {
+		t.Fatalf("expected ParseColliderProposalJSON LaTeX/newline repair to succeed, got prop=%+v err=%v", prop, err)
+	}
 
 	// 2. Mock local Mac mini Ollama/MLX OpenAI-compatible HTTP server + Reality Gate timeout check.
 	callCount := 0
