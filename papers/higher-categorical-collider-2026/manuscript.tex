@@ -1,0 +1,271 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,breaklinks=true]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\sloppy
+
+\title{\textbf{Beyond Reasoning Graphs: Relational 2-Cells, Sheaf Overlap Gluing, and Falsification Cascades for Multi-Timeline Agent Discovery}}
+
+\author{Tom Maciejewski\\
+\small Independent Researcher \quad ORCID: \href{https://orcid.org/0009-0004-5702-5302}{0009-0004-5702-5302}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Structured language-model reasoning architectures typically organize intermediate states as linear chains (0D), search trees, or pairwise directed graphs (1D). While 1D graphs record pairwise transitions and retrieval links between subproblems, they flatten three higher-dimensional compatibility obligations: (i) multi-hop boundary coherence across chains of verified transformations $A \xrightarrow{f} B \xrightarrow{g} C$, (ii) commutativity or explicit commutator defects $[\alpha, \beta] \neq 0$ between concurrent sibling transformations sharing an origin, and (iii) local-to-global restriction agreement across pairwise intersections $U_i \cap U_j$ when a problem is decomposed into regime patches $\{U_1, \dots, U_k\}$. Motivated by applied category theory and Mirco A.\ Mannucci's December 2026 call for a ``periodic table of computational shapes,'' we introduce \texttt{cx collider}, a falsification-driven 2D higher-categorical discovery engine implemented in Go and SQLite on top of \texttt{ContextlessAI} (\texttt{cx}).
+
+\texttt{cx collider} pairs snapshot-isolated \texttt{-as-of} Git-vault dilemma forks (\texttt{+C} constructive vs.\ \texttt{-C} red-team falsifier), an isolated \texttt{python3 -I -B} Reality Gate logging raw tool tracebacks into Porter-stemmed \texttt{events\_fts}, and SHA-256 watched-receipt falsification cascades with four relational 2D geometric SQL views: inner simplicial 2-horns (\texttt{open\_horns\_v}, $\Lambda^2_1 \to \Delta^2$) with cross-step endpoint deduplication reducing associative parenthesizations from Catalan $\mathcal{O}(4^k)$ to exact $\binom{k}{2}$, cubical 2-squares (\texttt{open\_squares\_v}, $\square$), globular parallel 2-cells (\texttt{open\_globes\_v}, $\mathbb{G}_2$), and sheaf overlap covers (\texttt{open\_sheaf\_covers\_v}, $\mathcal{F}(\mathcal{U})$). Across an 8-suite multi-domain benchmark under an identical step-proposal model, 0D sequential reasoning solves $0/8$ suites, 1D graph-only \texttt{cx collider -no-hyper} solves $4/8$ (all four 1D pairwise splices, $0/4$ higher-dimensional suites), and 2D \texttt{cx collider} solves $8/8$ (mean $8.5$ steps/suite, certifying $11$ 1-cells, $5$ 2-cells, and $1$ glued sheaf). In a live un-hinted recursive self-improvement experiment on an Apple M4 Mac mini using tool-free \texttt{kimi-code/k3.1-pro}, a 0D single-shot call ($256.8\,\text{s}$) emits an unvalidated regular expression that crashes on Python import ($0/7$; $4/7$ after manual syntax repair), whereas a 12-step 2D \texttt{cx collider} run discovers four bugs in its own 2-hop Personalized PageRank scorer via \texttt{-C} counterexamples, self-heals failed assertions via \texttt{events\_fts}, detects a genuine \v{C}ech overlap obstruction on Step 12 where all $3/3$ local patches passed individually, and yields an integrated production upgrade scoring $7/7$ vs.\ pre-upgrade $3/7$.
+\end{abstract}
+
+\paragraph{Plain-Language Summary.}
+Most AI problem-solving frameworks organize thoughts as a single chat thread, a branching tree, or a flat network of pairwise links. Flat networks can note that step A connects to step B and step B connects to step C, or that three sub-agents each passed their own local unit tests, without checking whether step A's output actually satisfies step B's assumptions when chained with step C, whether two concurrent edits conflict when applied in opposite orders, or whether three locally passing sub-agent patches disagree at the exact seam where their cases overlap. We encode four two-dimensional geometric checks---triangles for multi-step chains, squares for order-independence, parallel bridges for alternative solvers, and patch-gluing checks for multi-case splits---directly as SQLite database views backed by isolated Python test execution and automatic invalidation when a red-team branch finds a counterexample. Tested on its own retrieval math on a local Apple M4 Mac mini, a standard one-shot AI prompt produced code that crashed immediately on startup, whereas the two-dimensional engine caught a seam mismatch that three individually passing patches missed and produced a verified upgrade now running in production.
+
+\section{Introduction and Related Work}
+\label{sec:intro}
+
+Inference-time reasoning architectures for large language models have progressed from sequential scratchpads and interleaved tool execution (\texttt{ReAct} \cite{yao2023react}, \texttt{Reflexion} \cite{shinn2023reflexion}) to branching tree search (\emph{Tree of Thoughts} \cite{yao2023tot}), directed acyclic or cyclic reasoning graphs (\emph{Graph of Thoughts} \cite{besta2024got}), and evolutionary program-verified search (\emph{FunSearch} \cite{romeraparedes2024funsearch}). Concurrently, long-horizon agent memory systems have introduced provenance-tracked invalidation lattices (\texttt{PACMI} \cite{wang2026pacmi}), bipartite Personalized PageRank retrieval (\texttt{HippoRAG} \cite{gutierrez2024hipporag}), and snapshot-isolated bi-stream turn-and-event archives with watched SHA-256 receipts (\texttt{ContextlessAI} \cite{certxiv_2612_00022v2,certxiv_2612_00048v1}).
+
+Despite these advances, existing multi-branch reasoning ledgers remain \emph{one-dimensional} in a precise mathematical sense: they represent states or documents as vertices ($0$-cells) and pairwise transitions, citations, or subagent dependencies as directed edges ($1$-cells). On July 15, 2012, Mirco A.\ Mannucci posed a foundational question on MathOverflow (\emph{``Higher categories as data structures,''} \url{https://mathoverflow.net/questions/102294/higher-categories-as-data-structures}), asking whether higher categories could serve as practical data models for multidimensional information. In a December 6, 2026 follow-up essay (\emph{``Beyond Graphs: Higher Categories as the Data Structures of the AI Age,''} \url{https://www.linkedin.com/pulse/beyond-graphs-higher-categories-data-structures-ai-mannucci-ph-d--yezge/}), Mannucci argued that autonomous scientific and engineering workflows require explicit representations of \emph{transformations between transformations}, proposing a ``periodic table of computational shapes''---simplicial ($\Delta$), cubical ($\square$), globular ($\mathbb{G}$), and local-to-global sheaf structures---rather than forcing every workflow into flat graphs or untractable $\infty$-categorical abstractions.
+
+Bridging theoretical higher category theory and practical agent engineering draws on four research threads:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Categorical databases and attributed $\mathcal{C}$-sets.} Spivak \cite{spivak2012functorial} established functorial data migration over database schemas modeled as finitely presented categories, and Patterson et al.\ \cite{patterson2022categorical} demonstrated in AlgebraicJulia/\texttt{Catlab} that attributed $\mathcal{C}$-sets (copresheaves into \textbf{Set} equipped with data attributes) map directly onto high-performance columnar/relational tables. This duality implies that finite cellular shapes need not incur symbolic proof-assistant overhead: $0$-cells, $1$-cells, and $2$-cells can be represented natively as indexed relational tables whose unfilled boundary configurations are declarative SQL join-and-anti-join views.
+  \item \textbf{Quasi-categories, polygraphs, and computational rewriting.} In Joyal's quasi-categorical model \cite{joyal2002quasicategories}, inner horn-filling ($\Lambda^n_k \to \Delta^n$ for $0 < k < n$) formalizes coherent composition of composable morphisms, while Burroni, Guiraud, Malbos, and collaborators developed polygraphs as higher-dimensional rewriting systems with explicit globular $2$-cells between parallel derivations \cite{ara2023polygraphs}. In software and mathematical synthesis, however, composition is frequently \emph{obstructed}: $f : A \to B$ and $g : B \to C$ may each pass isolated unit tests while $f$'s postcondition violates $g$'s implicit guard at $B$. An operational agent ledger must therefore represent both \emph{coherent $2$-simplices} and \emph{certified boundary obstructions}.
+  \item \textbf{Sheaves, \v{C}ech overlap obstructions, and topological/categorical learning.} In sheaf theory \cite{maclane1992sheaves} and cellular sheaf signal processing \cite{hansen2019cellular}, local sections $\{s_i \in \mathcal{F}(U_i)\}$ glue to a global section $s \in \mathcal{F}(\bigcup_i U_i)$ iff their restrictions agree on every pairwise overlap, $s_i|_{U_i \cap U_j} = s_j|_{U_i \cap U_j}$; failure of gluing is measured by \v{C}ech cohomology obstructions. While topological deep learning \cite{hajij2023topological} and categorical deep learning \cite{gavranovic2024categorical} lift neural message passing to simplicial and cellular complexes, multi-agent LLM orchestration still predominantly uses ``divide-and-conquer'' fan-out without automated overlap-restriction verification.
+  \item \textbf{Temporal databases, provenance, and incremental view maintenance.} Transaction-time isolation \cite{snodgrass1985temporal}, why-/where-provenance \cite{buneman2001where}, and algebraic incremental view maintenance \cite{budiu2025dbsp} motivate maintaining derived relational views over append-only logs. When combined with executable verification, refuting an upstream assumption must invalidate not only direct $1$-cells, but also transitively composed $1$-cells, $2$-cells, and glued sheaf covers.
+\end{enumerate}
+
+\paragraph{Contributions and Scope.}
+We make four bounded, machine-verifiable contributions inside \texttt{ContextlessAI} (\texttt{cx collider}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.15em]
+  \item \textbf{1D Falsification-Driven Multi-Timeline Spine (Section~\ref{sec:spine1d}):} Snapshot-isolated \texttt{-as-of} Git-vault dilemma forks (\texttt{+C}/\texttt{-C}), an isolated \texttt{python3 -I -B} Reality Gate writing raw commands and tracebacks to \texttt{events\_fts}, reactive SHA-256 watched-receipt falsification cascades, a $k$-miss patience pruning lease, and a 1-hop IDF + 2-hop bipartite Personalized PageRank \texttt{NEED}/\texttt{YIELD} synapse collider.
+  \item \textbf{2D Relational Hyperdata Engine and Quadratic Horn-Filling Bound (Section~\ref{sec:hyper2d}):} A relational schema (\texttt{cells\_0}, \texttt{cells\_1}, \texttt{cells\_2}, \texttt{sheaf\_covers}, \texttt{sheaf\_patches}, \texttt{morph\_needs}, \texttt{agenda\_dispatches}) and four SQL views (\texttt{open\_horns\_v}, \texttt{open\_squares\_v}, \texttt{open\_globes\_v}, \texttt{open\_sheaf\_covers\_v}) that autonomously schedule $2$-cell completion branches at \$0 LLM agenda cost, with cross-step composite-endpoint deduplication reducing $k$-hop simplicial horn dispatches from Catalan $C_{k-1} = \frac{1}{k}\binom{2k-2}{k-1}$ to exact $\binom{k}{2}$, plus fixed-point functorial falsification cascades across dimensions 1 and 2.
+  \item \textbf{Controlled 8-Suite 3-Way Architectural Ablation (Section~\ref{sec:bench8}):} Across $8$ multi-constraint discovery suites spanning functional analysis, combinatorics, lock-free concurrency, temporal SQL, unitary Cayley integrators, CRDT commutators, hybrid Lyapunov functions, and spectral PDE solvers, we isolate exact dimensional separation under a shared proposal server: 0D sequential solves $0/8$, 1D \texttt{cx collider -no-hyper} solves $4/8$, and 2D \texttt{cx collider} solves $8/8$.
+  \item \textbf{Live Recursive Self-Improvement and \v{C}ech Obstruction Detection on Apple Silicon (Section~\ref{sec:selfimprove}):} Running tool-free \texttt{kimi-code/k3.1-pro} live on an Apple M4 Mac mini against \texttt{cx collider}'s own verbatim 2-hop PPR synapse scorer, 2D \texttt{cx collider} uncovers four real scoring defects, detects a genuine \v{C}ech overlap obstruction on Step 12 after all $3/3$ local regime patches pass individually, and yields an integrated production scorer improving independent stress-suite accuracy from $3/7 \to 7/7$ (vs.\ $0/7$ import crash for raw 0D single-shot and $4/7$ after manual regex repair). All artifacts are audited offline by a zero-write, zero-network \texttt{TCB-2} verifier (\texttt{verify\_higher\_collider.py}, Section~\ref{sec:repro}).
+\end{enumerate}
+
+\section{1D Falsification-Driven Multi-Timeline Spine}
+\label{sec:spine1d}
+
+Before introducing $2$-cells, an autonomous reasoning engine operating over small or frontier models must prevent three 1D pathologies: cross-branch context contamination, unverified prose drift, and wasted compute on children of falsified premises. In \texttt{internal/engine/collider.go}, a collider instance $\mathcal{M}$ maintains an isolated \texttt{ContextlessAI} Git vault $\mathcal{V}_b = (\mathcal{T}_b, \mathcal{E}_b)$ for every branch $b \in \mathcal{B}$, coordinated by a single WAL-mode SQLite ledger \texttt{collider.db}:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Counterfactual dilemma branching (\texttt{fork\_dilemma}).} When branch $b$ at turn sequence $u_0$ encounters an unresolved proposition $\alpha$ (normalized to canonical key \texttt{assumption\_$\alpha$}), \texttt{cx collider} invokes physical snapshot fork \texttt{ForkWorkspace(-as-of $u_0$)} \cite{certxiv_2612_00048v1} to create two sibling vaults: a constructive branch $b^+$ assuming $\texttt{assumption\_}\alpha = \texttt{true}$ with dependency set $D(b^+) = D(b) \cup \{\texttt{assumption\_}\alpha\}$ and a cryptographic SHA-256 watched receipt $\rho(b^+)$ bound to predicate $(\texttt{assumption\_}\alpha = \texttt{true})$, and an adversarial red-team branch $b^-$ tasked exclusively with constructing an executable counterexample, scheduled with priority boost $\pi(b^-) = \pi(b) + 0.25$ so cheap refutation precedes deep constructive expansion.
+  \item \textbf{Executable Reality Gate and \texttt{events\_fts} feedback.} Candidate claims (\texttt{test\_claim}) and counterexample searches (\texttt{falsify}) execute in an isolated temporary directory via \texttt{python3 -I -B} under a sanitized environment and hard per-step wall-clock timeout $\tau_{\text{gate}}$ (default $5\,\text{s}$, exit code $124$ on timeout). Both the raw script and stdout/stderr traceback are appended as structured L2 events (\texttt{RealityGatePython}) to $\mathcal{E}_b$ and indexed into Porter-stemmed \texttt{events\_fts}. Whenever a step runs, \texttt{DryPacket} compiles a ranked verbatim evidence brief bounded by budget $B \le 1{,}200$ tokens, surfacing prior \texttt{RealityGatePython} error tracebacks so subsequent steps repair concrete assertion failures without context bloat.
+  \item \textbf{Strict patience physics and priority decay.} Let $m(b) \in \mathbb{Z}_{\ge 0}$ denote branch $b$'s consecutive non-verifying step count. Prose-only moves (\texttt{think\_step}), tangent spawns (\texttt{spawn\_tangent}), and failed Reality Gate scripts increment $m(b) \leftarrow m(b) + 1$; only an exit-$0$ Reality Gate execution emitting a recognized verification marker (or a structural fork/park transition) resets $m(b) \leftarrow 0$. Active branches are scheduled by effective priority
+  \begin{equation}
+    \pi_{\text{eff}}(b) \;=\; \pi(b) - 0.30\,m(b),
+  \end{equation}
+  and any active branch reaching $m(b) \ge P$ (default patience $P = 5$) transitions deterministically to \texttt{status = 'pruned'}.
+  \item \textbf{Parked obstructions and 1D bipartite synapse collisions.} A branch blocked on a missing lemma executes \texttt{park\_obstruction}, recording a \texttt{need} synapse in \texttt{synapses}/\texttt{synapses\_fts} and hibernating at $0$ token cost. When a distinct branch $b'$ passes the Reality Gate and emits a script-verified \texttt{yield} synapse $y$, \texttt{cx collider} computes 1-hop inverse document frequency $\operatorname{idf}(t) = \ln\!\bigl(1 + \frac{|\mathcal{S}| + 1}{\operatorname{df}(t) + 0.5}\bigr)$ plus 2-hop $D^{-1/2}$-attenuated bipartite propagation across \texttt{synapse\_tokens}, waking any parked branch $b$ with $\ge 2$ bridge tokens and top-5 normalized score $\ge 0.22$ via a high-priority ($\pi = 2.0$) \texttt{splice} fork carrying $y$'s SHA-256 turn digest and Reality Gate receipt.
+\end{enumerate}
+
+\section{2D Relational Higher-Categorical Hyperdata Engine}
+\label{sec:hyper2d}
+
+Flat 1D \texttt{NEED}/\texttt{YIELD} matching fails whenever discovery requires composing $k \ge 2$ transformations whose intermediate vocabulary does not appear in either endpoint, detecting non-commutativity between two individually valid operations, certifying cross-method equivalence between two parallel solvers that neither stall nor emit a \texttt{NEED}, or verifying boundary compatibility across $k$ local regime patches. In \texttt{internal/engine/collider\_hyper.go}, we operationalize four two-dimensional cellular templates directly in SQLite.
+
+\subsection{Relational Schema as an Attributed Cellular Database}
+
+The hyperdata layer extends \texttt{collider.db} with typed cellular relations:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item \textbf{0-Cells (\texttt{cells\_0}):} Typed domain objects, spaces, or state invariants $X = (\texttt{id}, \texttt{label}, \texttt{invariant\_spec})$.
+  \item \textbf{1-Cells (\texttt{cells\_1}):} Reality-Gate-verified morphisms $f : X \to Y$ carrying $(\texttt{source\_obj}, \texttt{target\_obj}, \texttt{precondition}, \texttt{postcondition})$, upstream assumption dependencies $D(f)$ (\texttt{depends\_on\_json}), constituent parent 1-cells $\operatorname{par}(f)$ (\texttt{parent\_cells\_json}, empty \texttt{[]} for elementary morphisms and $[f_1, f_2]$ for composites), turn provenance $(\texttt{turn\_id}, \texttt{turn\_sha256})$, and validity $\texttt{status} \in \{\texttt{'verified'}, \texttt{'refuted'}\}$.
+  \item \textbf{2-Cells (\texttt{cells\_2}):} Verified two-dimensional witnesses $\sigma$ with $\texttt{shape} \in \{\texttt{'simplex\_2'}, \texttt{'cube\_2'}, \texttt{'globe\_2'}\}$, boundary faces $(\texttt{left\_cell\_id}, \texttt{right\_cell\_id})$, optional synthesized \texttt{composite\_cell\_id}, \texttt{coherence} outcome, Reality Gate \texttt{witness\_statement}, dependency closure $D(\sigma)$, and validity \texttt{status}.
+  \item \textbf{Sheaf Covers and Patches (\texttt{sheaf\_covers}, \texttt{sheaf\_patches}):} A cover $\mathcal{U} = \{U_1, \dots, U_k\}$ launched via \texttt{decompose\_cover} records global endpoints $(X \to Y)$, pairwise/triple overlap specification $\Omega(\mathcal{U})$, and $k \ge 2$ forked \texttt{sheaf\_patch} branches solving local sections $s_i \in \mathcal{F}(U_i)$, together with \texttt{gluing\_branch\_id}, minted \texttt{glued\_cell\_id}, and $\texttt{status} \in \{\texttt{'open'}, \texttt{'gluing'}, \texttt{'glued'}, \texttt{'cohomology\_obstruction'}, \texttt{'refuted'}\}$.
+\end{itemize}
+
+\subsection{Four Declarative Geometric Agenda Views and Quadratic Horn Bound}
+
+Unfilled 2D configurations are detected at \$0 model cost via four SQL views evaluated whenever a 1-cell or sheaf patch verifies (\texttt{scanAndSpawnGeometricAgendaLocked}), guarded by an idempotency table \texttt{agenda\_dispatches(dispatch\_key PRIMARY KEY)}:
+
+\begin{table}[t]
+\centering
+\caption{Periodic table of relational 2D computational shapes implemented in \texttt{cx collider} (\texttt{internal/engine/collider\_hyper.go}). Each SQL view detects an unfilled boundary configuration over verified 1-cells or local patch sections and spawns a dedicated Reality-Gate-verified 2-cell branch.}
+\label{tab:shapes}
+\vspace{0.35em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Geometry & SQL View & Boundary Trigger & Spawned Branch ($\pi$) & Coherent Marker (Mints) & Obstruction Marker \\
+\midrule
+Simplicial ($\Delta^2$) & \texttt{open\_horns\_v} & $A \xrightarrow{f} B \xrightarrow{g} C$ ($\Lambda^2_1$) & \texttt{horn\_filler} ($2.15$) & \texttt{COHERENT\_2\_SIMPLEX} ($g \circ f : A \to C$) & \texttt{BOUNDARY\_OBSTRUCTION} \\
+Cubical ($\square$) & \texttt{open\_squares\_v} & $S_0 \xrightarrow{\alpha} S_1,\; S_0 \xrightarrow{\beta} S_2$ & \texttt{cube\_square} ($1.95$) & \texttt{COMMUTATIVE\_SQUARE} ($S_0 \to S_1 \times_{S_0} S_2$) & \texttt{NON\_COMMUTATIVE\_DEFECT} \\
+Globular ($\mathbb{G}_2$) & \texttt{open\_globes\_v} & $f, g : A \rightrightarrows B$ ($\text{br}(f) \neq \text{br}(g)$) & \texttt{globe\_bridge} ($1.85$) & \texttt{GLOBULAR\_2\_CELL\_VERIFIED} ($\eta : f \Rightarrow g$) & (miss / patience prune) \\
+Sheaf ($\mathcal{F}(\mathcal{U})$) & \texttt{open\_sheaf\_covers\_v} & $\forall i \in \{1..k\},\; s_i \in \mathcal{F}(U_i)$ verified & \texttt{sheaf\_gluing} ($2.25$) & \texttt{SHEAF\_GLUED\_GLOBAL} ($s_{\text{global}} : X \to Y$) & \texttt{CECH\_OVERLAP\_OBSTRUCTION} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{1. Simplicial inner 2-horns ($\Delta^2$) and Catalan blowup prevention.}
+View \texttt{open\_horns\_v} joins verified 1-cells $f : A \to B$ and $g : B \to C$ ($A \neq C$) lacking a verified \texttt{simplex\_2} 2-cell. Left unchecked, transitive composition along an elementary $k$-hop chain $V_0 \xrightarrow{e_1} V_1 \xrightarrow{e_2} \dots \xrightarrow{e_k} V_k$ generates every binary associative parenthesization of $(e_k \circ \dots \circ e_1)$: for a span of length $m \ge 2$, the number of distinct binary bracketings is the Catalan number $C_{m-1} = \frac{1}{m}\binom{2m-2}{m-1}$, yielding $\sum_{m=2}^{k} (k - m + 1) C_{m-1}$ horn branches ($42$ parenthesizations for $m=6$ alone). To eliminate associative re-bracketing explosion while testing every elementary interface $(e_i, e_{i+1})$, \texttt{cx collider} records an endpoint dispatch key $\texttt{horn\_ep:}A\texttt{->}C$ whenever at least one leg is already composite ($\operatorname{par}(f) \neq \emptyset \lor \operatorname{par}(g) \neq \emptyset$), and \texttt{open\_horns\_v} excludes composite pairs whose endpoint key is already dispatched or verified.
+
+\textbf{Proposition 1 (Quadratic Simplicial Horn Dispatch Bound).} \emph{Along any loop-free elementary $k$-hop chain $V_0 \to V_1 \to \dots \to V_k$ ($k \ge 2$) of coherent 1-cells, composite-endpoint deduplication dispatches exactly one 2-horn branch per ordered vertex pair $(V_i, V_j)$ with $0 \le i < i+1 < j \le k$, for a total of $\binom{k}{2} = \frac{k(k-1)}{2}$ 2-simplices ($1, 3, 6, 10, 15$ for $k = 2, 3, 4, 5, 6$), while guaranteeing unique synthesis of every transitive composite morphism $V_i \to V_j$, including $V_0 \to V_k$.}
+
+\emph{Proof sketch.} Adjacent pairs $(V_i, V_{i+2})$ have elementary legs ($\operatorname{par}=\emptyset$), contributing $k - 1$ dispatches. Every non-adjacent pair $(V_i, V_j)$ with $j - i \ge 3$ requires at least one composite leg; the first horn $(f, g)$ spanning $V_i \to V_j$ inserts $\texttt{horn\_ep:}V_i\texttt{->}V_j$ into \texttt{agenda\_dispatches}, blocking all alternative associative factorizations $(f', g')$ of $V_i \to V_j$ across both current and subsequent steps. Summing $(k - 1) + \binom{k}{2} - (k - 1) = \binom{k}{2}$ completes the count, and induction on $j - i$ yields reachability of $V_0 \to V_k$. \hfill $\square$
+
+When a \texttt{horn\_filler} branch verifies \texttt{COHERENT\_2\_SIMPLEX}, it mints composite 1-cell $g \circ f : A \to C$, records the \texttt{simplex\_2} 2-cell, wakes any parked branch in \texttt{morph\_needs} waiting on $A \to C$, and re-evaluates \texttt{open\_horns\_v} transitively. Conversely, if $f$'s output violates $g$'s precondition at $B$, verifying an explicit witness (\texttt{BOUNDARY\_OBSTRUCTION}) records an obstructed 2-cell and emits a targeted \texttt{boundary\_adapter} \texttt{NEED} synapse at $B$.
+
+\paragraph{2. Cubical 2-squares ($\square$), Globular 2-cells ($\mathbb{G}_2$), and Sheaf Gluing ($\mathcal{F}(\mathcal{U})$).}
+\texttt{open\_squares\_v} joins elementary verified 1-cells $\alpha : S_0 \to S_1$ and $\beta : S_0 \to S_2$ ($\alpha.\texttt{id} < \beta.\texttt{id}$, $S_1 \neq S_2$), spawning a \texttt{cube\_square} branch to certify either an order-independent pushout (\texttt{COMMUTATIVE\_SQUARE}) or an executable order-sensitivity witness $[\alpha, \beta](x) \neq 0$ (\texttt{NON\_COMMUTATIVE\_DEFECT}). \texttt{open\_globes\_v} joins elementary verified parallel 1-cells $f, g : A \rightrightarrows B$ originating from distinct branches, spawning a \texttt{globe\_bridge} branch to verify natural cross-method equivalence (\texttt{GLOBULAR\_2\_CELL\_VERIFIED}). Finally, \texttt{open\_sheaf\_covers\_v} uses \texttt{GROUP BY sc.id HAVING COUNT(sp.id) >= 2 AND SUM(sp.status = 'verified') = COUNT(sp.id)} to wait at $0$ cost until every local patch branch in a cover verifies its local section $s_i$, then spawns a \texttt{sheaf\_gluing} branch testing pairwise and triple overlap restrictions $s_i|_{U_i \cap U_j} = s_j|_{U_i \cap U_j}$ (\texttt{SHEAF\_GLUED\_GLOBAL} minting global 1-cell $X \to Y$, or \texttt{CECH\_OVERLAP\_OBSTRUCTION} localizing the seam discrepancy).
+
+\subsection{Functorial Boundary Falsification Cascades}
+
+In a higher-categorical ledger, dependency invalidation must respect cellular boundaries. When an adversarial \texttt{-C} branch verifies a counterexample refuting $\kappa = \texttt{assumption\_}\alpha$, \texttt{cascadeFalsificationLocked} and \texttt{cascadeHigherCellsLocked} execute in a single SQLite transaction at \$0 model cost:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.15em]
+  \item \textbf{0D/1D Branch \& Receipt Cascade:} Every branch $b$ with $\kappa \in D(b)$ (including branches that already reached \texttt{verified} conditionally under $\kappa$) receives an appended counterexample bulletin, invalidates its watched SHA-256 receipt via \texttt{CheckStaleReceipts} (\texttt{status = 'stale'}), and transitions to \texttt{status = 'refuted'}.
+  \item \textbf{1-Cell Fixed-Point Closure:} Let $\mathcal{R}_1^{(0)} = \{f \in \texttt{cells\_1} : \kappa \in D(f)\}$, and iterate $\mathcal{R}_1^{(t+1)} = \mathcal{R}_1^{(t)} \cup \{h \in \texttt{cells\_1} : \operatorname{par}(h) \cap \mathcal{R}_1^{(t)} \neq \emptyset\}$ to fixed point $\mathcal{R}_1^*$, marking every $f \in \mathcal{R}_1^*$ \texttt{refuted} while leaving independent 1-cells (such as an unconditional leg $g : B \to C$ in a refuted composite $g \circ f$) \texttt{verified}.
+  \item \textbf{2-Cell \& Sheaf Cascade:} Every 2-cell $\sigma \in \texttt{cells\_2}$ with $\kappa \in D(\sigma)$ or $\{\sigma.\texttt{left}, \sigma.\texttt{right}, \sigma.\texttt{composite}\} \cap \mathcal{R}_1^* \neq \emptyset$, and every sheaf cover $\mathcal{U}$ (plus its patches and minted \texttt{glued\_cell\_id}) with $\kappa \in D(\mathcal{U})$, transitions deterministically to \texttt{refuted}.
+\end{enumerate}
+
+\section{Controlled 8-Suite 3-Way Architectural Benchmark}
+\label{sec:bench8}
+
+To isolate the structural capabilities of 0D sequential, 1D graph, and 2D higher-categorical reasoning from model variance, \texttt{examples/thought-collider/study.py} evaluates three architectures driven by an identical local OpenAI-compatible proposal server (\texttt{/v1/chat/completions}) and identical \texttt{python3 -I -B} Reality Gate across eight multi-constraint suites ($P = 3$ patience, $16$-step cap):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item \textbf{Arm 1 (\texttt{0D linear\_thinker}):} Single-workspace sequential reasoning loop without \texttt{-as-of} dilemma forks, cross-branch \texttt{NEED}/\texttt{YIELD} table, or 2D geometric views.
+  \item \textbf{Arm 2 (\texttt{1D cx\_collider -no-hyper}):} Real compiled \texttt{cx collider} binary with \texttt{DisableHyperAgenda = true}: full counterfactual \texttt{+C/-C} forks, Reality Gate, watched-receipt falsification cascades, 3-miss zombie pruning, and 1D bipartite \texttt{NEED}/\texttt{YIELD} synapse collisions, but without 2D cell/sheaf agenda views.
+  \item \textbf{Arm 3 (\texttt{2D cx\_collider}):} Full compiled \texttt{cx collider} binary with both 1D and 2D relational engines active.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Controlled 3-way architectural benchmark across 8 multi-constraint suites (\texttt{examples/thought-collider/study.py}). Arms 2 and 3 execute the compiled Go \texttt{cx collider} CLI against an identical proposal server, differing solely by the \texttt{-no-hyper} ablation flag.}
+\label{tab:bench8}
+\vspace{0.35em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccl@{}}
+\toprule
+Suite ID & Domain & Required Geometry & 0D Linear & 1D Graph (\texttt{-no-hyper}) & 2D Hyperdata & 2D Certified Structures (Steps) \\
+\midrule
+\texttt{measure\_zigzag} & Functional Analysis & 1D Falsify + Synapse & Fail & \textbf{Pass} & \textbf{Pass} & 2 casc.\ refut., 1 pruned, 1 splice ($11$) \\
+\texttt{lockfree\_aba} & Distributed Systems & 1D Falsify + Synapse & Fail & \textbf{Pass} & \textbf{Pass} & 2 casc.\ refut., 1 pruned, 1 splice ($11$) \\
+\texttt{zeckendorf\_game} & Combinatorics & 1D Falsify + Synapse & Fail & \textbf{Pass} & \textbf{Pass} & 2 casc.\ refut., 1 pruned, 1 splice ($11$) \\
+\texttt{temporal\_limit} & Database Systems & 1D Falsify + Synapse & Fail & \textbf{Pass} & \textbf{Pass} & 2 casc.\ refut., 1 pruned, 1 splice ($11$) \\
+\midrule
+\texttt{simplicial\_cayley\_chain} & Numerical Control & 2D Simplicial ($\Delta^2$, 3-hop) & Fail & Fail & \textbf{Pass} & $6$ 1-cells, $3$ $\Delta^2$ 2-cells, 1 splice ($8$) \\
+\texttt{cubical\_crdt\_commutator} & Replicated Data (CRDT) & 2D Cubical ($\square$ defect) & Fail & Fail & \textbf{Pass} & $2$ 1-cells, $1$ $\square$ defect 2-cell, 1 splice ($5$) \\
+\texttt{sheaf\_piecewise\_lyapunov} & Hybrid Control & 2D Sheaf Gluing ($\mathcal{F}(\mathcal{U})$) & Fail & Fail & \textbf{Pass} & $2$ patches, $1$ $C^1$ glued sheaf 1-cell ($6$) \\
+\texttt{globular\_spectral\_poisson} & Scientific PDEs & 2D Globular ($\mathbb{G}_2$ iso) & Fail & Fail & \textbf{Pass} & $2$ 1-cells, $1$ $\mathbb{G}_2$ iso 2-cell, 1 splice ($5$) \\
+\midrule
+\textbf{Total Solved} & \textbf{8 Domains} & \textbf{1D + 2D Shapes} & \textbf{0 / 8} & \textbf{4 / 8} & \textbf{8 / 8} & \textbf{11 1-cells, 5 2-cells, 1 sheaf (mean 8.5)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:bench8} shows crisp dimensional separation ($0/8$ vs.\ $4/8$ vs.\ $8/8$). In Suites 1--4, each problem begins with a plausible false conjecture (monotone bijection for Lebesgue pullbacks; raw pointer CAS for lock-free freelists; powers-of-two losing positions in Fibonacci Nim; outer post-filtering for \texttt{-as-of} SQL \texttt{LIMIT} queries). 1D \texttt{cx collider -no-hyper} refutes all four false conjectures via \texttt{-C} Python counterexamples (triggering $8$ watched-receipt cascades across \texttt{+C} and downstream corollaries), prunes $4$ unverified prose tangents after $3$ consecutive misses, and splices verified donor invariants across timelines ($4/4$).
+
+In Suites 5--8, however, 1D pairwise matching scores $0/4$: (i) in \texttt{simplicial\_cayley\_chain}, no single branch directly connects \texttt{SkewHermitianGen} to \texttt{DiscreteUnitaryStep}, requiring two transitive $\Delta^2$ horn-fillings across three intermediate spectral steps ($500$-step norm drift $< 10^{-12}$); (ii) in \texttt{cubical\_crdt\_commutator}, single-operation \texttt{Add} and \texttt{Remove} branches both pass local postconditions without testing interleaving order, whereas \texttt{open\_squares\_v} spawns a $\square$ branch certifying $[\text{add}, \text{remove}](\emptyset) \neq 0$ and synthesizing an Add-Wins unique-tag OR-Set; (iii) in \texttt{sheaf\_piecewise\_lyapunov}, quadratic unsaturated ($|x| \le 2$) and linear saturated ($|x| \ge 2$) Lyapunov sections are verified separately and glued to $C^1$ continuity at $U_1 \cap U_2 = \{-2, +2\}$; and (iv) in \texttt{globular\_spectral\_poisson}, two non-stalling periodic Poisson solvers (modified-wavenumber DFT vs.\ cyclic tridiagonal finite-difference pseudoinverse) trigger \texttt{open\_globes\_v} to certify $\|L_{\text{fd}} u_{\text{dft}} - b\|_\infty < 10^{-12}$.
+
+\section{Live Recursive Self-Improvement on Apple Silicon}
+\label{sec:selfimprove}
+
+Synthetic benchmarks with controlled proposal servers verify architectural mechanics, but cannot test whether a live frontier language model discovers previously unknown defects in real production software without hints. We therefore conducted an un-hinted recursive self-improvement experiment on a local Apple M4 Mac mini ($16\,\text{GB}$ unified memory, \texttt{arm64}, running under \texttt{nice -n 15}) using tool-free Moonshot Kimi K3.1-Pro (\texttt{kimi-code/k3.1-pro} via Kimi CLI \texttt{2.9.0} with \texttt{tools: []}, \texttt{subagents: []}, and \texttt{--skills-dir /private/var/empty}).
+
+Both arms received the exact verbatim Python equivalent of \texttt{cx collider}'s own initial production tokenizer \texttt{extractSynapseTokens} and 2-hop bipartite PPR scorer \texttt{recordYieldAndCollideLocked} (\texttt{internal/engine/collider.go}), with no hints regarding specific bugs:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+  \item \textbf{Arm A (0D Single-Shot \texttt{kimi-code/k3.1-pro}):} One direct tool-free invocation ($450\,\text{s}$ timeout ceiling) asked to identify mathematical/algorithmic failure modes and output an upgraded Python scorer \texttt{score\_yield\_against\_needs\_v2} with self-tests.
+  \item \textbf{Arm B (2D \texttt{cx collider} + \texttt{kimi-code/k3.1-pro}):} Two root seeds in \texttt{cx collider} ($12$ executed steps, patience $P = 5$, packet budget $B = 1{,}200$ tokens): Seed 1 tasked with adversarial \texttt{fork\_dilemma} (\texttt{+C/-C}) auditing via \texttt{python3 -I -B}, and Seed 2 tasked with 3-patch \texttt{decompose\_cover} synthesis and \v{C}ech overlap gluing.
+\end{itemize}
+
+\subsection{Qualitative Trajectory and \v{C}ech Overlap Obstruction Discovery}
+
+Every step of both arms is archived in \texttt{papers/\allowbreak higher-categorical-collider-2026/\allowbreak results/\allowbreak macmini\_self\_improvement\_trace.json}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{0D Single-Shot import crash and prose-dilution regression.} Arm A reasoned for $256.8\,\text{s}$ and emitted $7{,}895$ bytes of Python (\texttt{code\_sha256 = 29064c43...}) containing regular expression \texttt{r"(?<!\textbackslash w)\allowbreak[A-Za-z]\allowbreak[A-Za-z0-9\_]*\allowbreak(??!\textbackslash w)"}. Because 0D generation lacks an executable Reality Gate, the malformed lookahead token \texttt{(??!\textbackslash w)} went undetected and crashes Python immediately on module import (\texttt{re.error: unknown extension ?? at position 29}). Moreover, even after manually repairing \texttt{(??!\textbackslash w)} $\to$ \texttt{(?!\textbackslash w)} to evaluate Arm A's underlying math, Arm A replaced top-5 IDF normalization with full-token summation---breaking recall on prose-heavy \texttt{NEED} descriptions---and retained unattenuated 2-hop target degrees at $N = 300$.
+  \item \textbf{2D Adversarial falsification cascade (Steps 1--2).} In Arm B, Seed \texttt{b001} forked into constructive \texttt{+b003} (watching receipt \texttt{rcpt-axksgjdd}) and adversarial \texttt{-b004}. On Step 2, \texttt{b004} passed \texttt{python3 -I -B} (\texttt{COUNTEREXAMPLE\_VERIFIED}) with four concrete defects in production \texttt{collider.go}: (i) \emph{single-tag underscore inflation} (\texttt{"alpha\_beta"} expands into three tokens \texttt{["alpha", "alpha\_beta", "beta"]}, producing $\text{score} = 1.0$ on a single shared tag), (ii) \emph{zero-direct-overlap hub fan-out} ($\text{score} = 0.3557$ false positive via one multi-token intermediary), (iii) \emph{hard $\operatorname{df} > 6$ 2-hop cliff} (zeroing out a valid 2-hop bridge at $\operatorname{df} = 7$), and (iv) \emph{corpus-size IDF drift} ($0.4599 \to 0.5884$ from $N = 10$ to $N = 400$). Receipt \texttt{rcpt-axksgjdd} immediately invalidated, refuting \texttt{+b003} at $0$ steps burned.
+  \item \textbf{Self-healing via \texttt{events\_fts} across 3 sheaf patches (Steps 3--10).} Seed \texttt{b002} invoked \texttt{decompose\_cover} (\texttt{cov001}) to spawn three regime patch branches: \texttt{b005} ($U_1$: compound-family anti-inflation), \texttt{b006} ($U_2$: zero-direct-overlap rare-bridge recall vs.\ single-intermediary path collisions), and \texttt{b007} ($U_3$: $N = 60 \to 300$ scale invariance and hub suppression). Crucially, \texttt{kimi-code/k3.1-pro}'s initial drafts on \texttt{b005} and \texttt{b007} \emph{also} failed \texttt{python3 -I -B} assertions (\texttt{exit=1} on Steps 4, 6, 7, 9). Rather than accepting unverified code, \texttt{cx collider} indexed the Python tracebacks into \texttt{events\_fts}, enabling \texttt{b006} (Step 5), \texttt{b007} (Step 8, lifting $N = 300$ precision from $0.50 \to 1.00$ across $30$ runs in $0.0020\,\text{s}$), and \texttt{b005} (Step 10) to converge to \texttt{exit=0} (\texttt{VERIFIED}).
+  \item \textbf{Live \v{C}ech cohomology overlap detection (Steps 11--12).} Once all $3/3$ local patches verified, \texttt{open\_sheaf\_covers\_v} automatically spawned \texttt{b008} (\texttt{sheaf\_gluing}). Instead of rubber-stamping three locally green sub-branches, \texttt{b008}'s overlap harness (\texttt{mixed\_fixture}: $Y = \{\alpha, \omega\},\; M = \{\alpha, \beta\},\; N = \{\omega, \beta\}$) caught a subtle \v{C}ech seam discrepancy (\texttt{CECH\_OVERLAP\_OBSTRUCTION}): in production \texttt{collider.go}, the 2-hop walk \texttt{midSyn != yieldSyn.ID} failed to exclude the target \texttt{NEED} itself ($\texttt{midSyn} = N$), allowing $Y \xrightarrow{\omega} N \xrightarrow{\beta} N$ to launder a 1-token direct overlap into phantom 2-hop mass on $N$'s own remaining tokens.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Independent 7-scenario stress evaluation comparing pre-upgrade \texttt{ContextlessAI} production \texttt{v0}, 0D single-shot \texttt{kimi-code/k3.1-pro} (raw and manually syntax-repaired), and the 2D \texttt{cx collider} self-discovered upgrade integrated into \texttt{internal/engine/collider.go}.}
+\label{tab:selfimprove}
+\vspace{0.35em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Scenario & Target Behavior & Prod.\ \texttt{v0} & Arm A: 0D Raw & Arm A: 0D Patched & Arm B: 2D Self-Discovered \texttt{v2} \\
+\midrule
+\texttt{T1\_direct\_exact} & Hit legitimate 2-tag direct match & Pass & Fail (Crash) & Pass & \textbf{Pass} \\
+\texttt{T2\_prose\_diluted\_2hop} & Hit verbose-prose 2-hop dictionary bridge & Pass & Fail (Crash) & Fail & \textbf{Pass} \\
+\texttt{T3\_self\_laundering\_trap} & Reject 1-word overlap ($Y=\{\alpha,\zeta\},\; N=\{\alpha,\beta,\gamma\}$) & Fail & Fail (Crash) & Pass & \textbf{Pass} \\
+\texttt{T4\_wide\_hub\_false\_pos} & Reject 18-token chatter hub at $N=300$ & Fail & Fail (Crash) & Fail & \textbf{Pass} \\
+\texttt{T5\_high\_df\_noise\_false\_pos} & Reject $\operatorname{df}=50$ endpoint noise at $N=300$ & Fail & Fail (Crash) & Fail & \textbf{Pass} \\
+\texttt{T6\_N300\_df9\_rare\_bridge} & Hit $\operatorname{df}=9$ ($3\%$) true 2-hop bridge at $N=300$ & Fail & Fail (Crash) & Pass & \textbf{Pass} \\
+\texttt{T7\_permutation\_determinism} & Invariant under reversed insertion order & Pass & Fail (Crash) & Pass & \textbf{Pass} \\
+\midrule
+\textbf{Total Passed} & \textbf{All 7 Recall, Trap \& Scale Invariants} & \textbf{3 / 7} & \textbf{0 / 7} & \textbf{4 / 7} & \textbf{7 / 7} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Integrating the self-discovered mechanisms---target-need self-laundering exclusion (\texttt{midSyn != nc.syn.ID}), scale-adaptive rarity ceiling $r(N) = \max(6, \lceil 0.08\,N \rceil)$ on both entry and target 2-hop tokens, wide-intermediary suppression ($\deg(m) \le 14$), per-token witness saturation $\le \operatorname{idf}(t_2)$, and canonical \texttt{ORDER BY} traversal---into \texttt{internal/engine/collider.go} lifts stress-suite performance from $3/7 \to 7/7$ (Table~\ref{tab:selfimprove}) while passing all $7/7$ Go \texttt{-race} engine test suites and all $8/8$ 3-way benchmark suites.
+
+\section{Verification Boundary and Reproducibility}
+\label{sec:repro}
+
+Table~\ref{tab:tcb} specifies the three-tier verification hierarchy for this study. Tier~A (\texttt{verify\_higher\_collider.py}) executes completely in memory using only the Python 3 standard library and \texttt{:memory:} SQLite with zero filesystem writes and zero network access, matching certXiv's \texttt{TCB-2} container-sandbox contract.
+
+\begin{table}[h]
+\centering
+\caption{Three-tier verification matrix for \texttt{papers/higher-categorical-collider-2026}.}
+\label{tab:tcb}
+\vspace{0.35em}
+\footnotesize
+\begin{tabular}{@{}p{2.2cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
+\toprule
+Tier \& Scope & Entrypoint \& Environment & Exact Claims Verified \\
+\midrule
+\textbf{Tier A} \newline Sandboxed Python (\texttt{TCB-2}) & \texttt{python3 -I -B papers/\allowbreak higher-categorical-\allowbreak collider-2026/\allowbreak verify\_higher\_collider.py} \newline (\texttt{--network=none}, \texttt{--read-only}, Python 3 stdlib + \texttt{:memory:} SQLite, $0$ writes) & Extracts \texttt{colliderHyperSchema} verbatim from \texttt{internal/engine/collider\_hyper.go}; verifies \texttt{open\_horns\_v} quadratic $k(k-1)/2$ bound ($1,3,6,10,15$ for $k=2..6$, saving $42 \to 15$ at $k=6$), \texttt{open\_squares\_v}, \texttt{open\_globes\_v}, \texttt{open\_sheaf\_covers\_v}, and fixed-point functorial falsification; replays all $26$ Reality Gate scripts across the 8-suite 3-way benchmark ($0/8, 4/8, 8/8$); verifies SHA-256 digests of \texttt{macmini\_self\_improvement\_trace.json}, Arm A's \texttt{re.error} crash, Arm B's 5 Reality Gate scripts (including Step 12's \v{C}ech obstruction), the $3/7$ vs.\ $0/7$ vs.\ $4/7$ vs.\ $7/7$ stress table, and Go integration in \texttt{collider.go}. \\
+\addlinespace[0.35em]
+\textbf{Tier B} \newline Local Go Engine (\$0) & \texttt{go test -race ./internal/engine -run TestCollider} \newline \texttt{python3 examples/\allowbreak thought-collider/\allowbreak test\_study.py} & Runs all $7$ race-tested Go suites (counterfactual cascades, 2-hop PPR, timeout sandboxing, 3-hop simplicial horns, cubical/globular/sheaf shapes, functorial 2-cell refutation, and self-discovered scorer traps) plus $16$ real \texttt{./bin/cx collider} CLI runs across the 8-suite 1D vs.\ 2D ablation (\$0, no API keys). \\
+\addlinespace[0.35em]
+\textbf{Tier C} \newline Live Model Pilot & \texttt{python3 examples/\allowbreak thought-collider/\allowbreak macmini\_pilot.py --mode kimi-k3.1-pro} & Executes live multi-timeline 2D discovery against tool-free \texttt{kimi-code/k3.1-pro} (or local OpenAI-compatible Ollama/MLX endpoints via \texttt{--mode endpoint}), writing external \texttt{.canvas}, \texttt{.html}, and certificate artifacts. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Negative Findings}
+\label{sec:limits}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+  \item \textbf{Finite 2-dimensional truncation vs.\ arbitrary higher categories.} \texttt{cx collider} intentionally truncates cellular dimension at $n = 2$ ($\Delta^2$, $\square$, $\mathbb{G}_2$, and pairwise/triple sheaf overlaps) rather than implementing general $n$-cells or weak $\omega$-groupoids. Problems requiring coherence of homotopies between homotopies ($3$-cells, e.g., Mac Lane pentagon or Yang--Baxter $3$-cubes) are not detected automatically by the current SQL views.
+  \item \textbf{Empirical verification vs.\ formal deductive soundness (\texttt{TCB-2} vs.\ \texttt{TCB-0}).} The Reality Gate executes finite Python 3 tests, exact rational/modular checks, and counterexample searches (\texttt{TCB-2}), not formal kernel proofs in Lean 4 or Coq (\texttt{TCB-0}). Consequently, an adversarial \texttt{COUNTEREXAMPLE\_VERIFIED} witness refutes a universal claim deductively (up to Python interpreter trust), whereas a \texttt{COHERENT\_2\_SIMPLEX} or \texttt{SHEAF\_GLUED\_GLOBAL} script certifies coherence only across the tested domain or symbolic identities checked by that script.
+  \item \textbf{Endpoint naming alignment and mock-vs-live scope.} Relational horn and globe detection (\texttt{f.target\_obj = g.source\_obj}) requires normalized 0-cell identifiers (\texttt{normalizeCell0ID}) to match across branches; if two independent branches name the same mathematical space differently without a shared alias, \texttt{open\_horns\_v} will not join them without an intermediate 1D \texttt{NEED}/\texttt{YIELD} dictionary bridge. Furthermore, while Section~\ref{sec:selfimprove} executes live \texttt{kimi-code/k3.1-pro} ($N = 1$ live trial per arm, so run-to-run sampling variance is not estimated), Section~\ref{sec:bench8}'s 8-suite 3-way table uses a deterministic localhost proposal server to isolate 0D/1D/2D data-structure effects at zero sampling variance.
+  \item \textbf{Wall-clock latency of deep-thinking frontier steps.} On the Apple M4 live run, single tool-free \texttt{kimi-code/k3.1-pro} calls at \texttt{effort = high} required $90\text{--}260\,\text{s}$ per step (and one step hit a $420\,\text{s}$ timeout before resuming cleanly from \texttt{collider.db}), making 12-step discovery suitable for asynchronous background compute appliances rather than interactive sub-second chat.
+\end{enumerate}
+
+\section{Disclosures, Provenance, and Competing Interests}
+
+\textbf{Author responsibility and editorial competing interest.} Tom Maciejewski directed the inquiry, architectural goals, live Apple M4 Mac mini deployment boundaries, and publication decisions, and bears sole human responsibility for this work. Tom Maciejewski is the founding editor of certXiv. Independent human editorial handling has not been established for this submission; automated citation verification, container-sandboxed \texttt{TCB-2} replay, and automated rubric review execute through certXiv's standard public pipeline.
+
+\textbf{AI system provenance.} Four AI model families participated across the codebase, live experiments, and manuscript preparation:
+(1) \textbf{Moonshot Kimi K3.1-Pro} (\texttt{kimi-code/k3.1-pro}, Kimi CLI \texttt{2.9.0}) executed all live 0D single-shot and 12-step 2D \texttt{cx collider} proposals in the Apple M4 recursive self-improvement experiment;
+(2) \textbf{Google Gemini / Antigravity} designed and implemented \texttt{cx collider} v1/v2 (\texttt{collider.go}, \texttt{collider\_hyper.go}, \texttt{collider\_export.go}), the 8-suite 3-way benchmark, the zero-write \texttt{verify\_higher\_collider.py} verifier, and the LaTeX manuscript draft under author direction; and
+(3) \textbf{Anthropic Claude} and \textbf{OpenAI Codex} contributed foundational \texttt{ContextlessAI} vault, store, and provider packages (\url{https://github.com/tommac/contextless}).
+
+\textbf{Data and license availability.} Source code, SQL schemas, live trace JSON, and verification scripts are publicly available at \url{https://github.com/tommac/contextless} under the Apache License 2.0. This manuscript is licensed under CC BY 4.0.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
